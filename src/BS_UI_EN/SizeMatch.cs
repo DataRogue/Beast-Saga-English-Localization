@@ -13,7 +13,11 @@ namespace BeastSagaEN
     /// smallest size any of them needs:
     ///   - made alike: shrinking boxes designed with the same width and height;
     ///   - same container: the component a box belongs to, and its siblings in the component that holds it
-    ///     (the buttons of a tab row, the cells of a list, two labels side by side).
+    ///     (the buttons of a tab row, the cells of a list, two labels side by side); a list inside the items
+    ///     of a list (the columns of a skill tree) counts as one container;
+    ///   - or tied by name: layout rules that carry the same "group" (the two tab columns of the shop).
+    /// A word wider than its box would be cut in two by the game's line breaking; such a box goes down in
+    /// size until the word is whole, and its group follows.
     /// A group keeps its size while any of it stays on screen, so a list does not change size at every
     /// scroll step; when all of it is written anew (the panel was opened again, another tab was chosen)
     /// the size is worked out afresh. The game itself also sets sizes (a button's title size where it is
@@ -26,6 +30,8 @@ namespace BeastSagaEN
         {
             public GTextField Box;
             public int Design, Spacing;     // as the game (or a layout rule) set them
+            public int SpacingAt;           // the text size Spacing was seen with
+            public bool Seen;
             public int Written;             // the size this class last wrote, 0 = none yet
             public float Need;
             public string Text, Key;
@@ -83,8 +89,14 @@ namespace BeastSagaEN
             var box = m.Box;
             var c = box.parent;
             if (c == null) return null;
+            var named = Layout.GroupOf(box);
+            if (named != null) return "group:" + named;                       // tied by a layout rule, wherever they sit
             GObject root = c;
             if (c.packageItem != null && c.parent != null) root = c.parent;   // a placed component: group with its siblings
+            // Lists inside the items of a list: the outermost list near by is the container.
+            GObject a = root;
+            for (int i = 0; i < 6 && a != null; i++, a = a.parent)
+                if (a.TryCast<GList>() != null) root = a;
             // As designed, not as it stands: a selected tab is wider than its neighbours and is still one of them.
             return root.Pointer.ToString("x") + "|" + (int)box.initWidth + "x" + (int)box.initHeight;
         }
@@ -99,6 +111,37 @@ namespace BeastSagaEN
         {
             float w = tf.textWidth;                               // builds the lines if they are stale
             return tf._fontSizeScale;
+        }
+
+        /// <summary>True when a line ends inside a word (the word is wider than the box and the game cut it), or when
+        /// the last line holds nothing but a number ("Tools Sharpened" / "2" beside a one-line "Tools Sharpened 1").</summary>
+        static bool SplitsWord(TextField tf)
+        {
+            float w = tf.textWidth;                               // builds the lines if they are stale
+            var lines = tf.lines;
+            var s = tf.parsedText;
+            if (lines == null || s == null) return false;
+            int n = lines.Count;
+            if (n == 2 && s.Length <= 30)                         // a label, not a paragraph: there a number may end up alone
+            {
+                var last = lines[n - 1];
+                int from = last.charIndex, len = s.Length - from;
+                if (from > 0 && len > 0 && len <= 3)
+                {
+                    bool digits = true;
+                    for (int i = from; i < s.Length; i++) if (!char.IsDigit(s[i]) && !char.IsWhiteSpace(s[i])) { digits = false; break; }
+                    if (digits) return true;
+                }
+            }
+            for (int i = 0; i + 1 < n; i++)
+            {
+                var line = lines[i];
+                int end = line.charIndex + line.charCount;
+                if (end <= 0 || end >= s.Length) continue;
+                char x = s[end - 1], y = s[end];
+                if (x < 0x2E80 && y < 0x2E80 && char.IsLetterOrDigit(x) && char.IsLetterOrDigit(y)) return true;
+            }
+            return false;
         }
 
         static bool OnScreen(GTextField b)
@@ -129,7 +172,14 @@ namespace BeastSagaEN
                     var g = Groups[key];
                     // A size this class did not write is the game's own: that is the design to measure from.
                     var fmt = m.Box.textFormat;
-                    if (m.Written == 0) { m.Design = fmt.size; m.Spacing = fmt.letterSpacing; }
+                    // (A layout rule may have asked Allowed for a size before this first look: the size is then the
+                    // rule's, the space between letters is still to be read.)
+                    if (!m.Seen)
+                    {
+                        m.Seen = true;
+                        m.Spacing = fmt.letterSpacing; m.SpacingAt = fmt.size;
+                        if (m.Written == 0) m.Design = fmt.size;
+                    }
                     else if (fmt.size != m.Written) m.Design = fmt.size;
                     Write(m, m.Design);
                     // What this text needs, measured at the designed size by the game's own text engine.
@@ -148,6 +198,13 @@ namespace BeastSagaEN
                             if (Scale(tf) >= 0.999f) lo = mid; else hi = mid;
                         }
                         need = lo;
+                    }
+                    if (!m.Box.singleLine && !string.IsNullOrEmpty(m.Text) && m.Text.Length > 3 && SplitsWord(tf))
+                    {
+                        int size = Math.Min(m.Design, Math.Max(Smallest, (int)Math.Floor(need + 0.01f)));
+                        Write(m, size);
+                        while (size > Smallest && SplitsWord(tf)) Write(m, --size);
+                        need = size;
                     }
                     m.Need = string.IsNullOrEmpty(m.Text) ? float.MaxValue : need;
                     m.Touched = true;
@@ -168,6 +225,7 @@ namespace BeastSagaEN
                     foreach (var x in g.Members) if (!x.Touched && OnScreen(x.Box)) { others = true; break; }
                     if (!others) g.Need = float.MaxValue;
                     foreach (var x in g.Members) if (x.Touched && x.Need < g.Need) g.Need = x.Need;
+                    Settle(g);
                     foreach (var x in g.Members)
                     {
                         x.Touched = false;
@@ -178,12 +236,36 @@ namespace BeastSagaEN
             }
         }
 
+        /// <summary>The size the longest text needs can still break a shorter one badly: at 12 px "Heavy Load
+        /// Training 1" keeps its number alone on a second line, at 11 it is one line. Step the group down until no
+        /// text of it is broken so; if even the smallest size does not help, leave the group as it was.</summary>
+        static void Settle(Group g)
+        {
+            if (g.Need >= float.MaxValue / 2) return;
+            int first = Math.Max(Smallest, (int)Math.Floor(g.Need + 0.01f)), size = first;
+            bool bad = true;
+            for (; ; size--)
+            {
+                bad = false;
+                foreach (var x in g.Members)
+                {
+                    if (x.Box.singleLine || string.IsNullOrEmpty(x.Text) || x.Text.Length <= 3) continue;
+                    Write(x, Math.Min(size, x.Design));
+                    if (SplitsWord(x.Box._textField)) { bad = true; break; }
+                }
+                if (!bad || size <= Smallest) break;
+            }
+            if (!bad && size < first) g.Need = size;
+        }
+
         /// <summary>Set a member's size. The space between letters is a fixed number of pixels in the design, so it
         /// goes down with the size; left alone it would push the smaller text out of its box again.</summary>
         static void Write(Member m, int size)
         {
             var fmt = m.Box.textFormat;
-            int spacing = m.Spacing == 0 || size >= m.Design ? m.Spacing : (int)Math.Round(m.Spacing * (double)size / m.Design);
+            // In proportion to the size it was first seen with, not to Design: the game makes a selected tab larger,
+            // and at the group's size it must come out like its neighbours.
+            int spacing = m.Spacing == 0 || size >= m.Design || m.SpacingAt <= 0 ? m.Spacing : (int)Math.Round(m.Spacing * (double)size / m.SpacingAt);
             m.Written = size;
             if (fmt.size == size && fmt.letterSpacing == spacing) return;
             fmt.size = size; fmt.letterSpacing = spacing;

@@ -407,8 +407,8 @@ namespace BeastSagaEN
                 if (++n > 120) continue;
                 float scale = 1f;
                 for (GObject a = o; a != null; a = a.parent) scale *= a.scaleX;
-                Say(path + " | size " + t.textFormat.size + " box " + t.width.ToString("0") + "x" + t.height.ToString("0") + " text " + t.textWidth.ToString("0") + "x" + t.textHeight.ToString("0")
-                    + " " + t.autoSize + " scale " + scale.ToString("0.00") + " | " + text.Replace("\n", " "));
+                Say(path + " | size " + t.textFormat.size + " box " + t.width.ToString("0") + "x" + t.height.ToString("0") + " at " + t.x.ToString("0") + "," + t.y.ToString("0") + (t.parent != null ? " in " + t.parent.width.ToString("0") + "x" + t.parent.height.ToString("0") : "") + " text " + t.textWidth.ToString("0") + "x" + t.textHeight.ToString("0")
+                    + " " + t.autoSize + (t.singleLine ? " 1line" : "") + " font " + (string.IsNullOrEmpty(t.textFormat.font) ? "-" : t.textFormat.font) + " scale " + scale.ToString("0.00") + " | " + text.Replace("\n", " "));
             }
             Say(n + " texts");
         }

@@ -11,7 +11,8 @@ How an hour becomes a time. The game's table WeatherTime numbers the hours by th
   - 子时 is "midnight" and 午时 is "noon", the middle of their two hours, as English says it;
   - 初 is the start (戌初 7 PM), 正 the middle (酉正 6 PM), 午时三刻 is "high noon";
   - a quest goal that the player has to meet inside the hour gives the two hours: "between 7 and 9 AM";
-  - the twelve names on their own (the table's labels) are the two hours: "7–9 AM".
+  - the twelve names on their own (the table's labels) are the start as well: the pass-time screen
+    writes "Wait until <label>" and waits until the hour starts ("Wait until 11 AM").
 The clock pictures show the middle of each hour (12, 2, 4 ...), see tools/build_art.py.
 
 It works in two steps, on every row of workspace/text/strings*.tsv whose Chinese names one of the hours, in place:
@@ -63,18 +64,18 @@ CLOCK = {'0cafeb6b1bd8': [['The Hour of the Rat has come.', 'The midnight hour h
                   ['Hour of the Dog:', '7 PM:']],
  'bb2a8c0cdb67': [['At the Hour of the Rat tonight', 'At midnight tonight']],
  'dff855f90fe2': [['after the Hour of the Rat', 'after midnight']],
- 'da358a531fa5': [['Hour of the Ox', '1–3 AM']],
- '7da20a1e2269': [['Hour of the Horse', '11 AM–1 PM']],
- 'd7478ac0c405': [['Hour of the Goat', '1–3 PM']],
- '77b34ab3a174': [['Hour of the Monkey', '3–5 PM']],
- '034f45412102': [['Hour of the Rooster', '5–7 PM']],
- '28d69e28cb3e': [['Hour of the Dog', '7–9 PM']],
- 'fe71e186245c': [['Hour of the Pig', '9–11 PM']],
- 'af10149aedf2': [['Hour of the Rat', '11 PM–1 AM']],
- 'b711b381e017': [['Hour of the Tiger', '3–5 AM']],
- '380433ed6847': [['Hour of the Rabbit', '5–7 AM']],
- '5a9b62fdb3c5': [['Hour of the Dragon', '7–9 AM']],
- '5ca949bbb6eb': [['Hour of the Snake', '9–11 AM']],
+ 'da358a531fa5': [['Hour of the Ox', '1 AM']],
+ '7da20a1e2269': [['Hour of the Horse', '11 AM']],
+ 'd7478ac0c405': [['Hour of the Goat', '1 PM']],
+ '77b34ab3a174': [['Hour of the Monkey', '3 PM']],
+ '034f45412102': [['Hour of the Rooster', '5 PM']],
+ '28d69e28cb3e': [['Hour of the Dog', '7 PM']],
+ 'fe71e186245c': [['Hour of the Pig', '9 PM']],
+ 'af10149aedf2': [['Hour of the Rat', '11 PM']],
+ 'b711b381e017': [['Hour of the Tiger', '3 AM']],
+ '380433ed6847': [['Hour of the Rabbit', '5 AM']],
+ '5a9b62fdb3c5': [['Hour of the Dragon', '7 AM']],
+ '5ca949bbb6eb': [['Hour of the Snake', '9 AM']],
  'c40fbf7cf5af': [['until the Hour of the Rabbit', 'until 5 AM']],
  '3577df6427ad': [['until the Hour of the Rabbit', 'until 5 AM']],
  '4537cb45d47f': [['until the Hour of the Rabbit', 'until 5 AM']],

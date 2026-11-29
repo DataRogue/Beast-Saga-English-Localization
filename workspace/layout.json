@@ -160,8 +160,13 @@
     },
     {
       "path": "<OpenLock/LockCom> > hp",
-      "x": 1390, "width": 110, "height": 39, "autoSize": "Shrink", "singleLine": true,
-      "note": "Durability: ran under its value at x=1465"
+      "x": 1366, "width": 134, "height": 39, "autoSize": "Shrink", "singleLine": true,
+      "note": "Durability: ran under its value at x=1465; wide enough for the designed 28, the size of Quantity beside it"
+    },
+    {
+      "path": "<OpenLock/LockCom> > Number",
+      "x": 1222,
+      "note": "Quantity moves left to make room for the Durability label at the same size"
     },
     {
       "path": "<OpenLock/LockCom> > HP",
@@ -279,6 +284,91 @@
       "path": "<KungFu/NeiPanel> > KFS",
       "x": 285, "width": 40, "autoSize": "Shrink", "singleLine": true,
       "note": "Sect badge beside the internal skill: a 24 px box broke the word in two"
+    },
+    {
+      "path": "<Smith/SmithPanel> > n28",
+      "x": 846, "y": 205,
+      "note": "Product: a two-character vertical heading in the design (the run had cut the word in two); one line above its frame"
+    },
+    {
+      "path": "<Smith/SmithPanel> > n29",
+      "x": 842, "y": 492,
+      "note": "Materials: as n28"
+    },
+    {
+      "path": "<Common/ListEmpty> > title",
+      "fontSize": 40,
+      "note": "Nothing here at 52 px is 286 px wide, the crafting list is 270"
+    },
+    {
+      "path": "<WeaponDissolve/Panel> > title",
+      "x": 66, "width": 284,
+      "note": "Melting Pool was cut off in a 132 px box; as wide as the shop's panel titles now"
+    },
+    {
+      "path": "<Shop/ListItem> > n23",
+      "x": 363, "y": 12, "width": 26, "autoSize": "None", "fontSize": 12, "align": "Center",
+      "note": "All and Qty in the two 22 px round buttons of a shop row: Qty was cut to Qt"
+    },
+    {
+      "path": "<Shop/ListItem> > n24",
+      "x": 363, "y": 37, "width": 26, "autoSize": "None", "fontSize": 12, "align": "Center",
+      "note": "See n23"
+    },
+    {
+      "path": "<SmithSkill/ListItem> > title",
+      "x": 25, "width": 162, "singleLine": true, "align": "Right",
+      "note": "Blacksmithing was cut in two in a 73 px box; the room to its left is empty"
+    },
+    {
+      "path": "<SmithSkill/ListItemSkill> > title",
+      "x": -3, "width": 106, "height": 38,
+      "note": "Life skill tree: two lines fit between the nodes, so the names need not shrink to 10 px"
+    },
+    {
+      "path": "<Shop/ListItem> > title",
+      "y": 9, "height": 52, "singleLine": false,
+      "note": "Goods in a shop row: one line made the whole list 15 px (Falling Star Boots Blueprint x1); two lines fit the 70 px row"
+    },
+    {
+      "path": "<Mission/SBtn1> > title",
+      "x": 64, "width": 124,
+      "note": "Quest log kinds (Main Quest ... Miscellaneous): the box was the whole 250 px button, the frame's inside is 128 between the arrows, so the words ran over the ornaments"
+    },
+    {
+      "path": "<Mission/SBtn2> > title",
+      "fontSize": 20, "singleLine": true,
+      "note": "Incomplete / Completed: at the designed 24 they ran over the tab frames. A smaller size and not a narrower box, because the game moves and widens this box itself on the selected tab"
+    },
+    {
+      "path": "<Common/SBtn4> > title",
+      "x": 8, "width": 84,
+      "note": "Small filter buttons (gallery kinds): the box was the whole 100 px button, so Equipment and Martial Arts touched the frame"
+    },
+    {
+      "path": "<Common/EmptyBtn3> > title",
+      "inset": 7, "singleLine": true,
+      "note": "The plain framed button (Confirm, Cancel, Back, Trade): the box was the whole button, so Confirm lay on the frame lines"
+    },
+    {
+      "path": "<WareHouse/Panel> > title",
+      "x": 66, "width": 284, "autoSize": "Shrink",
+      "note": "Storehouse was cut at 132 px"
+    },
+    {
+      "path": "<SaveData/ListItem2> > title",
+      "fontSize": 18,
+      "note": "The Auto mark of an autosave row sits in a 52 px diamond; at the designed 26 it ran over both points"
+    },
+    {
+      "path": "<Common/ListItemTagOwn> > title",
+      "group": "panel-tabs",
+      "note": "The tab columns left and right of a two-panel screen (shop): one text size for both"
+    },
+    {
+      "path": "<Common/ListItemTagShop> > title",
+      "group": "panel-tabs",
+      "note": "See ListItemTagOwn"
     }
   ]
 }

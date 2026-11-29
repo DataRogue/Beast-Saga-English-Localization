@@ -105,7 +105,19 @@ namespace BeastSagaEN
             }
         }
 
+        /// <summary>An input box whose grey hint is English: the hint and what is typed use the Latin font.</summary>
+        public static void Apply(InputTextField box)
+        {
+            if (_path == null || box == null || !Ensure()) return;
+            var fmt = box.textFormat;
+            if (fmt == null || !string.IsNullOrEmpty(fmt.font)) return;
+            fmt.font = Alias;
+            box.textFormat = fmt;
+        }
+
         /// <summary>Pick the font for the text this box is about to show.</summary>
+        static readonly System.Text.RegularExpressions.Regex TemplateSample = new System.Text.RegularExpressions.Regex(@"\{\w+=[^{}]*\}");
+
         public static void Apply(GTextField box, string text)
         {
             if (_path == null || string.IsNullOrEmpty(text)) return;
@@ -113,6 +125,10 @@ namespace BeastSagaEN
             var fmt = box.textFormat;
             if (fmt == null) return;
             var cur = fmt.font;
+            // A template's own sample values ({t0=时间}) are never shown: the game writes the real value in
+            // later, without setting the text again. Judge the text without them, or the box keeps the game's
+            // font for good (the quest tracker, "Wait until ...").
+            if (text.IndexOf('{') >= 0) text = TemplateSample.Replace(text, "");
             if (!TextStore.HasHan(text))
             {
                 if (string.IsNullOrEmpty(cur)) { fmt.font = Alias; box.textFormat = fmt; }

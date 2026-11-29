@@ -44,3 +44,10 @@
 (\S+)-戊	{{1}} (E)
 # The day and time the game writes for a save (seen 2026-11-29).
 (\d+)日(\d+:\d+)	Day $1, $2
+# Shop rows: the name of the goods and how many (seen 2026-11-29).
+(.+?)×(\d+)	{{1}} ×$2
+# Save rows: the numbered save names, and the level with the place (seen 2026-11-29).
+【自动存档(\d+)】	[Autosave $1]
+【快速存档(\d+)】	[Quick Save $1]
+【存档(\d+)】	[Save $1]
+LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]

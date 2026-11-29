@@ -237,13 +237,13 @@ namespace BeastSagaEN
         static readonly System.Text.RegularExpressions.Regex HanRun =
             new System.Text.RegularExpressions.Regex(@"[\u4e00-\u9fff]+", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
-        static void PromptPrefix(ref string __0)
+        static void PromptPrefix(InputTextField __instance, ref string __0)
         {
             try
             {
                 var s = __0;
                 if (string.IsNullOrEmpty(s) || !TextStore.HasHan(s)) return;
-                if (TextStore.TryTranslate(s, out var en)) { __0 = en; SeenLog.Shown("prompt", en, s, null); return; }
+                if (TextStore.TryTranslate(s, out var en)) { __0 = en; SeenLog.Shown("prompt", en, s, null); PromptFont(__instance); return; }
                 // The hint arrives as markup (a colour tag around the words): translate the words inside it.
                 bool all = true;
                 var done = HanRun.Replace(s, m =>
@@ -252,10 +252,16 @@ namespace BeastSagaEN
                     all = false;
                     return m.Value;
                 });
-                if (all) { __0 = done; SeenLog.Shown("prompt", done, s, null); }
+                if (all) { __0 = done; SeenLog.Shown("prompt", done, s, null); PromptFont(__instance); }
                 else SeenLog.Untranslated("prompt", s, null);
             }
             catch (Exception e) { Once("ui-prompt", e); }
+        }
+
+        static void PromptFont(InputTextField box)
+        {
+            try { if (_fontOn) Fonts.Apply(box); }
+            catch (Exception e) { Once("ui-prompt font", e); }
         }
 
         // ---- ugui-text / tmp-text --------------------------------------------

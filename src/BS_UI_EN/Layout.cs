@@ -12,7 +12,8 @@ namespace BeastSagaEN
     /// twice changes nothing. layout.json:
     ///   { "rules": [ { "path": "&lt;Options/LanguagePanel&gt; > n6", "x": -70, "note": "why" } ] }
     /// Fields: x, y, width, height, fontSize, autoSize (None|Both|Height|Shrink|Ellipsis),
-    /// singleLine, align (left|center|right).
+    /// singleLine, align (left|center|right), inset (a margin left and right inside the parent, for a
+    /// title box that was made as wide as its button and so runs over the button's frame).
     /// A rule can also change the wording in its box: "text" replaces what would be shown, and with
     /// "whenText" only when that is exactly the text on its way in (one Chinese word, two English ones).
     /// </summary>
@@ -25,12 +26,14 @@ namespace BeastSagaEN
             public float? y { get; set; }
             public float? width { get; set; }
             public float? height { get; set; }
+            public float? inset { get; set; }       // x = inset, width = the parent's width less twice the inset
             public int? fontSize { get; set; }
             public string autoSize { get; set; }
             public bool? singleLine { get; set; }
             public string align { get; set; }
             public string whenText { get; set; }
             public string text { get; set; }
+            public string group { get; set; }       // boxes whose rules carry the same word share one text size (SizeMatch)
             public string note { get; set; }
         }
 
@@ -38,6 +41,7 @@ namespace BeastSagaEN
 
         // rules by the name of the text box itself, the cheap first test
         static readonly Dictionary<string, List<Rule>> ByName = new Dictionary<string, List<Rule>>(StringComparer.Ordinal);
+        static readonly Dictionary<string, List<Rule>> Grouped = new Dictionary<string, List<Rule>>(StringComparer.Ordinal);
         public static int Count { get; private set; }
         static int Rewordings;
 
@@ -56,6 +60,11 @@ namespace BeastSagaEN
                 var name = lt < 0 ? last : last.Substring(0, lt);
                 if (!ByName.TryGetValue(name, out var list)) ByName[name] = list = new List<Rule>();
                 list.Add(r);
+                if (!string.IsNullOrEmpty(r.group))
+                {
+                    if (!Grouped.TryGetValue(name, out var gl)) Grouped[name] = gl = new List<Rule>();
+                    gl.Add(r);
+                }
                 Count++;
                 if (r.text != null) Rewordings++;
             }
@@ -74,6 +83,15 @@ namespace BeastSagaEN
                 ApplyRule(box, r);
                 if (r.text == null) return;     // a rule that changes the wording may sit beside a layout rule
             }
+        }
+
+        /// <summary>The size group a rule puts this box in, or null.</summary>
+        public static string GroupOf(GTextField box)
+        {
+            if (Grouped.Count == 0 || !Grouped.TryGetValue(box.name ?? "", out var list)) return null;
+            var path = Hooks.PathOf(box);
+            foreach (var r in list) if (path.EndsWith(r.path, StringComparison.Ordinal)) return r.group;
+            return null;
         }
 
         /// <summary>The wording a rule wants in this box instead of <paramref name="shown"/>, if any.</summary>
@@ -105,10 +123,21 @@ namespace BeastSagaEN
                 if (r.fontSize.HasValue)
                 {
                     int want = SizeMatch.Allowed(box, r.fontSize.Value);     // like boxes share one size, see SizeMatch
-                    if (fmt.size != want) { fmt.size = want; dirty = true; }
+                    if (fmt.size != want)
+                    {
+                        // The space between letters is a fixed number of pixels in the design: a smaller size takes less of it.
+                        if (fmt.letterSpacing != 0 && want < fmt.size) fmt.letterSpacing = (int)Math.Round(fmt.letterSpacing * (double)want / fmt.size);
+                        fmt.size = want; dirty = true;
+                    }
                 }
                 if (r.align != null && Enum.TryParse<AlignType>(r.align, true, out var al) && fmt.align != al) { fmt.align = al; dirty = true; }
                 if (dirty) box.textFormat = fmt;
+            }
+            if (r.inset.HasValue && box.parent != null)
+            {
+                float iw = Math.Max(1f, box.parent.width - 2f * r.inset.Value);
+                if (Math.Abs(iw - box.width) > 0.5f) box.SetSize(iw, box.height);
+                if (Math.Abs(r.inset.Value - box.x) > 0.5f) box.SetXY(r.inset.Value, box.y);
             }
             if (r.width.HasValue || r.height.HasValue)
             {
