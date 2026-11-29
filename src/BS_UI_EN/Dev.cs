@@ -29,6 +29,7 @@ namespace BeastSagaEN
     ///   ui [part]                     the buttons on screen, with their paths
     ///   uiclick &lt;title or path end&gt;   press one
     ///   uitext [part]                 the texts on screen with their size, box and scale
+    ///   sizes                         the groups of like text boxes that share one size (SizeMatch)
     /// </summary>
     public class DevCommands : MonoBehaviour
     {
@@ -89,6 +90,7 @@ namespace BeastSagaEN
                 case "ui": Ui(arg); return;
                 case "uiclick": UiClick(arg); return;
                 case "uitext": UiText(arg); return;
+                case "sizes": Say(SizeMatch.Dump(arg != "all")); return;
                 case "pos":
                 {
                     var g = ObjectNamed(arg);

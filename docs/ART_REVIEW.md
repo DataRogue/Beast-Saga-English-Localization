@@ -12,7 +12,7 @@ All 39 FairyGUI atlas textures in `resources.assets` were exported with
 | Atlas | Painted text | Meaning in play | Proposal |
 |---|---|---|---|
 | Login, Options, CurtainCall | Title logo 灵兽江湖 (and Traditional 靈獸江湖) | The game's name | Keep the brush logo; add "Beast Saga" as text beneath it |
-| Main, TImeFastForward | Clock face with the twelve branches 子丑寅卯辰巳午未申酉戌亥 | Time of day | DONE 2026-11-29: redrawn as Zi, Chou, Yin ... (the words the hour names use) |
+| Main, TImeFastForward | Clock face with the twelve branches 子丑寅卯辰巳午未申酉戌亥 | Time of day | DONE 2026-11-29: redrawn with clock times, the middle of each hour: 12, 2, 4 ... on the dial, Midnight, 2 AM ... Noon on the large clock (the owner chose clock times for the hours) |
 | CommonPictures | Tags 武艺 / 武藝, 小周天, 大周天 | Skill category tags | DONE 2026-11-29: Martial Arts, Grand Circulation, Minor Circulation (the run's terms) |
 | Gamble | Plates 大 and 小 (four variants) | Bet on big or small | Redraw as "Big" / "Small" |
 | KungFu | Trigram names around a figure (乾 坎 ...) | Decoration | Keep |

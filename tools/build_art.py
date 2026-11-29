@@ -11,7 +11,7 @@ Output, read by the plugin (Art.cs):
 
 What is drawn:
   - 21 tutorial hint boxes (keyboard, PlayStation and Xbox variants): the box is kept, the text is new.
-  - The clock face: the twelve branches as Zi, Chou, Yin ... (the same words the hour names use).
+  - The clock face: the twelve hours as clock times, the middle of each: 12, 2, 4 ... (the text says "7 AM", "midnight").
   - The large clock of the "pass time" screen, same words.
   - The tags on the martial arts page: Martial Arts, Grand Circulation, Minor Circulation.
 """
@@ -28,7 +28,12 @@ SS = 4  # supersampling for small text
 
 WHITE = (253, 253, 253, 255)
 RED = (209, 33, 33, 255)
-BRANCHES = ["Zi", "Chou", "Yin", "Mao", "Chen", "Si", "Wu", "Wei", "Shen", "You", "Xu", "Hai"]
+# The twelve hours, from the one on top of the clock, clockwise, as clock times (owner's ruling of 2026-11-29,
+# see tools/fix_hours.py for the text). Each field of the dial is two hours, 子 from
+# 11 PM to 1 AM, and its label sits in the middle of the field, so the labels are the middles: midnight, 2 AM ...
+# The small dial has room for the number only; its night fields are light and its day fields dark.
+HOURS = ["Midnight", "2 AM", "4 AM", "6 AM", "8 AM", "10 AM", "Noon", "2 PM", "4 PM", "6 PM", "8 PM", "10 PM"]
+HOURS_SHORT = ["12", "2", "4", "6", "8", "10", "12", "2", "4", "6", "8", "10"]
 
 # Tutorial hint boxes. A line is a list of parts: plain text, ("r", text) for red, ("g", glyph) for a
 # controller button from the CommonPictures atlas.
@@ -138,20 +143,27 @@ class Art:
                 w += f.getlength(part[1] if isinstance(part, tuple) else part)
         return w
 
-    def tutorial(self, name, spec):
+    def tutorial_fit(self, name, spec):
+        """The largest text size at which this box holds its lines."""
+        src = Image.open(self.src / "tutorials" / f"{name}.png").convert("RGBA")
+        box = src.getchannel("A").point(lambda a: 255 if a > 128 else 0).getbbox()
+        bw, bh = box[2] - box[0], box[3] - box[1]
+        pad_x = 14 if bw > 250 else 12
+        size = 26
+        while size > 11:
+            lh = round(size * 1.38)
+            if max(self.measure(l, size) for l in spec["lines"]) <= bw - 2 * pad_x and lh * len(spec["lines"]) <= bh - 16:
+                break
+            size -= 1
+        return size
+
+    def tutorial(self, name, spec, size):
         src = Image.open(self.src / "tutorials" / f"{name}.png").convert("RGBA")
         alpha = src.getchannel("A")
         box = alpha.point(lambda a: 255 if a > 128 else 0).getbbox()
         bw, bh = box[2] - box[0], box[3] - box[1]
         lines = spec["lines"]
         pad_x = 14 if bw > 250 else 12
-        size = 30
-        while size > 11:
-            lh = round(size * 1.38)
-            if max(self.measure(l, size) for l in lines) <= bw - 2 * pad_x and lh * len(lines) <= bh - 16:
-                break
-            size -= 1
-        size = min(size, 26)
         lh = round(size * 1.38)
         s = SS
         layer = Image.new("RGBA", (src.width * s, src.height * s), (0, 0, 0, 0))
@@ -169,7 +181,7 @@ class Art:
             fl, small = f, False
             if spec.get("small_last") and i == len(lines) - 1:
                 small = True
-                fl = self.font(round(size * 0.82) * s)
+                fl = self.font(size * s)
                 w = fl.getlength("".join(p if isinstance(p, str) else p[1] for p in line)) / s
                 x = box[0] + (bw - w) / 2
             base = (y0 + i * lh + (lh - (asc + desc) / s) / 2) * s
@@ -226,11 +238,13 @@ class Art:
 
     def clock_small(self):
         row, src = self.sprite("Main", "n16fe")
-        spots = self.branch_spots(src)
+        white = [w for _, w in self.branch_spots(src)]
         out = Image.new("RGBA", src.size, (0, 0, 0, 0))
-        for name, ((x, y), white) in zip(BRANCHES, spots):
-            lab = self.label(name, 12, WHITE if white else (0, 0, 0, 255))
-            x = min(max(x, lab.width / 2), src.width - lab.width / 2)
+        cx, cy, r = src.width / 2, src.height / 2, 39
+        for k, name in enumerate(HOURS_SHORT):
+            ang = k * 30
+            lab = self.label(name, 14, WHITE if white[k] else (0, 0, 0, 255))      # upright, one size
+            x, y = cx + r * math.sin(math.radians(ang)), cy - r * math.cos(math.radians(ang))
             out.alpha_composite(lab, (round(x - lab.width / 2), round(y - lab.height / 2)))
         return row, out
 
@@ -266,8 +280,8 @@ class Art:
         spots = self.branch_spots(chars, centre=(w / 2, h / 2 + 22))
         out = Image.new("RGBA", src.size, (0, 0, 0, 0))
         out.paste(src, (0, 0), web)
-        for name, ((x, y), white) in zip(BRANCHES, spots):
-            lab = self.label(name, 34, WHITE if white else (0, 0, 0, 255))
+        for name, ((x, y), white) in zip(HOURS, spots):
+            lab = self.label(name, 21, WHITE if white else (0, 0, 0, 255))   # one size; Midnight sets it
             out.alpha_composite(lab, (round(x - lab.width / 2), round(y - lab.height / 2)))
         return row, out
 
@@ -312,8 +326,11 @@ class Art:
 
     def build(self):
         n = 0
-        for name, spec in sorted(tutorials().items()):
-            self.save(self.tutorial(name, spec), "textures", f"{name}.png"); n += 1
+        specs = tutorials()
+        # One text size for every hint box (the largest that fits the fullest box), not a size per box.
+        size = min(self.tutorial_fit(name, spec) for name, spec in specs.items())
+        for name, spec in sorted(specs.items()):
+            self.save(self.tutorial(name, spec, size), "textures", f"{name}.png"); n += 1
         for pkg, (row, img) in (("Main", self.clock_small()), ("TImeFastForward", self.clock_large())):
             self.save(img, "fgui", pkg, f"{row['id']}.png"); n += 1
         for item, lines in (("bpwa17", ["Martial", "Arts"]), ("pv3wv2a", ["Martial", "Arts"]),

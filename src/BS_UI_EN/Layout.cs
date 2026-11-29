@@ -102,7 +102,11 @@ namespace BeastSagaEN
             {
                 var fmt = box.textFormat;
                 bool dirty = false;
-                if (r.fontSize.HasValue && fmt.size != r.fontSize.Value) { fmt.size = r.fontSize.Value; dirty = true; }
+                if (r.fontSize.HasValue)
+                {
+                    int want = SizeMatch.Allowed(box, r.fontSize.Value);     // like boxes share one size, see SizeMatch
+                    if (fmt.size != want) { fmt.size = want; dirty = true; }
+                }
                 if (r.align != null && Enum.TryParse<AlignType>(r.align, true, out var al) && fmt.align != al) { fmt.align = al; dirty = true; }
                 if (dirty) box.textFormat = fmt;
             }

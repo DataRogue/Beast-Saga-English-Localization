@@ -194,12 +194,13 @@ namespace BeastSagaEN
 
         static bool _fontOn, _layoutOn, _flagsRead;
 
-        static void SetTextPostfix(GTextField __instance)
+        static void SetTextPostfix(GTextField __instance, string __0)
         {
             try
             {
                 if (!_flagsRead) ReadFlags();
                 if (_layoutOn) Layout.Apply(__instance);
+                SizeMatch.Touch(__instance, __0);
             }
             catch (Exception e) { Once("layout-rules", e); }
         }

@@ -17,8 +17,17 @@ First complete pass, for game version 1.16.
   found by their shape and keep the game's colours.
 - Pictures: 27 pictures with Chinese painted in are drawn again in English by `tools/build_art.py`
   and put in place while the game runs (`src/BS_UI_EN/Art.cs`): the 21 tutorial hint boxes
-  (keyboard, PlayStation and Xbox), the hour dial and the large clock (Zi, Chou, Yin ... as in the
-  hour names), and the tags on the martial arts page. The game's files are not changed.
+  (keyboard, PlayStation and Xbox), the hour dial and the large clock (clock times: 12, 2, 4 ... on the
+  dial, Midnight, 2 AM ... Noon on the large clock), and the tags on the martial arts page. The game's files are not changed.
+- Hours: the twelve old hours read as clock times (owner's choice over animal hours), in the 68
+  texts that name one (`tools/fix_hours.py`) and on both clocks: "at 7 AM", "midnight", "high noon",
+  "rest until 5 AM". An hour named as a moment is the time it starts, a quest goal gives the two
+  hours ("between 7 and 9 AM"), the twelve labels are ranges ("7–9 AM"), and the clocks show the
+  middle of each hour, which is where the game's hand points at that time.
+- Text sizes: boxes that the game lets shrink their own text now share one size per group of like
+  boxes (same container, same designed box), so the tabs of one row and the cells of one list match
+  (`src/BS_UI_EN/SizeMatch.cs`). The group takes the size its longest text needs. The 21 hint box
+  pictures are drawn in one size as well. Dev command `sizes` lists the groups.
 - Layout: 55 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
@@ -37,3 +46,6 @@ Known gaps:
 - Dev commands: with `[Dev] Commands = true` in the config the plugin reads commands from a file
   beside the DLL (see `src/BS_UI_EN/Dev.cs`). Off unless set; it is for checking the mod.
 - One-character badges that became words (quest type dot, martial art tags, cost labels) are drawn small.
+- A group of like boxes is as small as its longest label needs: the side tabs of the character panel
+  are about 16 px, the life skill cells 10 px, the sect and type badges 9 px. Shorter wording for the
+  longest label of a group makes the whole group larger.
