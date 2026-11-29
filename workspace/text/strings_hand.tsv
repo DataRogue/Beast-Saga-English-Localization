@@ -218,3 +218,25 @@
 毒性	Poison
 # Shown when a bet is more than the coins in the pack; the pattern alone gave Not enough Copper Coin.
 铜钱不足	Not enough Copper Coins
+# Beetle battle messages (round 12). The game glues: the attack line, then 效果不一般。 or 效果不好。 (the
+# element of the attacker against the other's), then 造成了<status>。 The two sides are 我方 and 敌方.
+我方对敌方发起了攻击，造成了N伤害。	Your gu attacked the enemy, dealing N damage.
+敌方对我方发起了攻击，造成了N伤害。	The enemy attacked your gu, dealing N damage.
+我方受到中毒伤害N	Poison hurts your gu: N Health
+敌方受到中毒伤害N	Poison hurts the enemy: N Health
+我方受到着火伤害N	Burn hurts your gu: N Health
+敌方受到着火伤害N	Burn hurts the enemy: N Health
+效果不一般。	It was very effective.
+效果不好。	It was not very effective.
+# The number the game puts in the poison and burn lines is the change of Health, with its minus sign.
+我方闪开了	Your gu dodged.
+敌方闪开了	The enemy dodged.
+# The three skills of the beetle battle: one short name each on the button, in its tooltip and in the message
+# (they were Steady yourself! / Pull yourself together / Right now / Look out).
+振作起来	Rally!
+振作起来！！！	Rally!!!
+就是现在：无视速度，本回合必定先手(冷却{0})	Now! Ignore Speed and always act first this turn (Cooldown {0})
+快躲开：闪避敌方这一次攻击(冷却{0})	Dodge! Avoid the enemy's next attack (Cooldown {0})
+振作起来：恢复部分气血，清除身上的毒性(冷却{0})	Rally! Restore some Health and clear the poison from your gu (Cooldown {0})
+# Heading over a gu's trait in the beetle battle; the trait can be Bleed or Burn as well as Poison.
+\n[size=22]拥有毒性：	\n[size=22]Toxin:

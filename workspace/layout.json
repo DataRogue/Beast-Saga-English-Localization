@@ -522,6 +522,11 @@
       "path": "<Gamble/Panel1> > T1",
       "whenText": "Large", "text": "Big",
       "note": "The plate the bet is on reads BIG (the game is big or small); the word elsewhere is Large. Here it is a value put into the heading"
+    },
+    {
+      "path": "<AmbrosiaBeetleBattle/SureBtn> > title",
+      "inset": 6, "fontSize": 16, "singleLine": true, "group": "beetle-actions",
+      "note": "The six action buttons of the beetle battle (Attack, Now!, Dodge!, Rally!, the two medicines): a long name broke into two lines and each shrank by itself; one line and one text size for all, and 6 px kept free at each side for the frame's corners. 16 px is what Good Gu Medicine needs; given as the size so that Attack alone (before the skills are learned) is not larger than later"
     }
   ]
 }

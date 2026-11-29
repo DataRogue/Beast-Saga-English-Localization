@@ -95,7 +95,7 @@ Notices and smaller screens (round 7): `ShowLevelUp 3 4 2 1 1`, `ShowWuxingUp 2`
 `ShowLeftDownKFExpUp <art> <exp>`, `ShowLeftDownKFLVUp <art> <level>`, `ShowTip2 <text>`, `OpenBeetle true false`
 (gu rearing), `OpenKungfuTypeLevelUp true false 1 1 5`. Things to fill the screens with: `lua AwardMake('<recipe>')`,
 `AwardEquip('<name>', 1)`, `AwardKongFu('<name>')`, `AwardChong('<gu>')`, `AwardChongPot('<jar>')`. Fishing, gu
-catching and the dice table need data objects; round 11 below opens them. The beetle battle is not opened yet.
+catching, the dice table and the beetle battle need data objects; rounds 11 and 12 below open them.
 
 Two more dev commands help when a screen will not show a state by itself. `uiset <end of a box path> = <text>`
 writes a text into the boxes on screen whose path ends that way (`\n` for a line break), to try a long word or a
@@ -129,6 +129,22 @@ method from running; only for methods that return nothing) remembers the object 
   coins to bet. Small plate (530,380), Big plate (1390,370), a number (1050,245), "Place Your Bets!" (958,938),
   then a click on the die to go on.
 - `near <object>` puts the player in the middle of an object's first 2D collider.
+
+The beetle battle (round 12): `lua AwardChongPot('1虫罐-毒')`, `lua AwardChong('固定_裂金蝉')` (also
+`'固定_蚀骨蝶'`), for the medicine buttons `lua AwardItem('蛊药', 3)` and `lua AwardItem('好蛊药', 3)`, then
+`open beetle 100` (the number picks the enemy from the gu kinds in memory; 100 is a strong one that lets a fight
+last, 1 a weak one), wait 3 s. Awards are not saved, so give them again after a restart. Click "Choose Gu Insects
+to Deploy" (662,435) and the first gu (625,292). Attack (1367,747), Now! (1524,747), Dodge! (1367,820), Rally!
+(1524,820), Gu Medicine (1680,747), Good Gu Medicine (1680,820), Auto (1325,683), Concede (1700,686) and its
+Confirm (814,560), the help page "?" (177,844), closed by a click outside. The skill buttons are locked at the
+start of the story: `uishow Btn1<AmbrosiaBeetleBattle/SureBtn>` to `Btn5` show them.
+
+A long choice: `conv 熊追风 2011`, then `continue`, shows the longest choice of the game (306 letters) in the
+talk box. `base_ref/scan/dialogue.jsonl` gives a conversation's title and the entry that leads to a choice.
+
+Two cautions. `uiclick` matches the END of a path and can press a button of a panel that is hidden (the main
+screen keeps a hidden confirm box with the same button names): click by place when two could match. After a
+change to a row with a `{0}` slot, run `python3 tools/build_code_patterns.py`, or the game keeps the old wording.
 
 `tools/export_art_sources.py` also writes the pictures of the `Gamble` package; the plates are drawn by
 `plate()` in `tools/build_art.py`, which takes the brush character out by growing from the middle of the disc.

@@ -386,6 +386,14 @@ namespace BeastSagaEN
                     if (TextStore.TryTranslate(s, out var en)) { src = s; __0 = s = en; }
                     else SeenLog.Untranslated("ugui", s, () => PathOf(__instance));
                 }
+                // The game numbers the choices of a talk itself, with the Chinese list comma, and the text
+                // behind the number is English by then: "1、Ask about the road" reads "1. Ask about the road".
+                else if (s.Length > 2 && char.IsDigit(s[0]))
+                {
+                    int k = 1;
+                    if (char.IsDigit(s[k])) k++;
+                    if (s[k] == '\u3001') __0 = s = s.Substring(0, k) + ". " + s.Substring(k + 1).TrimStart();
+                }
                 SeenLog.Shown("ugui", s, src, () => PathOf(__instance));
                 if (_fontOn) Fonts.Apply(__instance, s);
             }

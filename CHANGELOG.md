@@ -99,7 +99,18 @@ First complete pass, for game version 1.16.
   word is Large, and "Not enough Copper Coins" has its plural. A layout rule with `whenText` now
   also rewords a value the game puts into a text. New dev commands: `probe block`, `near`,
   `open gu`, `open gamble`; `call` reaches a screen's logic class once `probe` has seen it.
-- Layout: 103 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Round 12 (2026-11-29): the beetle battle (gu against gu), opened from code and played to a win,
+  a defeat and a concession. The trait block of a gu was Chinese under its heading and reads
+  "Toxin:" with the trait's text, the battle messages were Chinese wherever the game glues two
+  clauses together ("Your gu attacked the enemy, dealing 120 damage. It was very effective.",
+  "Inflicted Poison.", "Used Gu Medicine."), poison and burn read "Poison hurts the enemy: -100
+  Health" (the game sends the number with its minus sign), and the help page behind "?" was Chinese.
+  The three skills have one name each on the button, in the tooltip and in the message ("Now!",
+  "Dodge!", "Rally!"; the button said "Steady yourself!" over two lines), and the six action
+  buttons share one text size. A choice in a talk is numbered "1." where the game writes "1、".
+  Five more maps were visited from code without an untranslated text. New dev command:
+  `open beetle`. The wordings named here are the editor's.
+- Layout: 104 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
@@ -116,7 +127,10 @@ Known gaps:
   Round 9 added items and buffs in a battle, round 10 the Retreat button and the help pages.
   Not looked at: an item with two or more clauses in the battle log (the patterns are checked only
   outside the game), a retreat carried out and the headings "Crushing Victory" and "Tactical
-  Retreat" on a real result (their widths are measured), the beetle battle, and most maps. Round 11
+  Retreat" on a real result (their widths are measured), and most maps (ten are visited at the
+  spot where the player lands; signs painted into the scenery are pictures). Round 12 played the
+  beetle battle; not seen there: the skill buttons unlocked by the story (they were shown with
+  `uishow`), a swap between two gu, and the last of the 2,021 choices beyond the longest one. Round 11
   played fishing, gu catching and the dice table from code; not seen there: gu insects on the
   catching screen and a cell with a caught one (none came in the forced run), the item button of
   the dice table, and the prompts with a controller.

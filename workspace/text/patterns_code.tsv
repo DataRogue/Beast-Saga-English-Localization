@@ -3,9 +3,9 @@
 \[color=#8ab5e0\](.+?)\[/color\] 持续(.+?)回合 \[size=20\]\(对己\)\[/size\]\n\[size=20\](.+?)\[/size\]	[color=#8ab5e0]{{1}}[/color] lasts {{2}} turns [size=20](Self)[/size]\n[size=20]{{3}}[/size]
 \[color=#8ab5e0\](.+?)\[/color\] 持续(.+?)回合 \[size=20\]\((.+?)\)\[/size\]\n\[size=20\](.+?)\[/size\]	[color=#8ab5e0]{{1}}[/color] lasts {{2}} turns [size=20]({{3}})[/size]\n[size=20]{{4}}[/size]
 \[color=#990000\](.+?)\[/color\] 持续(.+?)回合 \[size=20\]\((.+?)\)\[/size\]\n\[size=20\](.+?)\[/size\]	[color=#990000]{{1}}[/color] lasts {{2}} turns [size=20]({{3}})[/size]\n[size=20]{{4}}[/size]
-振作起来：恢复部分气血，清除身上的毒性\(冷却(.+?)\)	Pull yourself together: restore some Health and clear poison from your body (Cooldown {{1}})
-就是现在：无视速度，本回合必定先手\(冷却(.+?)\)	Right now: ignore Speed and always act first this turn (Cooldown {{1}})
-快躲开：闪避敌方这一次攻击\(冷却(.+?)\)	Look out: Dodge the enemy's next attack (Cooldown {{1}})
+振作起来：恢复部分气血，清除身上的毒性\(冷却(.+?)\)	Rally! Restore some Health and clear the poison from your gu (Cooldown {{1}})
+就是现在：无视速度，本回合必定先手\(冷却(.+?)\)	Now! Ignore Speed and always act first this turn (Cooldown {{1}})
+快躲开：闪避敌方这一次攻击\(冷却(.+?)\)	Dodge! Avoid the enemy's next attack (Cooldown {{1}})
 (.+?) 使用了 (.+?) 对 (.+?) 造成 (.+?) 伤害	{{1}} used {{2}} on {{3}}, dealing {{4}} damage
 (.+?) 施展了 (.+?) 对 (.+?) 造成 (.+?) 伤害	{{1}} unleashed {{2}} on {{3}}, dealing {{4}} damage
 (.+?)对(.+?)发起了攻击，造成了(.+?)伤害。	{{1}} attacked {{2}}, dealing {{3}} damage.

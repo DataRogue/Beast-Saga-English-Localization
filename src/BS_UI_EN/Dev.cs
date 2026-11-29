@@ -35,7 +35,7 @@ namespace BeastSagaEN
     ///   probe block &lt;Type&gt; &lt;Method&gt;   the method is not run until "probe off" (a screen that closes itself)
     ///   uishow [path end]             hidden parts of the screen; with a path end, show them
     ///   near &lt;name&gt;                   put the Player in the middle of an object's trigger
-    ///   open gu [n] | open gamble [coins]   the gu catching and gambling screens, with data that is in memory
+    ///   open gu [n] | open gamble [coins] | open beetle [n]   gu catching, gambling and the beetle battle, with data that is in memory
     /// </summary>
     public class DevCommands : MonoBehaviour
     {
@@ -138,6 +138,7 @@ namespace BeastSagaEN
                     // Opens a minigame screen whose data objects "call" cannot build:
                     //   open gu [n]          gu catching, with the first n kinds of gu insect that are in memory (3)
                     //   open gamble [coins]  gambling, at the first gambling table that is in memory (1000)
+                    //   open beetle [n]      a beetle battle against the n-th kind of gu insect that is in memory (0)
                     var ui = UnityEngine.Object.FindObjectOfType<OpenUIManager>();
                     if (ui == null) { Say("no OpenUIManager"); return; }
                     var p = arg.Split(' ');
@@ -161,7 +162,17 @@ namespace BeastSagaEN
                         Say("gambling opened at " + tables[0].name);
                         return;
                     }
-                    Say("open gu [n] | open gamble [coins]");
+                    if (p[0] == "beetle")
+                    {
+                        // the enemy is the n-th kind of gu insect in memory; the player's own come from the jars
+                        var kinds = Resources.FindObjectsOfTypeAll<ChongDataSet>();
+                        if (kinds == null || kinds.Length == 0) { Say("no gu insect data in memory"); return; }
+                        var enemy = kinds[num > 0 && num < kinds.Length ? num : 0];
+                        ui.OpenBeetleBattle(true, false, enemy, "", "", 0, "", "", 0);
+                        Say("beetle battle opened against " + enemy.name + " (" + kinds.Length + " kinds)");
+                        return;
+                    }
+                    Say("open gu [n] | open gamble [coins] | open beetle [n]");
                     return;
                 }
                 case "near":
