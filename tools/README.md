@@ -91,6 +91,18 @@ Companions and items: `lua FriendAdd('langyuan'); AwardItem('<name>', 3)`. A bat
 screen: `send EnterBattleFullSelectFriendCanCheTui <the same argument as battle>+null+conversTitleCheTui+entryIdCheTui`,
 then `uiclick BattlePrepareOver<Common/SureBtn>`. In PowerShell a Lua string goes in single quotes.
 
+Notices and smaller screens (round 7): `ShowLevelUp 3 4 2 1 1`, `ShowWuxingUp 2`, `ShowFriendLove <name> 5`,
+`ShowLeftDownKFExpUp <art> <exp>`, `ShowLeftDownKFLVUp <art> <level>`, `ShowTip2 <text>`, `OpenBeetle true false`
+(gu rearing), `OpenKungfuTypeLevelUp true false 1 1 5`. Things to fill the screens with: `lua AwardMake('<recipe>')`,
+`AwardEquip('<name>', 1)`, `AwardKongFu('<name>')`, `AwardChong('<gu>')`, `AwardChongPot('<jar>')`. Fishing, the
+gambling game and the beetle battle need data objects and do not open this way.
+
+Two more dev commands help when a screen will not show a state by itself. `uiset <end of a box path> = <text>`
+writes a text into the boxes on screen whose path ends that way (`\n` for a line break), to try a long word or a
+wrap. `probe watch <Type> <Method>` counts the calls of a game method and shows the last arguments (`probe` reports,
+`probe off` ends it); the search fix was found with it. `sizes` also lists the boxes whose line ends were moved.
+`drive.ps1` knows the key `BACK` (backspace) for emptying a search box.
+
 With `[Dev] Commands = true` in `BepInEx/config/bs.ui.en.cfg` the plugin reads one line from
 `BepInEx/plugins/BS_UI_EN/dev_command.txt`, runs it and writes what it found to `dev_out.txt` beside it
 (`src/BS_UI_EN/Dev.cs` lists the commands). The game keeps running behind other windows, so this works without

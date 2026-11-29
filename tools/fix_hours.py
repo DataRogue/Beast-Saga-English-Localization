@@ -13,6 +13,9 @@ How an hour becomes a time. The game's table WeatherTime numbers the hours by th
   - a quest goal that the player has to meet inside the hour gives the two hours: "between 7 and 9 AM";
   - the twelve names on their own (the table's labels) are the start as well: the pass-time screen
     writes "Wait until <label>" and waits until the hour starts ("Wait until 11 AM").
+  - a count of old hours in a game rule ("lasts 12 hours" of the old kind) is twice as many clock hours;
+    such rows are in the table too, and the counts the screens show ("1时辰") are in strings_hand.tsv.
+    Old hours as a loose span of time in talk ("half an hour") were left as the run wrote them.
 The clock pictures show the middle of each hour (12, 2, 4 ...), see tools/build_art.py.
 
 It works in two steps, on every row of workspace/text/strings*.tsv whose Chinese names one of the hours, in place:
@@ -120,7 +123,9 @@ CLOCK = {'0cafeb6b1bd8': [['The Hour of the Rat has come.', 'The midnight hour h
  'd09f7c77ef6a': [['At the Hour of the Monkey', 'At 3 PM']],
  'ae8a35a2ce88': [['at the Hour of the Dragon tomorrow', 'at 7 AM tomorrow']],
  '5f0a4d36881e': [['At the third quarter of the Hour of the Rat', 'At a quarter to midnight']],
- '4e973b954806': [["Noon's Third Quarter", 'High Noon']]}
+ '4e973b954806': [["Noon's Third Quarter", 'High Noon']],
+ # a rule that counts old hours: twelve of them are a full day on the clock
+ '3cf24cedf4f0': [['for 12 hours', 'for 24 hours']]}
 
 
 def one_form(en):
@@ -154,7 +159,7 @@ def main(argv):
             if not l or l[0] == "#" or "\t" not in l:
                 continue
             zh, en = l.split("\t", 1)
-            if not SOURCE.search(zh):
+            if not SOURCE.search(zh) and hashlib.sha1(zh.encode("utf-8")).hexdigest()[:12] not in CLOCK:
                 continue
             new = clock(zh, one_form(en))
             if LEFT.search(new):

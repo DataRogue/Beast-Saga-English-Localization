@@ -61,6 +61,7 @@ namespace BeastSagaEN
                 Hooks.Install(new Harmony(Id));
                 Compat.Try("art", () => ArtSwap.Begin(this, Path.Combine(Dir, "art")));
                 Compat.Try("size-match", () => SizeMatch.Begin(this));
+                Compat.Try("word-wrap", () => Rewrap.Begin(this));
                 Compat.Note("files: " + Fingerprint());
                 Compat.End();
                 if (DevCommandsOn.Value)

@@ -59,3 +59,9 @@ LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
 # A skill's ability bonus lists two or three abilities with their grades (seen 2026-11-29).
 (\S+-[甲乙丙丁戊])  (\S+-[甲乙丙丁戊])	{{1}}, {{2}}
 (\S+-[甲乙丙丁戊])  (\S+-[甲乙丙丁戊])  (\S+-[甲乙丙丁戊])	{{1}}, {{2}}, {{3}}
+(\S+?)[:：](\d+)级	{{1}}: Lv. $2
+学会配方(.+)	Learned the recipe {{1}}
+(.+?)对你的印象更好了	{{1}}'s opinion of you has improved
+(.+?)对你的印象变差了	{{1}}'s opinion of you has worsened
+(.+?)\+(\d+)	{{1}} +$2
+([^\d\s%+:：]+)(\d+(?:\.\d+)?)%	{{1}} $2%

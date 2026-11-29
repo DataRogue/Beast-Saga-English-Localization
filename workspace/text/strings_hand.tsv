@@ -189,3 +189,30 @@
 成\n品	Product
 材\n料	Materials
 重	R
+# A count of old hours in a game rule (gu rearing time): the clock shows two hours for each.
+1时辰	2 hours
+2时辰	4 hours
+3时辰	6 hours
+4时辰	8 hours
+5时辰	10 hours
+6时辰	12 hours
+7时辰	14 hours
+8时辰	16 hours
+9时辰	18 hours
+10时辰	20 hours
+11时辰	22 hours
+12时辰	24 hours
+13时辰	26 hours
+14时辰	28 hours
+15时辰	30 hours
+16时辰	32 hours
+17时辰	34 hours
+18时辰	36 hours
+19时辰	38 hours
+20时辰	40 hours
+21时辰	42 hours
+22时辰	44 hours
+23时辰	46 hours
+24时辰	48 hours
+# Sort choice of the gu screen; the same stat is Poison Affinity in the tooltip.
+毒性	Poison

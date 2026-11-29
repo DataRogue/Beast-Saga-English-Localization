@@ -43,7 +43,25 @@ First complete pass, for game version 1.16.
 - Size groups: a layout rule can name a `group`, so boxes of different containers share one size (the
   two tab columns of a shop); lists inside the items of a list form one group; a size that cuts a
   word or leaves a number alone on a second line is stepped down for the whole group.
-- Layout: 73 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Search (round 5): every Search box finds English names, in any letter case: shop, pack, equipment,
+  martial arts, storehouse, melting and crafting. The game compares what is typed with the Chinese
+  name and then with the item's effect names; the plugin adds the English name and English effect
+  names to that second check (`InfoFormatUnit.CheckStringInSkillDescription`), and filters the
+  crafting list itself (`SmithUILogicResident.SetFiterData`). Feature `search-english`. Chinese input
+  works as before.
+- Line ends (round 6): the game's text engine keeps a word whole only when it starts after a space,
+  so "+750", "(Self)" and "Bone-and-Flesh" could be cut anywhere at a line end. In boxes that grow in
+  height the plugin now looks at the laid-out lines and moves such a line end back to the space or
+  hyphen before (`src/BS_UI_EN/Rewrap.cs`, feature `word-wrap`). Colour and size tags are kept.
+- Round 7 (2026-11-29): the level-up and insight notices ("Level Up" and "Insight Up" inside the ring,
+  the point lines at one size), the gu rearing screen (jar title, rearing time, both info labels at
+  one size, the start button, the sort box and its list), the recipe-learned notice, the craft level
+  label ("Blacksmithing: Lv. 16") and two-line recipe names. New patterns: "X: Lv. N", "Learned the
+  recipe X", "X's opinion of you has improved / worsened", "X +N", "X N%".
+- A count of old hours in a game rule is twice as many clock hours ("2 hours" for 1时辰; one data
+  text went from "12 hours" to "24 hours"). This follows from the clock-time ruling; it is the
+  editor's reading, not the owner's word. Sort boxes say "Default" for the unsorted order.
+- Layout: 87 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
@@ -56,13 +74,14 @@ Known gaps:
 - Seven batches (735 lines of game data and recipe names) were translated but have no saved review.
 - In the game the check went as far as the first talk in the village, and one battle started from a
   dev command (skill panel, skill bar and tooltip, aiming hint, auto battle, battle log, win and defeat).
-  Rounds 2 to 4 opened most other screens from code (see above). Not looked at: buff icons and their
-  tooltips on a fighter, items used in a battle, retreat, loot lists, the beetle battle, fishing, the
-  gambling game, and most maps.
-- Search boxes compare what is typed with the Chinese names, so English input finds nothing.
+  Rounds 2 to 4 opened most other screens from code (see above). Rounds 5 to 7 added the search boxes, notices and gu rearing.
+  Not looked at: buff icons and their tooltips on a fighter, items used in a battle (the panel was
+  empty in the test), retreat, loot lists, the beetle battle and catching, fishing, the gambling
+  game, trait and status pages, options, credits, and most maps.
 - The game's text engine only wraps after a space. A word that follows a bracket or a hyphen is not
   a word to it and can be cut in two at a line end ("(" at the end of one line, "Self)" on the next).
-  Shrinking boxes are guarded against it (SizeMatch); boxes that grow in height are not.
+  Shrinking boxes are guarded against it (SizeMatch), boxes that grow in height by the word-wrap
+  feature. Not covered: texts the game fills through a FairyGUI template ({name=value}).
 - Dev commands: with `[Dev] Commands = true` in the config the plugin reads commands from a file
   beside the DLL (see `src/BS_UI_EN/Dev.cs`). Off unless set; it is for checking the mod.
 - One-character badges that became words (quest type dot, martial art tags, cost labels) are drawn small.

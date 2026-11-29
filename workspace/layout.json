@@ -80,8 +80,8 @@
     },
     {
       "path": "<Smith/ExpPanel> > Txt",
-      "autoSize": "Shrink",
-      "note": "Blacksmithing: Lv. 6 was cut at 154 px"
+      "x": 12, "width": 130, "autoSize": "Shrink",
+      "note": "Blacksmithing: Lv. 6 was cut at 154 px; the box as designed runs under the bar, which starts at 144, and Lv. 28 stood on it"
     },
     {
       "path": "<StateBase/SBtn2> > title",
@@ -314,6 +314,77 @@
       "path": "<Shop/ListItem> > n24",
       "x": 363, "y": 37, "width": 26, "autoSize": "None", "fontSize": 12, "align": "Center",
       "note": "See n23"
+    },
+    {
+      "path": "<MainBottom/TipItem> > title",
+      "fontSize": 26,
+      "note": "Notices at the lower left: Blacksmithing EXP +750 needed two lines at 30 px in the 280 px box"
+    },
+    // Round 7, 2026-11-29: gu rearing screen, sort boxes, level-up notices.
+    {
+      "path": "<AmbrosiaBeetle/PotPanel> > title",
+      "width": 700,
+      "note": "Poison Worm Jar was cut to Poison Worm at 188 px; the room to its right is empty"
+    },
+    {
+      "path": "<AmbrosiaBeetle/PotPanel> > Info1",
+      "width": 185, "group": "pot-info",
+      "note": "Efficiency and Gu Rearing Time stand side by side and came out at 22 and 18 px: wider boxes, one size"
+    },
+    {
+      "path": "<AmbrosiaBeetle/PotPanel> > Info2",
+      "x": 360, "width": 420, "group": "pot-info",
+      "note": "See Info1"
+    },
+    {
+      "path": "<AmbrosiaBeetle/Btn1> > title",
+      "whenText": "Start Rearing Gu", "text": "Start Rearing",
+      "note": "The button is 200 px with slanted ends; the screen is about gu and nothing else"
+    },
+    {
+      "path": "<AmbrosiaBeetle/Btn1> > title",
+      "inset": 26, "autoSize": "Shrink", "singleLine": true,
+      "note": "Start Rearing Gu took two lines at 32 px and ran over both ends of the button"
+    },
+    {
+      "path": "<Common/ComboBoxSort> > title",
+      "whenText": "Unsorted", "text": "Default",
+      "note": "The sort box is 88 px with an arrow at its right end: Unsorted ran over the frame"
+    },
+    {
+      "path": "<Common/ComboBoxSort> > title",
+      "fontSize": 18,
+      "note": "Room for Quality and Default beside the arrow"
+    },
+    {
+      "path": "<Common/ComboBoxSort_item> > title",
+      "whenText": "Unsorted", "text": "Default",
+      "note": "See the sort box"
+    },
+    {
+      "path": "<Common/ComboBoxSort_item> > title",
+      "fontSize": 15,
+      "note": "The choices of a sort box: at 22 px Quality covered the up and down arrows at the right end of its row"
+    },
+    {
+      "path": "<Tip/LevelUpPanel> > n8",
+      "x": 84, "y": 131, "width": 326, "height": 84, "fontSize": 64, "autoSize": "None", "align": "Center",
+      "note": "Level Up at 82 px touched both sides of the gold ring; one size with Insight Up"
+    },
+    {
+      "path": "<Tip/WuxingUpPanel> > n8",
+      "x": 84, "y": 131, "width": 326, "height": 84, "fontSize": 64, "autoSize": "None", "align": "Center",
+      "note": "Insight Up at 82 px was 407 px wide and stuck out of the gold ring on the right"
+    },
+    {
+      "path": "<Tip/TextTran> > title",
+      "group": "level-up",
+      "note": "Level-up notice: Insight Points, Attribute Points and Trait Points sit in three containers and came out at 22, 20 and 26 px"
+    },
+    {
+      "path": "<Smith/LisItemPlan> > title",
+      "y": 0, "height": 44, "singleLine": false,
+      "note": "Recipe names such as Qiyao Palace Superior Weapon shrank to 13 px on one line; two lines fit in the row"
     },
     {
       "path": "<SmithSkill/ListItem> > title",

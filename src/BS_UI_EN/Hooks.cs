@@ -32,6 +32,7 @@ namespace BeastSagaEN
             if (Plugin.SimplifiedSource.Value) Compat.Try("simplified-source", InstallSimplifiedSource);
             Compat.Try("ui-text", InstallUiText);
             Compat.Try("ui-prompt", InstallUiPrompt);
+            Compat.Try("search-english", InstallSearch);
             Compat.Try("ugui-text", InstallUguiText);
             Compat.Try("tmp-text", InstallTmpText);
             Compat.Try("latin-font", () => Fonts.Configure(System.IO.Path.Combine(Plugin.Dir, "fonts"), Plugin.FontFile.Value));
@@ -201,6 +202,7 @@ namespace BeastSagaEN
                 if (!_flagsRead) ReadFlags();
                 if (_layoutOn) Layout.Apply(__instance);
                 SizeMatch.Touch(__instance, __0);
+                Rewrap.Touch(__instance, __0);
             }
             catch (Exception e) { Once("layout-rules", e); }
         }
@@ -222,6 +224,95 @@ namespace BeastSagaEN
                 else SeenLog.Untranslated("ui-var", s, () => PathOf(__instance));
             }
             catch (Exception e) { Once("ui-var", e); }
+        }
+
+        // ---- search-english --------------------------------------------------
+        // The Search boxes of the pack, the shops and the storehouse compare the typed text with the Chinese
+        // name of each thing, and when that fails ask CheckStringInSkillDescription. A typed text without
+        // Chinese is compared here with the English name and effect texts instead, in any letter case.
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InstallSearch()
+        {
+            _h.Patch(Need(typeof(InfoFormatUnit), "CheckStringInSkillDescription", typeof(string)), postfix: Mine(nameof(SearchPostfix)));
+            // The crafting screen compares recipe names itself. So the game filters without the typed text,
+            // and the English names are compared here before the list is drawn again.
+            _h.Patch(Need(typeof(SmithUILogicResident), "SetFiterData", typeof(string)),
+                prefix: Mine(nameof(SmithFilterPrefix)), postfix: Mine(nameof(SmithFilterPostfix)));
+        }
+
+        static void SmithFilterPrefix(SmithUILogicResident __instance, out string __state)
+        {
+            __state = null;
+            try
+            {
+                string typed = __instance._SearchTxt;
+                if (string.IsNullOrWhiteSpace(typed) || TextStore.HasHan(typed)) return;
+                __state = typed;
+                __instance._SearchTxt = "";
+            }
+            catch (Exception e) { Once("search-english", e); }
+        }
+
+        static void SmithFilterPostfix(SmithUILogicResident __instance, string __state)
+        {
+            if (__state == null) return;
+            try
+            {
+                __instance._SearchTxt = __state;
+                var list = __instance._FiterData;
+                if (list == null) return;
+                string needle = __state.Trim();
+                for (int i = list.Count - 1; i >= 0; i--)
+                {
+                    var x = list[i];
+                    if (x == null || !(SearchHit(x.ui_name, needle) || SearchHit(x.d_name, needle))) list.RemoveAt(i);
+                }
+                var shown = __instance.ui_List;
+                if (shown != null) shown.numItems = list.Count;
+                var empty = __instance.ui_ListEmpty;
+                if (empty != null) empty.visible = list.Count == 0;
+            }
+            catch (Exception e) { Once("search-english", e); }
+        }
+
+        static readonly Dictionary<string, string> SearchEnglish = new Dictionary<string, string>();
+        static readonly System.Text.RegularExpressions.Regex UbbTag = new System.Text.RegularExpressions.Regex(@"\[/?[a-zA-Z]+(=[^\[\]]*)?\]|</?[a-zA-Z]+(=[^<>]*)?>");
+
+        static void SearchPostfix(InfoFormatUnit __instance, string __0, ref bool __result)
+        {
+            try
+            {
+                if (__result || __instance == null || string.IsNullOrWhiteSpace(__0) || TextStore.HasHan(__0)) return;
+                string needle = __0.Trim();
+                __result = SearchHit(__instance.ui_name, needle) || SearchHit(__instance.d_name, needle)
+                    || SearchSkills(__instance.skillfixed, needle) || SearchSkills(__instance.skillequip, needle);
+            }
+            catch (Exception e) { Once("search-english", e); }
+        }
+
+        static bool SearchSkills(Il2CppSystem.Collections.Generic.List<ListInfoSkill> skills, string needle)
+        {
+            if (skills == null) return false;
+            for (int i = 0, n = skills.Count; i < n; i++)
+            {
+                var k = skills[i];
+                if (k != null && SearchHit(k.d_name, needle)) return true;
+            }
+            return false;
+        }
+
+        static bool SearchHit(string zh, string needle)
+        {
+            if (string.IsNullOrEmpty(zh)) return false;
+            if (!SearchEnglish.TryGetValue(zh, out var en))
+            {
+                if (!TextStore.TryTranslate(zh, out en)) en = zh;
+                en = UbbTag.Replace(en, "");
+                if (SearchEnglish.Count > 6000) SearchEnglish.Clear();
+                SearchEnglish[zh] = en;
+            }
+            return en.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         // ---- ui-prompt -------------------------------------------------------

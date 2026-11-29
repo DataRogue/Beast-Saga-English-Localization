@@ -29,7 +29,9 @@ namespace BeastSagaEN
     ///   ui [part]                     the buttons on screen, with their paths
     ///   uiclick &lt;title or path end&gt;   press one
     ///   uitext [part]                 the texts on screen with their size, box and scale
+    ///   uiset &lt;path end&gt; = &lt;text&gt;    write a text into the boxes on screen whose path ends so (to try a layout)
     ///   sizes                         the groups of like text boxes that share one size (SizeMatch)
+    ///   probe watch &lt;Type&gt; &lt;Method&gt;;  probe;  probe off   note the calls of a game method and their text arguments
     /// </summary>
     public class DevCommands : MonoBehaviour
     {
@@ -90,7 +92,24 @@ namespace BeastSagaEN
                 case "ui": Ui(arg); return;
                 case "uiclick": UiClick(arg); return;
                 case "uitext": UiText(arg); return;
-                case "sizes": Say(SizeMatch.Dump(arg != "all")); return;
+                case "sizes": Say(SizeMatch.Dump(arg != "all")); Say("line ends moved by word-wrap: " + Rewrap.Fixed); foreach (var w in Rewrap.Last) Say("  " + w); return;
+                case "probe": Say(Probe.Run(arg)); return;
+                case "uiset":
+                {
+                    int eq = arg.IndexOf(" = ", StringComparison.Ordinal);
+                    if (eq < 0) { Say("uiset <path end> = <text>"); return; }
+                    string where = arg.Substring(0, eq).Trim(), words = arg.Substring(eq + 3);
+                    int n = 0;
+                    foreach (var o in OnScreen())
+                    {
+                        var t = o.TryCast<GTextField>();
+                        if (t == null || !Hooks.PathOf(o).EndsWith(where, StringComparison.Ordinal)) continue;
+                        t.text = words.Replace("\\n", "\n");
+                        n++;
+                    }
+                    Say("set on " + n + " boxes");
+                    return;
+                }
                 case "pos":
                 {
                     var g = ObjectNamed(arg);
@@ -425,6 +444,65 @@ namespace BeastSagaEN
             if (button != null) { button.FireClick(true, true); return; }
             var listener = pick.onClick;
             listener.GetType().GetMethod("Call", Type.EmptyTypes).Invoke(listener, null);
+        }
+    }
+
+    /// <summary>
+    /// Dev only: notes every call of a game method with its text arguments, to learn what a screen does
+    /// (which method filters a list when a text is typed into its Search box, and with what).
+    ///   probe watch Type Method   start noting;   probe   what was noted since the last look;   probe off
+    /// </summary>
+    internal static class Probe
+    {
+        static HarmonyLib.Harmony _h;
+        static readonly Dictionary<string, int> Calls = new Dictionary<string, int>();
+        static int _watched;
+
+        public static string Run(string arg)
+        {
+            if (arg == "off") { var r = Report(); if (_h != null) _h.UnpatchSelf(); _h = null; return r + "\nprobe off"; }
+            if (arg.StartsWith("watch ", StringComparison.Ordinal)) return Watch(arg.Substring(6).Trim());
+            return Report();
+        }
+
+        static string Watch(string arg)
+        {
+            var p = arg.Split(' ');
+            if (p.Length < 2) return "probe watch <Type> <Method>";
+            var t = typeof(GameDialogueHelper).Assembly.GetType(p[0]);
+            if (t == null) return "no type " + p[0];
+            if (_h == null) _h = new HarmonyLib.Harmony("bs_ui_en.probe");
+            var pre = new HarmonyLib.HarmonyMethod(typeof(Probe).GetMethod(nameof(WatchPre), BindingFlags.Static | BindingFlags.NonPublic));
+            var sb = new StringBuilder();
+            foreach (var m in t.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                if (m.Name != p[1]) continue;
+                try { _h.Patch(m, prefix: pre); sb.AppendLine("watching " + t.Name + "." + m.Name + "/" + m.GetParameters().Length); }
+                catch (Exception e) { sb.AppendLine("could not watch " + m.Name + ": " + (e.InnerException ?? e).Message); }
+            }
+            return sb.Length == 0 ? "no method " + p[1] : sb.ToString();
+        }
+
+        static void WatchPre(MethodBase __originalMethod, object[] __args)
+        {
+            _watched++;
+            var sb = new StringBuilder(__originalMethod.DeclaringType.Name + "." + __originalMethod.Name + "(");
+            if (__args != null)
+                for (int i = 0; i < __args.Length; i++)
+                    sb.Append(i > 0 ? ", " : "").Append(__args[i] == null ? "null" : __args[i] is string s ? "\"" + s + "\"" : __args[i].GetType().Name);
+            string key = sb.Append(')').ToString();
+            if (Calls.TryGetValue(key, out var n)) Calls[key] = n + 1;
+            else if (Calls.Count < 80) Calls[key] = 1;
+        }
+
+        static string Report()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine(_watched + " watched calls");
+            foreach (var c in Calls) sb.AppendLine("  " + c.Value + " x " + c.Key);
+            _watched = 0;
+            Calls.Clear();
+            return sb.ToString();
         }
     }
 }
