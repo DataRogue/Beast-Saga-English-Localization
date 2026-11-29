@@ -27,6 +27,8 @@ namespace BeastSagaEN
             Compat.Try("ui-strings-file", InstallUiStringsFile);
             Compat.Try("story-text", InstallStoryText);
             Compat.Try("data-text", InstallDataText);
+            Compat.Try("code-text", InstallCodeText);
+            if (Plugin.SimplifiedSource.Value) Compat.Try("simplified-source", InstallSimplifiedSource);
             Compat.Try("ui-text", InstallUiText);
             Compat.Try("ugui-text", InstallUguiText);
             Compat.Try("tmp-text", InstallTmpText);
@@ -101,6 +103,60 @@ namespace BeastSagaEN
             catch (Exception e) { Once("data-text", e); }
             return true;
         }
+
+        // ---- code-text -------------------------------------------------------
+        // Chinese the code writes itself: numerals, the names of the twelve hours, old-style times.
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InstallCodeText()
+        {
+            _h.Patch(Need(typeof(SolGameHelp), "NumberToString", typeof(int)), postfix: Mine(nameof(NumberPostfix)));
+            _h.Patch(Need(typeof(SolGameHelp), "GetTimeHourName", typeof(int)), postfix: Mine(nameof(CodeTextPostfix)));
+            _h.Patch(Need(typeof(SolGameHelp), "TimeToOldTimeChin", typeof(int)), postfix: Mine(nameof(CodeTextPostfix)));
+        }
+
+        static void NumberPostfix(ref string __result, int __0)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(__result) || !TextStore.HasHan(__result)) return;
+                __result = TextStore.TryTranslate(__result, out var en) ? en : __0.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+            catch (Exception e) { Once("code-text", e); }
+        }
+
+        static void CodeTextPostfix(ref string __result)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(__result) || !TextStore.HasHan(__result)) return;
+                if (TextStore.TryTranslate(__result, out var en)) __result = en;
+                else SeenLog.Untranslated("code", __result, null);
+            }
+            catch (Exception e) { Once("code-text", e); }
+        }
+
+        // ---- simplified-source -----------------------------------------------
+        // The game's language setting is Simplified (1) or Traditional (2). English is matched
+        // on Simplified source text, so the game is kept on Simplified underneath. The saved
+        // setting is not rewritten.
+
+        const int Simplified = 1;
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InstallSimplifiedSource()
+        {
+            _h.Patch(Need(typeof(ParaManager), "LoadLanguageSetting"), postfix: Mine(nameof(LoadLanguagePostfix)));
+            var set = AccessTools.PropertySetter(typeof(ParaManager), "UseLanguage");
+            if (set == null) throw new MissingMethodException("ParaManager", "set_UseLanguage");
+            _h.Patch(set, prefix: Mine(nameof(UseLanguagePrefix)));
+            var dset = AccessTools.PropertySetter(typeof(PixelCrushers.DialogueSystem.DialogueSystemController), "UseLanguage");
+            if (dset == null) throw new MissingMethodException("DialogueSystemController", "set_UseLanguage");
+            _h.Patch(dset, prefix: Mine(nameof(UseLanguagePrefix)));
+        }
+
+        static void LoadLanguagePostfix(ref int __result) { __result = Simplified; }
+        static void UseLanguagePrefix(ref int __0) { __0 = Simplified; }
 
         // ---- ui-text ---------------------------------------------------------
 

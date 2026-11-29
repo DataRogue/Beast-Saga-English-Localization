@@ -26,12 +26,15 @@ namespace BeastSagaEN
         internal static ConfigEntry<bool> LogUntranslated;
         internal static ConfigEntry<bool> LogSeen;
         internal static ConfigEntry<string> FontFile;
+        internal static ConfigEntry<bool> SimplifiedSource;
 
         public override void Load()
         {
             L = Log;
             Dir = Path.GetDirectoryName(typeof(Plugin).Assembly.Location);
             Enabled = Config.Bind("General", "Enabled", true, "Master switch for the English text layer.");
+            SimplifiedSource = Config.Bind("General", "SimplifiedSource", true,
+                "Keep the game on Simplified Chinese underneath, whatever its language setting says. The English text is matched on Simplified source text.");
             LogUntranslated = Config.Bind("Logs", "LogUntranslated", true,
                 "Write every Chinese text that reaches the screen without a translation to logs/untranslated.tsv.");
             LogSeen = Config.Bind("Logs", "LogSeen", false,
