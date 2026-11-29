@@ -103,6 +103,12 @@ wrap. `probe watch <Type> <Method>` counts the calls of a game method and shows 
 `probe off` ends it); the search fix was found with it. `sizes` also lists the boxes whose line ends were moved.
 `drive.ps1` knows the key `BACK` (backspace) for emptying a search box.
 
+`uishow` lists the hidden children of what is on screen and `uishow <end of a path>` shows one, for a state the
+game only shows under a condition that is hard to reach: `uishow BtnRun<Battle/Btn1>` is the Retreat button of a
+battle started with `send EnterBattleFullSelectFriendCanCheTui ...`. More screens: `OpenGameEnd true` (game over),
+`OpenDesk true false`, `OpenHelp true false 钓鱼` and `OpenHelp true false 抓蛊虫` (the two help pages, which are
+the textures `fishjiaocheng` and `guchongjiaocheng`; drag inside the page to scroll it).
+
 Items in a battle (round 9): an item's data name is not its shown name; it often has a number in front and its
 use behind, for example `lua AwardItem('5大力丸', 3)`, `'1金疮药回春气血'`, `'1止血丹治疗流血'`, `'3安神丹治疗疯狂'`,
 `'1七厘散回复真气'` (one `AwardItem` in each `lua` line). The names are the name strings of the item objects in

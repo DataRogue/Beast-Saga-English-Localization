@@ -3,10 +3,10 @@
     python tools/build_art.py [--src base_ref/art] [--out workspace/art] [--font workspace/fonts/Alegreya.ttf]
 
 Run tools/export_art_sources.py first: it writes the game's own pictures to base_ref/art
-(atlases/, tutorials/, sprites/), which stays out of git. This script reads only those files.
+(atlases/, tutorials/, sprites/, help/), which stays out of git. This script reads only those files.
 
 Output, read by the plugin (Art.cs):
-    textures/<texture name>.png      a Unity texture replaced by name (tutorial hint boxes)
+    textures/<texture name>.png      a Unity texture replaced by name (tutorial hint boxes, help pages)
     fgui/<package>/<item id>.png     a FairyGUI picture replaced by package and item id
 
 What is drawn:
@@ -14,6 +14,8 @@ What is drawn:
   - The clock face: the twelve hours as clock times, the middle of each: 12, 2, 4 ... (the text says "7 AM", "midnight").
   - The large clock of the "pass time" screen, same words.
   - The tags on the martial arts page: Martial Arts, Grand Circulation, Minor Circulation.
+  - The two help pages (fishing, catching gu insects): the Chinese notes are taken out of the picture and
+    English ones are drawn in their place.
 """
 import argparse
 import json
@@ -21,6 +23,7 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 REPO = Path(__file__).resolve().parent.parent
@@ -85,6 +88,51 @@ def tutorials():
             ["Pick a landmark to ", R("fast travel")]])
         t["Tutorial_Save" + v] = dict(align="center", lines=[[G(save) if pad else R("F5"), ": Quick Save"]])
     return t
+
+
+# Help pages (fishing, catching gu insects): each is one tall picture of the game's own screens with notes painted in.
+# The Chinese letters are taken out and English is drawn in their place.
+NOTE, SMALL = 18, 15          # one size for the notes, one for the small labels of the pictured screen
+NOTE_STEP = 25                # line step of a note
+# Each entry: kind, box of the Chinese (x0, y0, x1, y1), then what is drawn there.
+#   small  a label of the pictured screen, light grey: text, "l" or "r" (which edge of the box it keeps)
+#   note   an explanation, white with a dark edge: lines, x of the middle (None: from the left edge), top (None: centred)
+#   dark   dark text on a light button: text
+#   big    the catch prompt of the pictured screen: text
+#   move   a part of the picture moved sideways: dx
+#   arrows the arrows in the box are taken out and drawn again: (tail, tip) pairs
+HELP_PAGES = {
+    "fishjiaocheng": [
+        ("arrows", (124, 10, 186, 72), [((188, 38), (146, 25)), ((188, 46), (150, 60))]),
+        ("small", (26, 12, 124, 38), "Rod: Please Select", "l"),
+        ("small", (26, 48, 124, 74), "Lure: Please Select", "l"),
+        ("note", (186, 24, 422, 60), ["Choose a suitable rod and lure"], None, None),
+        ("dark", (326, 296, 370, 322), "Start"),
+        ("small", (26, 650, 124, 674), "Rod: Wooden Fishing Rod", "l"),
+        ("small", (26, 686, 162, 712), "Lure: Earthworm Bait (1)", "l"),
+        ("note", (486, 762, 680, 798), ["Fill the bar to land the fish"], 582, None),
+        ("note", (380, 1156, 644, 1194), ["Keep the line inside the fan"], None, None),
+        ("small", (26, 1290, 124, 1314), "Rod: Wooden Fishing Rod", "l"),
+        ("small", (26, 1326, 162, 1352), "Lure: Earthworm Bait (3)", "l"),
+        ("note", (518, 1418, 698, 1514),
+         ["Clicking before the", "fish surfaces wears", "the line. At zero", "durability you fail."], 612, 1420),
+        ("note", (2, 1682, 174, 1744), ["Left-click when the", "fish surfaces to stun", "it for a while."], 92, 1684),
+        ("note", (290, 1784, 406, 1814), ["Left-click to stun the fish"], 348, None),
+    ],
+    "guchongjiaocheng": [
+        ("move", (178, 10, 210, 52), 52),
+        ("small", (14, 20, 176, 46), "Use Bug Bait: Honey Bug Bait ×2", "l"),
+        ("note", (24, 100, 176, 164), ["Pick a suitable bait.", "The arrows change", "the amount."], 98, 104),
+        ("small", (616, 50, 688, 72), "Countdown", "r"),
+        ("note", (520, 108, 672, 168), ["More bait means a", "longer countdown."], 597, 112),
+        ("note", (322, 234, 378, 266), ["Start"], 350, None),
+        ("small", (14, 490, 186, 516), "Use Bug Bait: Honey Bug Bait ×10", "l"),
+        ("small", (616, 526, 688, 550), "Countdown", "r"),
+        ("note", (12, 792, 182, 890),
+         ["Put the round shadow", "over gu insects and", "left-click. One click", "can catch several."], 90, 794),
+        ("big", (262, 898, 436, 934), "Left-click to catch"),
+    ],
+}
 
 
 class Art:
@@ -322,6 +370,100 @@ class Art:
         out.alpha_composite(text, (round((w - text.width) / 2), round((h - text.height) / 2)))
         return row, out
 
+    # ---- help pages ----------------------------------------------------------------------------
+
+    @staticmethod
+    def erase(img, box, dark=False, thr=150, grow=7, blur=7):
+        """Take the letters out of a box: the letter pixels and a rim round them are filled from the picture around."""
+        x0, y0, x1, y1 = box
+        pad = 16
+        X0, Y0, X1, Y1 = max(0, x0 - pad), max(0, y0 - pad), min(img.width, x1 + pad), min(img.height, y1 + pad)
+        a = np.asarray(img.crop((X0, Y0, X1, Y1)).convert("RGB")).astype(np.float32)
+        lum = a.mean(axis=2)
+        inner = np.zeros(lum.shape, bool)
+        inner[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0] = True
+        letters = ((lum < thr) if dark else (lum > thr)) & inner
+        m = np.asarray(Image.fromarray((letters * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(grow))) > 0
+        keep = (~m).astype(np.float32)
+        soft = lambda arr: np.asarray(Image.fromarray(arr.astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))).astype(np.float32)
+        fill = soft(a * keep[..., None]) / np.maximum(soft(keep * 255) / 255.0, 0.02)[..., None]
+        out = np.where(m[..., None], np.clip(fill, 0, 255), a).astype(np.uint8)
+        img.paste(Image.fromarray(out), (X0, Y0))
+
+    def cap_height(self, size, weight):
+        box = self.font(size * SS, weight).getbbox("H")
+        return (box[3] - box[1]) / SS
+
+    def line(self, img, words, size, weight, fill, x, y, anchor="l", stroke=0):
+        """One line of text; y is the top of the capital letters."""
+        f = self.font(size * SS, weight)
+        w = f.getlength(words)
+        cap = f.getbbox("H")[1]
+        pad = (stroke + 2) * SS
+        layer = Image.new("RGBA", (int(w) + 2 * pad, size * SS * 2), (0, 0, 0, 0))
+        ImageDraw.Draw(layer).text((pad, pad - cap), words, font=f, fill=fill, stroke_width=stroke * SS, stroke_fill=(0, 0, 0, 255))
+        small = layer.resize((max(1, layer.width // SS), max(1, layer.height // SS)), Image.LANCZOS)
+        left = x if anchor == "l" else x - w / SS if anchor == "r" else x - w / SS / 2
+        img.alpha_composite(small, (int(round(left - pad / SS)), int(round(y - pad / SS))))
+
+    @staticmethod
+    def arrow(img, tail, tip, line=3, head=13):
+        """A white arrow with a dark edge, like the ones of the picture."""
+        (ax, ay), (bx, by) = tail, tip
+        x0, y0 = int(min(ax, bx)) - 20, int(min(ay, by)) - 20
+        x1, y1 = int(max(ax, bx)) + 20, int(max(ay, by)) + 20
+        layer = Image.new("RGBA", ((x1 - x0) * SS, (y1 - y0) * SS), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        length = math.hypot(bx - ax, by - ay)
+        ux, uy = (bx - ax) / length, (by - ay) / length
+        nx, ny = -uy, ux
+        p = lambda x, y: ((x - x0) * SS, (y - y0) * SS)
+        for grow, colour in ((1.5, (0, 0, 0, 255)), (0, (255, 255, 255, 255))):
+            h, half = head + grow * 2, head * 0.42 + grow
+            tx, ty = bx + ux * grow, by + uy * grow
+            base = (tx - ux * h, ty - uy * h)
+            d.line([p(ax - ux * grow, ay - uy * grow), p(tx - ux * h * 0.8, ty - uy * h * 0.8)],
+                   fill=colour, width=int((line + grow * 2) * SS))
+            d.polygon([p(tx, ty), p(base[0] + nx * half, base[1] + ny * half), p(base[0] - nx * half, base[1] - ny * half)],
+                      fill=colour)
+        img.alpha_composite(layer.resize((x1 - x0, y1 - y0), Image.LANCZOS), (x0, y0))
+
+    def help_page(self, name, ops):
+        img = Image.open(self.src / "help" / f"{name}.png").convert("RGBA")
+        white, grey, ink = (255, 255, 255, 255), (236, 236, 236, 255), (20, 20, 20, 255)
+        for op in ops:
+            kind, box = op[0], op[1]
+            x0, y0, x1, y1 = box
+            if kind == "move":
+                part = img.crop(box)
+                self.erase(img, box)
+                img.paste(part, (x0 + op[2], y0))
+            elif kind == "arrows":
+                self.erase(img, box, thr=225, grow=9)
+                for tail, tip in op[2]:
+                    self.arrow(img, tail, tip)
+            elif kind == "small":
+                self.erase(img, box, thr=120)
+                self.line(img, op[2], SMALL, 600, grey, x0 + 2 if op[3] == "l" else x1 - 2,
+                          (y0 + y1 - self.cap_height(SMALL, 600)) / 2, op[3])
+            elif kind == "dark":
+                self.erase(img, box, dark=True, thr=110)
+                self.line(img, op[2], SMALL + 1, 700, ink, (x0 + x1) / 2, (y0 + y1 - self.cap_height(SMALL + 1, 700)) / 2, "c")
+            else:
+                note = kind == "note"
+                self.erase(img, box, thr=225 if note else 150, grow=9)
+                lines = op[2] if note else [op[2]]
+                size = NOTE if note else NOTE + 2
+                mid = op[3] if note else (x0 + x1) / 2
+                top = op[4] if note and op[4] is not None else \
+                    (y0 + y1 - self.cap_height(size, 700) - (len(lines) - 1) * NOTE_STEP) / 2
+                for i, words in enumerate(lines):
+                    if mid is None:
+                        self.line(img, words, size, 700, white, x0 + 4, top + i * NOTE_STEP, "l", stroke=1)
+                    else:
+                        self.line(img, words, size, 700, white, mid, top + i * NOTE_STEP, "c", stroke=1)
+        return img.convert("RGB")
+
     # ---- all -----------------------------------------------------------------------------------
 
     def build(self):
@@ -337,6 +479,8 @@ class Art:
                             ("bpwa16", ["Grand", "Circulation"]), ("bpwa18", ["Minor", "Circulation"])):
             row, img = self.tag(item, lines)
             self.save(img, "fgui", "CommonPictures", f"{row['id']}.png"); n += 1
+        for name, ops in HELP_PAGES.items():
+            self.save(self.help_page(name, ops), "textures", f"{name}.png"); n += 1
         return n
 
 

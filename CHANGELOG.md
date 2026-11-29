@@ -15,7 +15,7 @@ First complete pass, for game version 1.16.
   a bundled Latin font (Alegreya), layout rules as data, and a compatibility report at every start.
   Story lines whose highlighted names the game colours before it asks for the text (501 lines) are
   found by their shape and keep the game's colours.
-- Pictures: 27 pictures with Chinese painted in are drawn again in English by `tools/build_art.py`
+- Pictures: 29 pictures with Chinese painted in (27 until round 10, then the two help pages) are drawn again in English by `tools/build_art.py`
   and put in place while the game runs (`src/BS_UI_EN/Art.cs`): the 21 tutorial hint boxes
   (keyboard, PlayStation and Xbox), the hour dial and the large clock (clock times: 12, 2, 4 ... on the
   dial, Midnight, 2 AM ... Noon on the large clock), and the tags on the martial arts page. The game's files are not changed.
@@ -79,6 +79,14 @@ First complete pass, for game version 1.16.
   now. The target word of a buff reads "Ally" (was "Toward Ally"; the editor's wording). Buff icons
   on the turn bar carry only a count of turns and have no tooltip. `tools/dev/drive.ps1` has a
   `drag` verb.
+- Round 10 (2026-11-29): retreat, the game over screen, the desk box and the help pages. The two help
+  pages (fishing, catching gu insects) are tall pictures of the game's screens with Chinese notes
+  painted in; `tools/build_art.py` now takes the Chinese letters out of both and draws English notes
+  and labels (29 redrawn pictures in all), and the plugin swaps them in by texture name like the
+  hint boxes. The Retreat button of a battle (shown only at the edge of the ring) reads "Retreat" at
+  the size of Items and Wait. Two wordings: the heading after a retreat was "Evade" and is "Tactical
+  Retreat"; the settings said "Overwhelming Victory:" for what the battle heading calls "Crushing
+  Victory", now "Crushing Victory:" in both (the editor's wording). New dev command `uishow`.
 - Layout: 95 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
@@ -93,10 +101,12 @@ Known gaps:
 - In the game the check went as far as the first talk in the village, and one battle started from a
   dev command (skill panel, skill bar and tooltip, aiming hint, auto battle, battle log, win and defeat).
   Rounds 2 to 4 opened most other screens from code (see above). Rounds 5 to 8 added the search boxes, notices, gu rearing, trait tree, settings and credits.
-  Round 9 added items and buffs in a battle.
+  Round 9 added items and buffs in a battle, round 10 the Retreat button and the help pages.
   Not looked at: an item with two or more clauses in the battle log (the patterns are checked only
-  outside the game), retreat, loot lists, the beetle battle and catching, fishing, the gambling
-  game, and most maps.
+  outside the game), a retreat carried out and the headings "Crushing Victory" and "Tactical
+  Retreat" on a real result (their widths are measured), the beetle battle and catching, fishing,
+  the gambling game, and most maps. On the gu catching screen the bait label is longer in English
+  than the place before its two arrows; whether they meet is not seen.
 - The game's text engine only wraps after a space. A word that follows a bracket or a hyphen is not
   a word to it and can be cut in two at a line end ("(" at the end of one line, "Self)" on the next).
   Shrinking boxes are guarded against it (SizeMatch), boxes that grow in height by the word-wrap

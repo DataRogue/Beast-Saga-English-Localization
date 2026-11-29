@@ -5,6 +5,7 @@
     base_ref/art/atlases/<Package>_atlasN.png   FairyGUI atlas pages (same files as export_ui_atlases.py)
     base_ref/art/sprites/<Package>.json         where each picture of a package sits in its atlas
     base_ref/art/tutorials/Tutorial_*.png       the tutorial hint boxes
+    base_ref/art/help/<name>.png                the help pages (fishing, catching gu insects), one tall picture each
 """
 import json
 import sys
@@ -17,6 +18,8 @@ from fgui import Buf
 
 OUT = P.BASE_REF / "art"
 PACKAGES = ["CommonPictures", "Main", "TImeFastForward"]
+# Each help page is one texture in an asset bundle of the same name.
+HELP = ["fishjiaocheng", "guchongjiaocheng"]
 
 
 def sprites(data):
@@ -45,7 +48,7 @@ def sprites(data):
 
 
 def main():
-    for d in ("atlases", "sprites", "tutorials"):
+    for d in ("atlases", "sprites", "tutorials", "help"):
         (OUT / d).mkdir(parents=True, exist_ok=True)
     for name in PACKAGES:
         data = (P.REPO / "gamedata" / "fgui" / f"{name}_fui.bytes").read_bytes()
@@ -68,7 +71,12 @@ def main():
             obj.read().image.convert("RGBA").save(OUT / "tutorials" / f"{name}.png"); t += 1
         elif any(name.startswith(p + "_atlas") for p in PACKAGES):
             obj.read().image.convert("RGBA").save(OUT / "atlases" / f"{name}.png"); n += 1
-    print(f"{n} atlas pages, {t} tutorial hint boxes -> {OUT}")
+    h = 0
+    for name in HELP:
+        for obj in UnityPy.load(str(P.DATA / "StreamingAssets" / name)).objects:
+            if obj.type.name == "Texture2D" and (obj.peek_name() or "") == name:
+                obj.read().image.convert("RGBA").save(OUT / "help" / f"{name}.png"); h += 1
+    print(f"{n} atlas pages, {t} tutorial hint boxes, {h} help pages -> {OUT}")
     return 0
 
 

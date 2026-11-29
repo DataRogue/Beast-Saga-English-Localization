@@ -92,6 +92,7 @@ namespace BeastSagaEN
                 case "ui": Ui(arg); return;
                 case "uiclick": UiClick(arg); return;
                 case "uitext": UiText(arg); return;
+                case "uishow": UiShow(arg); return;
                 case "sizes": Say(SizeMatch.Dump(arg != "all")); Say("line ends moved by word-wrap: " + Rewrap.Fixed); foreach (var w in Rewrap.Last) Say("  " + w); return;
                 case "probe": Say(Probe.Run(arg)); return;
                 case "uiset":
@@ -430,6 +431,31 @@ namespace BeastSagaEN
                     + " " + t.autoSize + (t.singleLine ? " 1line" : "") + " font " + (string.IsNullOrEmpty(t.textFormat.font) ? "-" : t.textFormat.font) + " scale " + scale.ToString("0.00") + " | " + text.Replace("\n", " "));
             }
             Say(n + " texts");
+        }
+
+        // Lists the hidden children of what is on screen, or shows those whose path ends with the given text.
+        // For a state the game only shows under a condition that is hard to reach (the Retreat button of a battle).
+        static void UiShow(string what)
+        {
+            int n = 0;
+            foreach (var o in OnScreen())
+            {
+                var c = o.TryCast<GComponent>();
+                if (c == null) continue;
+                int kids = c.numChildren;
+                for (int i = 0; i < kids; i++)
+                {
+                    var k = c.GetChildAt(i);
+                    if (k == null || k.visible) continue;
+                    string path = Hooks.PathOf(k);
+                    if (what.Length == 0) { if (++n <= 150) Say("hidden: " + path); continue; }
+                    if (!path.EndsWith(what, StringComparison.Ordinal)) continue;
+                    k.visible = true;
+                    n++;
+                    Say("shown: " + path);
+                }
+            }
+            Say(n + (what.Length == 0 ? " hidden" : " shown"));
         }
 
         static void UiClick(string what)

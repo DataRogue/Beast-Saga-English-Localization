@@ -222,7 +222,7 @@
     {
       "path": "<Options/DifficultyPanel> > n13",
       "x": -150, "width": 318, "height": 44, "autoSize": "Shrink", "singleLine": true, "align": "right",
-      "note": "Overwhelming Victory: (303 px at size 32) ran under its checkbox; the box grows to the left so the label keeps the 32 px of Difficulty:"
+      "note": "The label (303 px at size 32 as Overwhelming Victory:, now Crushing Victory:) ran under its checkbox; the box grows to the left so the label keeps the 32 px of Difficulty:"
     },
     {
       "path": "<StateTe/Item> > title",
