@@ -13,6 +13,8 @@ namespace BeastSagaEN
     ///   { "rules": [ { "path": "&lt;Options/LanguagePanel&gt; > n6", "x": -70, "note": "why" } ] }
     /// Fields: x, y, width, height, fontSize, autoSize (None|Both|Height|Shrink|Ellipsis),
     /// singleLine, align (left|center|right).
+    /// A rule can also change the wording in its box: "text" replaces what would be shown, and with
+    /// "whenText" only when that is exactly the text on its way in (one Chinese word, two English ones).
     /// </summary>
     internal static class Layout
     {
@@ -27,6 +29,8 @@ namespace BeastSagaEN
             public string autoSize { get; set; }
             public bool? singleLine { get; set; }
             public string align { get; set; }
+            public string whenText { get; set; }
+            public string text { get; set; }
             public string note { get; set; }
         }
 
@@ -35,6 +39,7 @@ namespace BeastSagaEN
         // rules by the name of the text box itself, the cheap first test
         static readonly Dictionary<string, List<Rule>> ByName = new Dictionary<string, List<Rule>>(StringComparer.Ordinal);
         public static int Count { get; private set; }
+        static int Rewordings;
 
         public static void Load(string file)
         {
@@ -52,6 +57,7 @@ namespace BeastSagaEN
                 if (!ByName.TryGetValue(name, out var list)) ByName[name] = list = new List<Rule>();
                 list.Add(r);
                 Count++;
+                if (r.text != null) Rewordings++;
             }
             Compat.Note($"layout rules: {Count}");
         }
@@ -66,8 +72,26 @@ namespace BeastSagaEN
             {
                 if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
                 ApplyRule(box, r);
-                return;
+                if (r.text == null) return;     // a rule that changes the wording may sit beside a layout rule
             }
+        }
+
+        /// <summary>The wording a rule wants in this box instead of <paramref name="shown"/>, if any.</summary>
+        public static bool Reword(GTextField box, string shown, out string other)
+        {
+            other = null;
+            if (Rewordings == 0) return false;
+            if (!ByName.TryGetValue(box.name ?? "", out var list)) return false;
+            string path = null;
+            foreach (var r in list)
+            {
+                if (r.text == null || (r.whenText != null && !string.Equals(r.whenText, shown, StringComparison.Ordinal))) continue;
+                if (path == null) path = Hooks.PathOf(box);
+                if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
+                other = r.text;
+                return true;
+            }
+            return false;
         }
 
         static void ApplyRule(GTextField box, Rule r)

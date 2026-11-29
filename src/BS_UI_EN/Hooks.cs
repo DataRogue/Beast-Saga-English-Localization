@@ -178,18 +178,15 @@ namespace BeastSagaEN
                 if (!_flagsRead) ReadFlags();
                 var s = __0;
                 if (string.IsNullOrEmpty(s)) return;
+                string src = null;
                 if (TextStore.HasHan(s))
                 {
-                    if (TextStore.TryTranslate(s, out var en))
-                    {
-                        __0 = en;
-                        SeenLog.Shown("ui", en, s, () => PathOf(__instance));
-                        if (_fontOn) Fonts.Apply(__instance, en);
-                        return;
-                    }
-                    SeenLog.Untranslated("ui", s, () => PathOf(__instance));
+                    if (TextStore.TryTranslate(s, out var en)) { src = s; __0 = s = en; }
+                    else SeenLog.Untranslated("ui", s, () => PathOf(__instance));
                 }
-                SeenLog.Shown("ui", s, null, () => PathOf(__instance));
+                // one Chinese word can need two English ones: a layout rule may name the wording for its box
+                if (_layoutOn && Layout.Reword(__instance, s, out var other)) __0 = s = other;
+                SeenLog.Shown("ui", s, src, () => PathOf(__instance));
                 if (_fontOn) Fonts.Apply(__instance, s);
             }
             catch (Exception e) { Once("ui-text", e); }

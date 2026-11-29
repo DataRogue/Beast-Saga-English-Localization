@@ -16,3 +16,7 @@
 (\d+(?:\.\d+)?%?) \((.+)\)	$1 ({{2}})
 # Weapon art tooltip: level and experience, then the explanation with the art's name put in.
 (\d+)级\s+经验:(\d+)/(\d+)\n使用相应的武功时，如果(.+?)等级高于敌人的(.+?)等级，\n则可增加对敌人造成的伤害，反之则减少对敌人造成的伤害。	Level $1   EXP: $2/$3\nWhen using the matching martial art, if your {{4}} level is higher than the enemy's, you deal more damage to the enemy; if lower, you deal less damage.
+# Item notices: the game wraps the item's name in a colour tag.
+\[color=(#[0-9a-fA-F]{6,8})\]([^\[\]]+)\[/color\]	[color=$1]{{2}}[/color]
+# Items page key hint: the game writes the key's name into the sentence.
+按(\S+) 此角色一键学习秘籍，图纸，山海录。	Press $1 to learn all manuals, blueprints and Shanhai Records with this character.

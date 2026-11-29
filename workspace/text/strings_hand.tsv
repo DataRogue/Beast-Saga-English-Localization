@@ -6,3 +6,11 @@
 # Vertical two-character headings on the attributes page: one short word fits the 49 px column.
 武\n学	Arts
 生\n活	Life
+# Names the game takes from its code (item and armor kinds), seen in the item detail panel.
+布甲	Cloth Armor
+种子	Seeds
+调料	Seasoning
+零件	Parts
+鱼儿	Fish
+斧头	Axe
+矿镐	Pickaxe

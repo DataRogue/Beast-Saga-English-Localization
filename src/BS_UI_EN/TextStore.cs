@@ -25,6 +25,14 @@ namespace BeastSagaEN
         static readonly Dictionary<string, string> PatternCache = new Dictionary<string, string>(StringComparer.Ordinal);
         public static int PatternCount => Patterns.Count;
 
+        // Story lines mark names as [em2]...[/em2]; the game turns the marks into <color=#rrggbbaa>...</color>
+        // before it asks for the text. Index those lines by the text with every mark taken out of the picture.
+        static readonly Dictionary<string, string> ByEmShape = new Dictionary<string, string>(StringComparer.Ordinal);
+        static readonly Regex EmTag = new Regex(@"\[(/?)em(\d)\]", RegexOptions.CultureInvariant);
+        static readonly Regex ColorTag = new Regex(@"<color=(#[0-9a-fA-F]{6,8})>|</color>", RegexOptions.CultureInvariant);
+        const string Mark = "\u0001";
+        public static int EmCount => ByEmShape.Count;
+
         public static int Count => BySource.Count;
         public static int KeyCount => ByKey.Count;
 
@@ -58,6 +66,7 @@ namespace BeastSagaEN
                     var v = Unescape(raw.Substring(tab + 1));
                     if (v.Length == 0) continue;
                     target[k] = v;
+                    if (target == BySource && k.IndexOf("[em", StringComparison.Ordinal) >= 0) ByEmShape[EmTag.Replace(k, Mark)] = k;
                     n++;
                 }
                 Plugin.L.LogInfo($"text/{name}: {n} rows");
@@ -106,7 +115,39 @@ namespace BeastSagaEN
                 en = src.Substring(0, a) + core + src.Substring(b);
                 return true;
             }
+            if (src.IndexOf("<color=#", StringComparison.Ordinal) >= 0 && TryEmphasis(src, out en)) return true;
             return TryPattern(src, out en);
+        }
+
+        /// <summary>
+        /// A line whose [emN] marks the game has already turned into colour tags: find it by its shape and
+        /// give the English the colours the game chose, mark number by mark number.
+        /// </summary>
+        static bool TryEmphasis(string src, out string en)
+        {
+            en = null;
+            if (ByEmShape.Count == 0 || !ByEmShape.TryGetValue(ColorTag.Replace(src, Mark), out var key)) return false;
+            var colours = new Dictionary<string, string>(StringComparer.Ordinal);
+            var marks = EmTag.Matches(key);
+            var tags = ColorTag.Matches(src);
+            if (marks.Count != tags.Count) return false;
+            for (int i = 0; i < marks.Count; i++)
+            {
+                bool open = marks[i].Groups[1].Length == 0;
+                if (open != tags[i].Groups[1].Success) return false;
+                if (open) colours[marks[i].Groups[2].Value] = tags[i].Groups[1].Value;
+            }
+            bool ok = true;
+            var text = EmTag.Replace(BySource[key], m =>
+            {
+                if (m.Groups[1].Length > 0) return "</color>";
+                if (colours.TryGetValue(m.Groups[2].Value, out var c)) return "<color=" + c + ">";
+                ok = false;
+                return m.Value;
+            });
+            if (!ok) return false;
+            en = text;
+            return true;
         }
 
         static bool TryPattern(string src, out string en)

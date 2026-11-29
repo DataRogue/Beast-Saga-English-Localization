@@ -54,8 +54,8 @@
     },
     {
       "path": "<KungFu/NeiPanel> > n2",
-      "x": 4, "y": 7, "fontSize": 15, "singleLine": true,
-      "note": "Internal Skill ran into the frame at x=89 that holds the skill's name"
+      "x": 18, "y": 1, "width": 60, "height": 38, "fontSize": 14, "autoSize": "Shrink", "singleLine": false, "align": "center",
+      "note": "Internal Skill ran into the frame at x=89 that holds the skill's name, and on one line its ends sat under the two arrows: two short lines between them"
     },
     // Fit pass (tools/fit_check.py), 2026-11-29: measured, not yet all seen in the game.
     {
@@ -65,13 +65,13 @@
     },
     {
       "path": "<Options/DifficultyPanel> > n6",
-      "x": -14,
+      "x": -20,
       "note": "Difficulty: ran into the dropdown at x=123"
     },
     {
       "path": "<Options/VolumePanel> > n1",
-      "autoSize": "Shrink", "singleLine": true,
-      "note": "Gu Insect Hints wrapped to two lines in a 39 px high box"
+      "x": 61, "width": 135, "autoSize": "Shrink", "singleLine": true,
+      "note": "Gu Insect Hints wrapped to two lines in a 39 px high box; seen in the game at 17 px, so the box also takes the free room on its left"
     },
     {
       "path": "<Shop/Panel> > title",
@@ -210,8 +210,29 @@
     },
     {
       "path": "<KungFu/StateKFSBtn> > title",
-      "singleLine": false,
-      "note": "Five Elements shrank to 17 px on one line; two lines fit the 68 px high tab"
+      "x": 6, "width": 88, "fontSize": 24, "singleLine": false,
+      "note": "Five Elements shrank to 17 px on one line; two lines fit the 68 px high tab. Seen in the game: Quality and Elements touched the tab's frame, so the box is 6 px narrower on each side and every tab is set at 24 px"
+    },
+    // In-game check, 2026-11-29.
+    {
+      "path": "<Options/DifficultyPanel> > n13",
+      "x": -70, "width": 238, "height": 44, "autoSize": "Shrink", "singleLine": true,
+      "note": "Overwhelming Victory: (303 px at size 32) ran under its checkbox"
+    },
+    {
+      "path": "<StateTe/Item> > title",
+      "x": -6, "width": 112, "fontSize": 18, "autoSize": "Height", "align": "center",
+      "note": "Trait names on the trait tree ran into each other (Sturdy Physique over Rough Fellow): smaller, and long names take two lines"
+    },
+    {
+      "path": "<Common/ButtonLabelItem> > Btn_3<Common/EmptyBtn3> > title",
+      "whenText": "Equipment", "text": "Equip",
+      "note": "The button that puts an item on: the same Chinese word as the Equipment tab, here a verb"
+    },
+    {
+      "path": "<Common/ButtonLabelKF> > Btn_3<Common/EmptyBtn3> > title",
+      "whenText": "Equipment", "text": "Equip",
+      "note": "The button that slots a martial art: a verb here as well"
     }
   ]
 }
