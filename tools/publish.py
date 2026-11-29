@@ -1,0 +1,51 @@
+"""Copy the built plugin and its text files into the game.
+
+    python tools/publish.py            # copy into <game>/BepInEx/plugins/BS_UI_EN
+    python tools/publish.py --remove   # take the plugin out again
+
+Build first on Windows:  dotnet build src\\BS_UI_EN -c Release
+The game reads the plugin only at start, so publish while it is closed or
+restart it afterwards.
+"""
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+from bs_paths import GAME, REPO
+
+DLL = REPO / "src" / "BS_UI_EN" / "bin" / "Release" / "BS_UI_EN.dll"
+TEXT = REPO / "workspace" / "text"
+DEST = GAME / "BepInEx" / "plugins" / "BS_UI_EN"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--remove", action="store_true", help="delete the published plugin folder")
+    args = ap.parse_args()
+
+    if args.remove:
+        if DEST.exists():
+            shutil.rmtree(DEST)
+            print(f"removed {DEST}")
+        else:
+            print("nothing to remove")
+        return 0
+
+    if not DLL.exists():
+        print(f"missing {DLL} - build the plugin first", file=sys.stderr)
+        return 1
+    (DEST / "text").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(DLL, DEST / DLL.name)
+    for old in (DEST / "text").glob("*.tsv"):
+        old.unlink()
+    rows = 0
+    for f in sorted(TEXT.glob("*.tsv")):
+        shutil.copy2(f, DEST / "text" / f.name)
+        rows += sum(1 for line in f.open(encoding="utf-8") if line.strip() and not line.startswith("#"))
+    print(f"published {DLL.name} and {rows} text rows to {DEST}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

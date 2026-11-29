@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using FairyGUI;
+using HarmonyLib;
+
+namespace BeastSagaEN
+{
+    /// <summary>
+    /// Where English enters the game. Four doors, from most to least specific:
+    ///   ui-strings-file  the FairyGUI strings file the game loads for its language setting (by UI key)
+    ///   story-text       DialogueSystemController.StringLanguage, the game's own per-language step for dialogue
+    ///   data-text        SolGameHelp.AutoLanguage, the same step for names, descriptions and other data
+    ///   ui-text          GTextField.text, the last stop before any text is drawn (catch-all, and the log)
+    /// Each installs in its own method so a missing game type only switches that one off.
+    /// </summary>
+    internal static class Hooks
+    {
+        static Harmony _h;
+
+        public static void Install(Harmony h)
+        {
+            _h = h;
+            Compat.Try("ui-strings-file", InstallUiStringsFile);
+            Compat.Try("story-text", InstallStoryText);
+            Compat.Try("data-text", InstallDataText);
+            Compat.Try("ui-text", InstallUiText);
+        }
+
+        static MethodInfo Need(Type t, string name, params Type[] args)
+        {
+            var m = args.Length == 0 ? AccessTools.Method(t, name) : AccessTools.Method(t, name, args);
+            if (m == null) throw new MissingMethodException(t.FullName, name);
+            return m;
+        }
+
+        static HarmonyMethod Mine(string name) =>
+            new HarmonyMethod(typeof(Hooks).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic));
+
+        // ---- ui-strings-file -------------------------------------------------
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InstallUiStringsFile()
+        {
+            _h.Patch(Need(typeof(FGUIHelp), "ChangeLanguage", typeof(string)), prefix: Mine(nameof(ChangeLanguagePrefix)));
+        }
+
+        static void ChangeLanguagePrefix(ref string __0)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(__0)) return;
+                __0 = TextStore.RewriteUiXml(__0, out int byKey, out int bySource, out int left);
+                Plugin.L.LogInfo($"UI strings file: {byKey} by key, {bySource} by source text, {left} still Chinese");
+            }
+            catch (Exception e) { Plugin.L.LogWarning("ui-strings-file: " + e.Message); }
+        }
+
+        // ---- story-text ------------------------------------------------------
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InstallStoryText()
+        {
+            _h.Patch(Need(typeof(PixelCrushers.DialogueSystem.DialogueSystemController), "StringLanguage", typeof(string)),
+                prefix: Mine(nameof(StringLanguagePrefix)));
+        }
+
+        static bool StringLanguagePrefix(ref string __result, string __0)
+        {
+            try
+            {
+                if (TextStore.TryTranslate(__0, out var en)) { __result = en; return false; }
+                if (!string.IsNullOrEmpty(__0) && TextStore.HasHan(__0)) SeenLog.Untranslated("story", __0, null);
+            }
+            catch (Exception e) { Once("story-text", e); }
+            return true;
+        }
+
+        // ---- data-text -------------------------------------------------------
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InstallDataText()
+        {
+            _h.Patch(Need(typeof(SolGameHelp), "AutoLanguage", typeof(string)), prefix: Mine(nameof(AutoLanguagePrefix)));
+        }
+
+        static bool AutoLanguagePrefix(ref string __result, string __0)
+        {
+            try
+            {
+                if (TextStore.TryTranslate(__0, out var en)) { __result = en; return false; }
+                if (!string.IsNullOrEmpty(__0) && TextStore.HasHan(__0)) SeenLog.Untranslated("data", __0, null);
+            }
+            catch (Exception e) { Once("data-text", e); }
+            return true;
+        }
+
+        // ---- ui-text ---------------------------------------------------------
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InstallUiText()
+        {
+            var setter = AccessTools.PropertySetter(typeof(GTextField), "text");
+            if (setter == null) throw new MissingMethodException("FairyGUI.GTextField", "set_text");
+            _h.Patch(setter, prefix: Mine(nameof(SetTextPrefix)));
+            _h.Patch(Need(typeof(GTextField), "SetVar", typeof(string), typeof(string)), prefix: Mine(nameof(SetVarPrefix)));
+        }
+
+        static void SetTextPrefix(GTextField __instance, ref string __0)
+        {
+            try
+            {
+                var s = __0;
+                if (string.IsNullOrEmpty(s)) return;
+                if (TextStore.HasHan(s))
+                {
+                    if (TextStore.TryTranslate(s, out var en))
+                    {
+                        __0 = en;
+                        SeenLog.Shown("ui", en, s, () => PathOf(__instance));
+                        return;
+                    }
+                    SeenLog.Untranslated("ui", s, () => PathOf(__instance));
+                }
+                SeenLog.Shown("ui", s, null, () => PathOf(__instance));
+            }
+            catch (Exception e) { Once("ui-text", e); }
+        }
+
+        static void SetVarPrefix(GTextField __instance, ref string __1)
+        {
+            try
+            {
+                var s = __1;
+                if (string.IsNullOrEmpty(s) || !TextStore.HasHan(s)) return;
+                if (TextStore.TryTranslate(s, out var en)) __1 = en;
+                else SeenLog.Untranslated("ui-var", s, () => PathOf(__instance));
+            }
+            catch (Exception e) { Once("ui-var", e); }
+        }
+
+        /// <summary>package/component path of a text box, outermost first, e.g. Login/LoginCom > n0.</summary>
+        internal static string PathOf(GObject o)
+        {
+            var parts = new List<string>();
+            int guard = 0;
+            while (o != null && guard++ < 10)
+            {
+                string part = o.name ?? "";
+                var item = o.packageItem;
+                if (item != null)
+                {
+                    var owner = item.owner;
+                    part += "<" + (owner != null ? owner.name : "?") + "/" + item.name + ">";
+                }
+                parts.Add(part);
+                o = o.parent;
+            }
+            parts.Reverse();
+            return string.Join(" > ", parts);
+        }
+
+        static readonly HashSet<string> Reported = new HashSet<string>();
+        static void Once(string where, Exception e)
+        {
+            if (Reported.Add(where + e.GetType().Name)) Plugin.L.LogWarning($"{where}: {e.GetType().Name}: {e.Message}");
+        }
+    }
+}

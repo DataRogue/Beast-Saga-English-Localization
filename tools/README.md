@@ -24,3 +24,15 @@ How the readers cope with missing type trees: the player's own `.assets` files c
 class from each MonoBehaviour's fixed header, borrows the type tree of the same class from a bundle where one exists,
 and otherwise falls back to a scan for length-prefixed strings. `dump_dialogue.py` reads the databases by layout
 (`int id, int fieldCount`, then fields of `title, value, type, typeString`).
+
+## Step 2 tools
+
+| Tool | What it does |
+| --- | --- |
+| `apidump/` | .NET 8 console tool. Reads the interop assemblies BepInEx generates (`BepInEx/interop`) and prints types and members, so the game's API can be read without running it. `apidump <game> list <asm regex>`, `types <asm regex> <type regex>`, `find <member regex>`. Output used so far is kept in `base_ref/api/` (untracked). |
+| `publish.py` | Copies the built `BS_UI_EN.dll` and `workspace/text/*.tsv` into `<game>/BepInEx/plugins/BS_UI_EN`. `--remove` takes it out. |
+
+Build on Windows (needs the .NET SDK, 8.0 works):
+
+    dotnet build tools\apidump -c Release
+    dotnet build src\BS_UI_EN -c Release
