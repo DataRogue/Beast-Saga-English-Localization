@@ -30,7 +30,9 @@ and otherwise falls back to a scan for length-prefixed strings. `dump_dialogue.p
 | Tool | What it does |
 | --- | --- |
 | `apidump/` | .NET 8 console tool. Reads the interop assemblies BepInEx generates (`BepInEx/interop`) and prints types and members, so the game's API can be read without running it. `apidump <game> list <asm regex>`, `types <asm regex> <type regex>`, `find <member regex>`. Output used so far is kept in `base_ref/api/` (untracked). |
-| `publish.py` | Copies the built `BS_UI_EN.dll` and `workspace/text/*.tsv` into `<game>/BepInEx/plugins/BS_UI_EN`. `--remove` takes it out. |
+| `publish.py` | Copies the built `BS_UI_EN.dll`, `workspace/text/*.tsv`, the font bundles with their licences and `workspace/layout.json` into `<game>/BepInEx/plugins/BS_UI_EN`. `--remove` takes it out. |
+| `build_font_bundle.py` | Packs a `.ttf` from `workspace/fonts` into `workspace/fonts/bundles/<name>.bundle`, the form the plugin can load (see docs/GAME_API.md, "Fonts"). Needs UnityPy. |
+| `dev/cycle.ps1` | On the Windows PC: stop the game, build the plugin, publish it, start the game through Steam. `dev/shot.ps1 <bundle or none>` does the same after setting the Latin font. `dev/game.ps1 start|stop|front` handles the game alone. |
 
 Build on Windows (needs the .NET SDK, 8.0 works):
 

@@ -12,7 +12,9 @@ namespace BeastSagaEN
     ///   ui-strings-file  the FairyGUI strings file the game loads for its language setting (by UI key)
     ///   story-text       DialogueSystemController.StringLanguage, the game's own per-language step for dialogue
     ///   data-text        SolGameHelp.AutoLanguage, the same step for names, descriptions and other data
-    ///   ui-text          GTextField.text, the last stop before any text is drawn (catch-all, and the log)
+    ///   ui-text          GTextField.text, the last stop before any FairyGUI text is drawn (catch-all, and the log)
+    ///   ugui-text        UnityEngine.UI.Text.text, the same for the few screens built with Unity's own UI
+    ///   tmp-text         TMP_Text.text, the same for TextMeshPro text (the dialogue box)
     /// Each installs in its own method so a missing game type only switches that one off.
     /// </summary>
     internal static class Hooks
@@ -26,6 +28,8 @@ namespace BeastSagaEN
             Compat.Try("story-text", InstallStoryText);
             Compat.Try("data-text", InstallDataText);
             Compat.Try("ui-text", InstallUiText);
+            Compat.Try("ugui-text", InstallUguiText);
+            Compat.Try("tmp-text", InstallTmpText);
             Compat.Try("latin-font", () => Fonts.Configure(System.IO.Path.Combine(Plugin.Dir, "fonts"), Plugin.FontFile.Value));
             Compat.Try("layout-rules", () => Layout.Load(System.IO.Path.Combine(Plugin.Dir, "layout.json")));
         }
@@ -162,6 +166,71 @@ namespace BeastSagaEN
                 else SeenLog.Untranslated("ui-var", s, () => PathOf(__instance));
             }
             catch (Exception e) { Once("ui-var", e); }
+        }
+
+        // ---- ugui-text / tmp-text --------------------------------------------
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InstallUguiText()
+        {
+            var setter = AccessTools.PropertySetter(typeof(UnityEngine.UI.Text), "text");
+            if (setter == null) throw new MissingMethodException("UnityEngine.UI.Text", "set_text");
+            _h.Patch(setter, prefix: Mine(nameof(UguiTextPrefix)));
+        }
+
+        static void UguiTextPrefix(UnityEngine.UI.Text __instance, ref string __0)
+        {
+            try
+            {
+                if (!_flagsRead) ReadFlags();
+                var s = __0;
+                if (string.IsNullOrEmpty(s)) return;
+                string src = null;
+                if (TextStore.HasHan(s))
+                {
+                    if (TextStore.TryTranslate(s, out var en)) { src = s; __0 = s = en; }
+                    else SeenLog.Untranslated("ugui", s, () => PathOf(__instance));
+                }
+                SeenLog.Shown("ugui", s, src, () => PathOf(__instance));
+                if (_fontOn) Fonts.Apply(__instance, s);
+            }
+            catch (Exception e) { Once("ugui-text", e); }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InstallTmpText()
+        {
+            var setter = AccessTools.PropertySetter(typeof(TMPro.TMP_Text), "text");
+            if (setter == null) throw new MissingMethodException("TMPro.TMP_Text", "set_text");
+            _h.Patch(setter, prefix: Mine(nameof(TmpTextPrefix)));
+        }
+
+        static void TmpTextPrefix(TMPro.TMP_Text __instance, ref string __0)
+        {
+            try
+            {
+                var s = __0;
+                if (string.IsNullOrEmpty(s)) return;
+                string src = null;
+                if (TextStore.HasHan(s))
+                {
+                    if (TextStore.TryTranslate(s, out var en)) { src = s; __0 = s = en; }
+                    else SeenLog.Untranslated("tmp", s, () => PathOf(__instance));
+                }
+                SeenLog.Shown("tmp", s, src, () => PathOf(__instance));
+            }
+            catch (Exception e) { Once("tmp-text", e); }
+        }
+
+        /// <summary>scene path of a Unity UI text component, outermost first.</summary>
+        internal static string PathOf(UnityEngine.Component c)
+        {
+            var parts = new List<string>();
+            var t = c != null ? c.transform : null;
+            int guard = 0;
+            while (t != null && guard++ < 8) { parts.Add(t.name); t = t.parent; }
+            parts.Reverse();
+            return string.Join("/", parts);
         }
 
         /// <summary>package/component path of a text box, outermost first, e.g. Login/LoginCom > n0.</summary>

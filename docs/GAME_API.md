@@ -41,8 +41,9 @@ Text the code builds itself and that will need its own patches:
   `singleLine`, `width`/`height` are what layout rules will set.
 - Fonts: `FontManager.RegisterFont(BaseFont, alias)`,
   `new DynamicFont(name, UnityEngine.Font)`, `UIConfig.defaultFont`.
-  `UnityEngine.Font` still has `Font(string)` and
-  `Internal_CreateFontFromPath`, so a bundled `.ttf` may load from disk.
+  `Font(string)` and `Internal_CreateFontFromPath` exist but give a font
+  that is not dynamic and has no glyphs (checked in the game), so the
+  Latin font ships as an asset bundle: see "Fonts" below.
 - `GObject.packageItem.owner.name` / `.name` plus `GObject.name` up the
   `parent` chain give a stable path for layout rules.
 
@@ -52,3 +53,49 @@ Stock localisation is present (`Localization.language`,
 `DialogueEntry.currentLocalizedDialogueText`, `Field.LookupLocalizedValue`,
 `TextTable`), but the databases carry no language fields, so the plugin
 translates at `StringLanguage` instead of adding 220,000 fields at load.
+
+## What the running game showed (step 2, 2026-11-28)
+
+Checked by playing from the title screen to the first dialogue with the
+plugin's logs on.
+
+- Three text systems draw text, and each has its own last-stop hook:
+  FairyGUI `GTextField.text` (menus, HUD, settings), Unity UI
+  `UnityEngine.UI.Text.text` (the dialogue box, name labels over
+  characters, enemy level tags), and TextMeshPro `TMP_Text.text` (hooked,
+  nothing seen yet).
+- The dialogue box is `LJGFramework/Dialogue Manager/Canvas/WRPG Template
+  Standard Dialogue UI/Dialogue Panel/Main Panel/Scroll Rect/Scroll
+  Content/ItemTemp(Clone)`, one Unity UI Text per line.
+  `StringLanguage` receives the whole line already built as
+  `<size=18>SPEAKER: </size> \nLINE`, so a pattern splits it and looks up
+  speaker and line separately. The game's own typewriter then sets the
+  text once per letter with the rest inside `<color=#00000000>`; it
+  understands the rich-text tags, and English wraps on spaces.
+- `StringLanguage` also carries a few interface strings
+  ("左Ctrl快速对话", "自动对话").
+- Name labels (`.../UIPanelName/Text_Name`, `.../Battle/Text_BattleName`)
+  are set as NAME plus a run of line breaks plus `<size=1>.</size>`,
+  a positioning trick. A pattern keeps the padding and translates the name.
+  The names reach `SolGameHelp.AutoLanguage` first.
+- The title menu text differs from the shipped language XML
+  ("新游戏", not "进入新游戏"), so UI text is matched on source text at
+  `GTextField.text`; no "UI strings file" call was seen before the title
+  screen.
+- The new-game screen offers "原版 / 重制版" (original / remastered),
+  which is where the base or `_DLC` story databases are chosen.
+- Not seen by any hook yet: the subtitles of the opening film
+  ("福佑众生" ...). They are either part of the video or set another way.
+- Baked art: the title logo and the twelve-branch clock face.
+
+## Fonts
+
+`tools/build_font_bundle.py <font.ttf>` writes
+`workspace/fonts/bundles/<name>.bundle`. It takes the game's own
+`StreamingAssets/uipanelname` bundle (which holds a dynamic font) as the
+template, keeps only the Font, its texture and material, and swaps in the
+`.ttf` bytes, names and metrics. The plugin loads it with
+`AssetBundle.LoadFromFile`, wraps it in a FairyGUI `DynamicFont`, and
+registers it as `BS_Latin`. A text box gets that font while its text has
+no Chinese characters and its own font back when it does; Unity UI texts
+get the raw `Font` the same way.

@@ -33,9 +33,20 @@ namespace BeastSagaEN
 
         static string Esc(string s) => s.Replace("\\", "\\\\").Replace("\t", "\\t").Replace("\r", "").Replace("\n", "\\n");
 
+        // The dialogue box sets its text once per letter, hiding the rest in a clear colour.
+        static bool IsTypewriterStep(string s) => s.IndexOf("<color=#00000000>", StringComparison.Ordinal) >= 0;
+
+        // Name labels pad the same name with line breaks and a one-pixel dot; log the name once.
+        static string Core(string s)
+        {
+            const string dot = "<size=1>.</size>";
+            if (s.EndsWith(dot, StringComparison.Ordinal)) s = s.Substring(0, s.Length - dot.Length);
+            return s.Trim();
+        }
+
         public static void Untranslated(string where, string text, Func<string> path)
         {
-            if (_missing == null || !Missing.Add(text)) return;
+            if (_missing == null || IsTypewriterStep(text) || !Missing.Add(Core(text))) return;
             string p = "";
             try { if (path != null) p = path(); } catch { }
             _missing.WriteLine(where + "\t" + p + "\t" + Esc(text));
@@ -43,7 +54,7 @@ namespace BeastSagaEN
 
         public static void Shown(string where, string shown, string source, Func<string> path)
         {
-            if (_seen == null) return;
+            if (_seen == null || IsTypewriterStep(shown)) return;
             string p = "";
             try { if (path != null) p = path(); } catch { }
             if (!Seen.Add(p + "\u0001" + shown)) return;

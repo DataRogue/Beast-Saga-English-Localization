@@ -3,3 +3,7 @@
 窗口 (\d+×\d+)	Windowed $1
 左(Alt|Shift|Ctrl)	Left $1
 右(Alt|Shift|Ctrl)	Right $1
+# Dialogue line as the game hands it over: speaker tag, then the line.
+<size=(\d+)>([^<]+?): </size> \n(.*)	<size=$1>{{2}}: </size> \n{{3}}
+# Name label over a character's head: the name, padding line breaks, a one-pixel dot.
+([^\n<]+)(\n*<size=1>\.</size>)	{{1}}$2

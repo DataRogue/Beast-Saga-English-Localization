@@ -84,6 +84,27 @@ namespace BeastSagaEN
             Plugin.L.LogInfo($"font from bundle: name='{f.name}' dynamic={f.dynamic} fontSize={f.fontSize} lineHeight={f.lineHeight} names='{names}'");
         }
 
+        static readonly System.Collections.Generic.Dictionary<int, Font> UguiOriginal = new System.Collections.Generic.Dictionary<int, Font>();
+
+        /// <summary>The same choice for a Unity UI text: Latin font for text without Chinese, its own font otherwise.</summary>
+        public static void Apply(UnityEngine.UI.Text box, string text)
+        {
+            if (_path == null || string.IsNullOrEmpty(text)) return;
+            if (!Ensure()) return;
+            int id = box.GetInstanceID();
+            if (!TextStore.HasHan(text))
+            {
+                if (UguiOriginal.ContainsKey(id)) return;
+                UguiOriginal[id] = box.font;
+                box.font = _font;
+            }
+            else if (UguiOriginal.TryGetValue(id, out var orig))
+            {
+                UguiOriginal.Remove(id);
+                if (orig != null) box.font = orig;
+            }
+        }
+
         /// <summary>Pick the font for the text this box is about to show.</summary>
         public static void Apply(GTextField box, string text)
         {

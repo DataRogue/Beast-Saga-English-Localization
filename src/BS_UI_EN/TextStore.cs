@@ -12,7 +12,8 @@ namespace BeastSagaEN
     ///   strings*.tsv : Chinese source TAB English      (matched on the exact source text)
     ///   ui_keys*.tsv : FairyGUI string key TAB English (matched on the game's own UI key)
     ///   patterns*.tsv: regex TAB replacement, for text the game builds at run time
-    ///                  (the regex must match the whole text; $1.. are the captures)
+    ///                  (the regex must match the whole text; $1.. are the captures as
+    ///                  they are, {{1}}.. are the captures looked up in the translations)
     /// In both files \n, \t and \\ are escapes, lines starting with # are comments.
     /// </summary>
     internal static class TextStore
@@ -20,6 +21,7 @@ namespace BeastSagaEN
         static readonly Dictionary<string, string> BySource = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly Dictionary<string, string> ByKey = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly List<KeyValuePair<Regex, string>> Patterns = new List<KeyValuePair<Regex, string>>();
+        static readonly Regex GroupToken = new Regex(@"\{\{(\d+)\}\}", RegexOptions.CultureInvariant);
         static readonly Dictionary<string, string> PatternCache = new Dictionary<string, string>(StringComparer.Ordinal);
         public static int PatternCount => Patterns.Count;
 
@@ -46,7 +48,7 @@ namespace BeastSagaEN
                         {
                             Patterns.Add(new KeyValuePair<Regex, string>(
                                 new Regex("^(?:" + raw.Substring(0, tab) + ")$", RegexOptions.Singleline | RegexOptions.CultureInvariant),
-                                raw.Substring(tab + 1)));
+                                Unescape(raw.Substring(tab + 1))));
                             n++;
                         }
                         catch (ArgumentException e) { Plugin.L.LogWarning($"text/{name}: bad pattern '{raw.Substring(0, tab)}': {e.Message}"); }
@@ -116,7 +118,18 @@ namespace BeastSagaEN
             {
                 var m = p.Key.Match(src);
                 if (!m.Success) continue;
-                en = m.Result(p.Value);
+                string tpl = p.Value;
+                bool whole = true;
+                if (tpl.IndexOf("{{", StringComparison.Ordinal) >= 0)
+                    tpl = GroupToken.Replace(tpl, t =>
+                    {
+                        var g = m.Groups[int.Parse(t.Groups[1].Value)].Value;
+                        if (TryTranslate(g, out var ge)) return ge.Replace("$", "$$");
+                        // A part we have no English for: leave the whole text alone and log the part.
+                        if (HasHan(g)) { whole = false; SeenLog.Untranslated("part", g, null); }
+                        return g.Replace("$", "$$");
+                    });
+                en = whole ? m.Result(tpl) : null;
                 break;
             }
             if (PatternCache.Count > 20000) PatternCache.Clear();
