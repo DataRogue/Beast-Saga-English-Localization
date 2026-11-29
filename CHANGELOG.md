@@ -61,7 +61,16 @@ First complete pass, for game version 1.16.
 - A count of old hours in a game rule is twice as many clock hours ("2 hours" for 1时辰; one data
   text went from "12 hours" to "24 hours"). This follows from the clock-time ruling; it is the
   editor's reading, not the owner's word. Sort boxes say "Default" for the unsorted order.
-- Layout: 87 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Round 8 (2026-11-29): the trait tree, the pause menu, the five settings pages and the credits were
+  opened from code. Credits: the 720 names of thanks stood at 9 px (and 15 px in the first list),
+  because the longest name set the size for all; they are 13 px and 18 px now and a long name takes
+  two lines. Settings: "Overwhelming Victory:" at the 32 px of "Difficulty:", "Gu Insect Hints" at
+  its designed 24 px, the two page Confirm buttons at one size (25 px), the key binding buttons at
+  22 px ("Defaults" for "Reset to Default"), the action names level with the key names, and the small
+  word beside a key while rebinding is "Edit" (the place was made for two Chinese characters).
+  A rule path has to start at a package name (`<Options/...>`): the name a panel has in its parent
+  is not known yet when its texts are set.
+- Layout: 95 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
@@ -74,10 +83,10 @@ Known gaps:
 - Seven batches (735 lines of game data and recipe names) were translated but have no saved review.
 - In the game the check went as far as the first talk in the village, and one battle started from a
   dev command (skill panel, skill bar and tooltip, aiming hint, auto battle, battle log, win and defeat).
-  Rounds 2 to 4 opened most other screens from code (see above). Rounds 5 to 7 added the search boxes, notices and gu rearing.
+  Rounds 2 to 4 opened most other screens from code (see above). Rounds 5 to 8 added the search boxes, notices, gu rearing, trait tree, settings and credits.
   Not looked at: buff icons and their tooltips on a fighter, items used in a battle (the panel was
   empty in the test), retreat, loot lists, the beetle battle and catching, fishing, the gambling
-  game, trait and status pages, options, credits, and most maps.
+  game, and most maps.
 - The game's text engine only wraps after a space. A word that follows a bracket or a hyphen is not
   a word to it and can be cut in two at a line end ("(" at the end of one line, "Self)" on the next).
   Shrinking boxes are guarded against it (SizeMatch), boxes that grow in height by the word-wrap

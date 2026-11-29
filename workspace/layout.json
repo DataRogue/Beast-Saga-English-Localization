@@ -70,8 +70,8 @@
     },
     {
       "path": "<Options/VolumePanel> > n1",
-      "x": 61, "width": 135, "autoSize": "Shrink", "singleLine": true,
-      "note": "Gu Insect Hints wrapped to two lines in a 39 px high box; seen in the game at 17 px, so the box also takes the free room on its left"
+      "x": 35, "width": 161, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "note": "Gu Insect Hints wrapped to two lines in a 39 px high box; the box starts where the slider rows start, which gives the designed 24 px"
     },
     {
       "path": "<Shop/Panel> > title",
@@ -221,8 +221,8 @@
     // In-game check, 2026-11-29.
     {
       "path": "<Options/DifficultyPanel> > n13",
-      "x": -70, "width": 238, "height": 44, "autoSize": "Shrink", "singleLine": true,
-      "note": "Overwhelming Victory: (303 px at size 32) ran under its checkbox"
+      "x": -150, "width": 318, "height": 44, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "note": "Overwhelming Victory: (303 px at size 32) ran under its checkbox; the box grows to the left so the label keeps the 32 px of Difficulty:"
     },
     {
       "path": "<StateTe/Item> > title",
@@ -415,6 +415,48 @@
       "path": "<Common/SBtn4> > title",
       "x": 8, "width": 84,
       "note": "Small filter buttons (gallery kinds): the box was the whole 100 px button, so Equipment and Martial Arts touched the frame"
+    },
+    // Round 8, 2026-11-29: settings pages and credits. These sit before the plain button rule below, the first rule that fits wins.
+    // A path starts at a package name (<Options/...>), not at the name a panel has in its parent: that name is given after the texts are set.
+    {
+      "path": "<Options/ShortcutKeyPanel> > Change2<Common/EmptyBtn3> > title",
+      "whenText": "Reset to Default", "text": "Defaults",
+      "note": "Reset to Default held the four key binding buttons at 17 px; with Defaults the row is 22 px"
+    },
+    {
+      "path": "<Options/ScreenPanel> > Sure<Common/EmptyBtn3> > title",
+      "inset": 7, "singleLine": true, "group": "options-confirm",
+      "note": "Confirm of the Display page: one size with the Confirm of the Language page"
+    },
+    {
+      "path": "<Options/LanguagePanel> > Sure<Common/EmptyBtn3> > title",
+      "inset": -2, "singleLine": true, "group": "options-confirm",
+      "note": "Confirm of the Language page was 20 px in a 76 px box, the same button on the Display page 25 px. The button has no frame, so the box may be wider than the button"
+    },
+    {
+      "path": "<Options/ListItemShortcut> > n11",
+      "whenText": "Change", "text": "Edit", "y": 30, "fontSize": 18,
+      "note": "The small word beside a key while keys are being rebound: Change (67 px) stood on the row's frame; the place was made for two Chinese characters"
+    },
+    {
+      "path": "<Options/ListItemShortcut> > n12",
+      "whenText": "Change", "text": "Edit", "x": 558, "y": 30, "fontSize": 18,
+      "note": "The same word beside the gamepad button: Change ran 20 px out of the row and over the button picture. Edit at 18 px fits between the button and the frame"
+    },
+    {
+      "path": "<Options/ListItemShortcut> > title",
+      "y": 15,
+      "note": "The action names of the key list stood 5 px higher than the key names beside them: a 22 px text at the top of a 42 px box"
+    },
+    {
+      "path": "<CurtainCall/ThankTxt1> > title",
+      "y": -2, "height": 54, "fontSize": 18, "autoSize": "None", "singleLine": false,
+      "note": "Credits, first list of thanks (35 names): one long name held all of them at 15 px. Now 18 px, and a long name takes two lines. The box is 4 px higher than its row, because the engine drops a line that does not fit the height"
+    },
+    {
+      "path": "<CurtainCall/ThankTxt2> > title",
+      "y": -2, "height": 39, "fontSize": 13, "autoSize": "None", "singleLine": false,
+      "note": "Credits, second list of thanks (685 names in 185 px columns): the longest name held all of them at 9 px. Now 13 px, and the 11 longest take two lines (box 4 px higher than the row, see above)"
     },
     {
       "path": "<Common/EmptyBtn3> > title",
