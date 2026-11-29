@@ -56,6 +56,162 @@
       "path": "<KungFu/NeiPanel> > n2",
       "x": 4, "y": 7, "fontSize": 15, "singleLine": true,
       "note": "Internal Skill ran into the frame at x=89 that holds the skill's name"
+    },
+    // Fit pass (tools/fit_check.py), 2026-11-29: measured, not yet all seen in the game.
+    {
+      "path": "<Options/DifficultyPanel> > n12",
+      "autoSize": "Shrink",
+      "note": "The two-sentence note under Difficulty wrapped to three lines in a 70 px box"
+    },
+    {
+      "path": "<Options/DifficultyPanel> > n6",
+      "x": -14,
+      "note": "Difficulty: ran into the dropdown at x=123"
+    },
+    {
+      "path": "<Options/VolumePanel> > n1",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "Gu Insect Hints wrapped to two lines in a 39 px high box"
+    },
+    {
+      "path": "<Shop/Panel> > title",
+      "autoSize": "Shrink",
+      "note": "Shop names such as Cang Bingbing's General Store were cut at 284 px"
+    },
+    {
+      "path": "<Smith/ExpPanel> > Txt",
+      "autoSize": "Shrink",
+      "note": "Blacksmithing: Lv. 6 was cut at 154 px"
+    },
+    {
+      "path": "<StateBase/SBtn2> > title",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "Long character names wrapped out of the name plate"
+    },
+    {
+      "path": "<Common/CostGive> > Cost1",
+      "width": 112, "height": 36, "autoSize": "Shrink", "singleLine": true,
+      "note": "The three costs ran into each other; each keeps its own slot"
+    },
+    {
+      "path": "<Common/CostGive> > Cost2",
+      "width": 135, "height": 36, "autoSize": "Shrink", "singleLine": true,
+      "note": "See Cost1"
+    },
+    {
+      "path": "<Common/CostGive> > Cost3",
+      "width": 119, "height": 36, "autoSize": "Shrink", "singleLine": true,
+      "note": "See Cost1"
+    },
+    {
+      "path": "<Common/CostTake> > cost1",
+      "width": 80, "height": 36, "autoSize": "Shrink", "singleLine": true,
+      "note": "The cost's name ran under its number at x=104. Small: needs a short label"
+    },
+    {
+      "path": "<Common/DetailKFBase> > Txt_five",
+      "width": 141, "singleLine": true,
+      "note": "Five Elements, Cooldown and Attack Range share one 379 px row"
+    },
+    {
+      "path": "<Common/DetailKFBase> > Txt_cool",
+      "x": 189, "width": 109, "singleLine": true,
+      "note": "See Txt_five"
+    },
+    {
+      "path": "<Common/DetailKFBase> > n28",
+      "width": 111, "height": 36, "autoSize": "Shrink", "singleLine": true,
+      "note": "Attack Range: ran under the Preview button at x=419"
+    },
+    {
+      "path": "<Common/DetailKFSimpleBase> > Txt_cool",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "Cooldown: was broken in the middle in an 88 px box"
+    },
+    {
+      "path": "<Common/DetailItemBase> > text_1",
+      "width": 290, "singleLine": true,
+      "note": "Shanhai Record: shrank to 15 px in a 100 px box with free room beside it"
+    },
+    {
+      "path": "<Common/HPBar> > n5",
+      "x": 20, "width": 56, "height": 32, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "note": "Health and True Qi ran over the start of the bar"
+    },
+    {
+      "path": "<Common/HPBar2> > n5",
+      "x": 20, "width": 52, "height": 29, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "note": "Armor and True Qi ran over the start of the bar"
+    },
+    {
+      "path": "<RoleInfo/HPBar> > n5",
+      "width": 47, "height": 29, "autoSize": "Shrink", "singleLine": true,
+      "note": "True Qi ran over the start of the bar"
+    },
+    {
+      "path": "<RoleInfo/HPBar2> > n5",
+      "width": 44, "height": 29, "autoSize": "Shrink", "singleLine": true,
+      "note": "True Qi ran over the start of the bar"
+    },
+    {
+      "path": "<OpenLock/JoyTipPanel> > Tip2",
+      "x": 468,
+      "note": "The first gamepad hint is 460 px wide in English; the second moves right"
+    },
+    {
+      "path": "<OpenLock/LockCom> > hp",
+      "x": 1390, "width": 110, "height": 39, "autoSize": "Shrink", "singleLine": true,
+      "note": "Durability: ran under its value at x=1465"
+    },
+    {
+      "path": "<OpenLock/LockCom> > HP",
+      "x": 1504,
+      "note": "The durability value moves right to make room for its label"
+    },
+    {
+      "path": "<Smith/GoddsItem> > n6",
+      "width": 96, "height": 39, "autoSize": "Shrink", "singleLine": true,
+      "note": "Please Select ran under the item name at x=104"
+    },
+    {
+      "path": "<StateTe/StateTePanel> > Point",
+      "width": 254, "height": 44, "autoSize": "Shrink", "singleLine": true,
+      "note": "Available Trait Points ran under the Save button at x=661"
+    },
+    {
+      "path": "<Wheel/JoyTip> > n5",
+      "x": 354,
+      "note": "The first half of the gamepad hint is 271 px wide in English; the second half moves right"
+    },
+    {
+      "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > n34",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "Secret was broken in the middle in a 44 px tag"
+    },
+    {
+      "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > n35",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "See n34"
+    },
+    {
+      "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > n36",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "See n34"
+    },
+    {
+      "path": "<StateBag/ChongEquip> > n3",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "Deploy was broken in the middle in a 53 px box"
+    },
+    {
+      "path": "<Tip/Tip1> > title",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "Notice was broken in the middle in a 79 px box"
+    },
+    {
+      "path": "<KungFu/StateKFSBtn> > title",
+      "singleLine": false,
+      "note": "Five Elements shrank to 17 px on one line; two lines fit the 68 px high tab"
     }
   ]
 }
