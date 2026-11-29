@@ -52,4 +52,6 @@ Order of work for a batch of text:
 
 Chunks, results and the final table hold game text and live under `base_ref/pilot/` (not in git). The paths inside `card/prompt_*.md` are relative to the repo root.
 
-Known gaps after the pilot: nothing checks mechanically that a settled term was used (the reviewer missed one term nine times); ordinary place words carried as map labels need their own category.
+`check_terms.py` lists settled terms whose English is missing from a line (one chunk before review, or a whole final table). The review brief runs it first. A glossary column `alt` can hold other accepted forms.
+
+Known gaps after the pilot: ordinary place words carried as map labels need their own glossary category; the glossary has no `alt` forms yet; chunks go one per run, which costs about twice what batching three or four per run should.
