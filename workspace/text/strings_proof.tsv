@@ -29,3 +29,70 @@
 环境音	Ambience
 音效	Effects
 长按{t0=Esc}跳过	Hold {t0=Esc} to skip
+新游戏	New Game
+继续游戏	Continue
+模组	Mods
+画廊	Gallery
+特别鸣谢	Special Thanks
+滑动查看文本	Scroll to read
+点击空白处返回	Click outside to go back
+空空如也	Nothing here
+确 定	Confirm
+取 消	Cancel
+请选择想要游玩的版本：	Choose the version you want to play:
+原版	Original
+重制版	Remastered
+注意：选择版本之后，无法在游戏中更改！	Note: the version cannot be changed in-game once chosen!
+请选择参与游戏的角色形象	Choose how your character looks
+（可以在“设置-画面”界面随时更改）\n*小工作室产能有限，请多多包涵*	(You can change this any time under Settings > Display)\n*We are a small studio with limited capacity. Thank you for bearing with us.*
+名字	Name
+描述	Description
+作者	Author
+自动对话	Auto
+画面	Display
+返回	Back
+确 认	Confirm
+确定	Confirm
+取消	Cancel
+主角形象	Protagonist's Look
+狼形	Wolf
+人形	Human
+垂直同步	VSync
+屏幕刷新率	Refresh Rate
+不限	Unlimited
+若选择无边框后出现问题，\n可以使用[color=#ff0000]alt+回车[/color]变回全屏模式。	If borderless mode causes problems,\npress [color=#ff0000]Alt+Enter[/color] to return to fullscreen.
+蛊虫提示	Gu Insect Hints
+即时生效。\n若在战斗中修改，则下一场战斗生效。	Takes effect at once.\nIf changed during a battle, it applies from the next battle.
+普通	Normal
+极简	Story
+碾压胜利：	Overwhelming Victory:
+简体中文	Simplified Chinese
+繁體中文	Traditional Chinese
+修改按键	Rebind
+   修改按键	   Rebind
+恢复初始	Reset to Default
+修改	Change
+请输入按键	Press a key
+属性	Attributes
+特性	Traits
+道具	Items
+装备	Equipment
+武功	Martial Arts
+地图	Map
+快速存档	Quick Save
+快进时间	Fast-Forward Time
+任务日志	Quest Log
+高亮可交互	Highlight Interactables
+快速跑	Sprint
+熔解装备	Smelt Equipment
+战斗待机	Wait (Battle)
+攻击	Attack
+鼠标左键	Left Mouse
+鼠标右键	Right Mouse
+显示道具详情	Show Item Details
+游历	Travel
+快速对话	Fast Dialogue
+一键学习	Learn All
+需要重启游戏\n未保存的数据将会丢失	The game needs to restart.\nUnsaved progress will be lost.
+即将退回主菜单\n未保存的数据将会丢失	Returning to the main menu.\nUnsaved progress will be lost.
+即将退出游戏\n未保存的数据将会丢失	Quitting the game.\nUnsaved progress will be lost.

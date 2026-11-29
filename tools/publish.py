@@ -16,6 +16,8 @@ from bs_paths import GAME, REPO
 
 DLL = REPO / "src" / "BS_UI_EN" / "bin" / "Release" / "BS_UI_EN.dll"
 TEXT = REPO / "workspace" / "text"
+FONTS = REPO / "workspace" / "fonts"
+LAYOUT = REPO / "workspace" / "layout.json"
 DEST = GAME / "BepInEx" / "plugins" / "BS_UI_EN"
 
 
@@ -43,7 +45,15 @@ def main() -> int:
     for f in sorted(TEXT.glob("*.tsv")):
         shutil.copy2(f, DEST / "text" / f.name)
         rows += sum(1 for line in f.open(encoding="utf-8") if line.strip() and not line.startswith("#"))
-    print(f"published {DLL.name} and {rows} text rows to {DEST}")
+    (DEST / "fonts").mkdir(exist_ok=True)
+    for old in (DEST / "fonts").glob("*.ttf"):
+        old.unlink()
+    # The fonts ship as asset bundles (tools/build_font_bundle.py) with their licences.
+    for f in sorted(list((FONTS / "bundles").glob("*.bundle")) + list(FONTS.glob("OFL_*.txt"))):
+        shutil.copy2(f, DEST / "fonts" / f.name)
+    if LAYOUT.exists():
+        shutil.copy2(LAYOUT, DEST / "layout.json")
+    print(f"published {DLL.name}, {rows} text rows, fonts and layout rules to {DEST}")
     return 0
 
 

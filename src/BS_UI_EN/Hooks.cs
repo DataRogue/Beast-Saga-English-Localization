@@ -26,6 +26,8 @@ namespace BeastSagaEN
             Compat.Try("story-text", InstallStoryText);
             Compat.Try("data-text", InstallDataText);
             Compat.Try("ui-text", InstallUiText);
+            Compat.Try("latin-font", () => Fonts.Configure(System.IO.Path.Combine(Plugin.Dir, "fonts"), Plugin.FontFile.Value));
+            Compat.Try("layout-rules", () => Layout.Load(System.IO.Path.Combine(Plugin.Dir, "layout.json")));
         }
 
         static MethodInfo Need(Type t, string name, params Type[] args)
@@ -103,7 +105,7 @@ namespace BeastSagaEN
         {
             var setter = AccessTools.PropertySetter(typeof(GTextField), "text");
             if (setter == null) throw new MissingMethodException("FairyGUI.GTextField", "set_text");
-            _h.Patch(setter, prefix: Mine(nameof(SetTextPrefix)));
+            _h.Patch(setter, prefix: Mine(nameof(SetTextPrefix)), postfix: Mine(nameof(SetTextPostfix)));
             _h.Patch(Need(typeof(GTextField), "SetVar", typeof(string), typeof(string)), prefix: Mine(nameof(SetVarPrefix)));
         }
 
@@ -111,6 +113,7 @@ namespace BeastSagaEN
         {
             try
             {
+                if (!_flagsRead) ReadFlags();
                 var s = __0;
                 if (string.IsNullOrEmpty(s)) return;
                 if (TextStore.HasHan(s))
@@ -119,13 +122,34 @@ namespace BeastSagaEN
                     {
                         __0 = en;
                         SeenLog.Shown("ui", en, s, () => PathOf(__instance));
+                        if (_fontOn) Fonts.Apply(__instance, en);
                         return;
                     }
                     SeenLog.Untranslated("ui", s, () => PathOf(__instance));
                 }
                 SeenLog.Shown("ui", s, null, () => PathOf(__instance));
+                if (_fontOn) Fonts.Apply(__instance, s);
             }
             catch (Exception e) { Once("ui-text", e); }
+        }
+
+        static bool _fontOn, _layoutOn, _flagsRead;
+
+        static void SetTextPostfix(GTextField __instance)
+        {
+            try
+            {
+                if (!_flagsRead) ReadFlags();
+                if (_layoutOn) Layout.Apply(__instance);
+            }
+            catch (Exception e) { Once("layout-rules", e); }
+        }
+
+        static void ReadFlags()
+        {
+            _fontOn = Compat.IsOn("latin-font");
+            _layoutOn = Compat.IsOn("layout-rules");
+            _flagsRead = true;
         }
 
         static void SetVarPrefix(GTextField __instance, ref string __1)

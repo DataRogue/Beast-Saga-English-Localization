@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace BeastSagaEN
@@ -10,12 +11,17 @@ namespace BeastSagaEN
     /// Translations loaded from text/*.tsv beside the DLL.
     ///   strings*.tsv : Chinese source TAB English      (matched on the exact source text)
     ///   ui_keys*.tsv : FairyGUI string key TAB English (matched on the game's own UI key)
+    ///   patterns*.tsv: regex TAB replacement, for text the game builds at run time
+    ///                  (the regex must match the whole text; $1.. are the captures)
     /// In both files \n, \t and \\ are escapes, lines starting with # are comments.
     /// </summary>
     internal static class TextStore
     {
         static readonly Dictionary<string, string> BySource = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly Dictionary<string, string> ByKey = new Dictionary<string, string>(StringComparer.Ordinal);
+        static readonly List<KeyValuePair<Regex, string>> Patterns = new List<KeyValuePair<Regex, string>>();
+        static readonly Dictionary<string, string> PatternCache = new Dictionary<string, string>(StringComparer.Ordinal);
+        public static int PatternCount => Patterns.Count;
 
         public static int Count => BySource.Count;
         public static int KeyCount => ByKey.Count;
@@ -26,6 +32,7 @@ namespace BeastSagaEN
             foreach (var f in Directory.GetFiles(dir, "*.tsv"))
             {
                 var name = Path.GetFileName(f);
+                bool patterns = name.StartsWith("patterns", StringComparison.OrdinalIgnoreCase);
                 var target = name.StartsWith("ui_keys", StringComparison.OrdinalIgnoreCase) ? ByKey : BySource;
                 int n = 0;
                 foreach (var raw in File.ReadLines(f, Encoding.UTF8))
@@ -33,6 +40,18 @@ namespace BeastSagaEN
                     if (raw.Length == 0 || raw[0] == '#') continue;
                     int tab = raw.IndexOf('\t');
                     if (tab <= 0) continue;
+                    if (patterns)
+                    {
+                        try
+                        {
+                            Patterns.Add(new KeyValuePair<Regex, string>(
+                                new Regex("^(?:" + raw.Substring(0, tab) + ")$", RegexOptions.Singleline | RegexOptions.CultureInvariant),
+                                raw.Substring(tab + 1)));
+                            n++;
+                        }
+                        catch (ArgumentException e) { Plugin.L.LogWarning($"text/{name}: bad pattern '{raw.Substring(0, tab)}': {e.Message}"); }
+                        continue;
+                    }
                     var k = Unescape(raw.Substring(0, tab));
                     var v = Unescape(raw.Substring(tab + 1));
                     if (v.Length == 0) continue;
@@ -80,13 +99,29 @@ namespace BeastSagaEN
             int a = 0, b = src.Length;
             while (a < b && char.IsWhiteSpace(src[a])) a++;
             while (b > a && char.IsWhiteSpace(src[b - 1])) b--;
-            if (a == 0 && b == src.Length) return false;
-            if (BySource.TryGetValue(src.Substring(a, b - a), out var core))
+            if ((a != 0 || b != src.Length) && BySource.TryGetValue(src.Substring(a, b - a), out var core))
             {
                 en = src.Substring(0, a) + core + src.Substring(b);
                 return true;
             }
-            return false;
+            return TryPattern(src, out en);
+        }
+
+        static bool TryPattern(string src, out string en)
+        {
+            en = null;
+            if (Patterns.Count == 0 || !HasHan(src)) return false;
+            if (PatternCache.TryGetValue(src, out en)) return en != null;
+            foreach (var p in Patterns)
+            {
+                var m = p.Key.Match(src);
+                if (!m.Success) continue;
+                en = m.Result(p.Value);
+                break;
+            }
+            if (PatternCache.Count > 20000) PatternCache.Clear();
+            PatternCache[src] = en;
+            return en != null;
         }
 
         /// <summary>

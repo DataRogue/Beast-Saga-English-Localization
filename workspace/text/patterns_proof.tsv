@@ -1,0 +1,5 @@
+# Text the game builds at run time. Regex (must match the whole text) TAB replacement.
+全屏 (\d+×\d+)	Fullscreen $1
+窗口 (\d+×\d+)	Windowed $1
+左(Alt|Shift|Ctrl)	Left $1
+右(Alt|Shift|Ctrl)	Right $1

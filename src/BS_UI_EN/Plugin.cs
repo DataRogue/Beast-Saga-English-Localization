@@ -25,6 +25,7 @@ namespace BeastSagaEN
         internal static ConfigEntry<bool> Enabled;
         internal static ConfigEntry<bool> LogUntranslated;
         internal static ConfigEntry<bool> LogSeen;
+        internal static ConfigEntry<string> FontFile;
 
         public override void Load()
         {
@@ -36,6 +37,9 @@ namespace BeastSagaEN
             LogSeen = Config.Bind("Logs", "LogSeen", false,
                 "Also write every text the UI shows (translated or not) with its UI path to logs/seen.tsv. For mapping screens.");
 
+            FontFile = Config.Bind("Font", "File", "Alegreya-Regular.bundle",
+                "Latin font bundle in the plugin's fonts folder, used for text without Chinese characters. Empty = keep the game's font.");
+
             if (!Enabled.Value) { L.LogInfo("Disabled in config."); return; }
 
             try
@@ -46,7 +50,7 @@ namespace BeastSagaEN
                 SeenLog.Open(Path.Combine(Dir, "logs"));
                 Hooks.Install(new Harmony(Id));
                 Compat.End();
-                L.LogInfo($"Beast Saga English {Version}: {TextStore.Count} strings, {TextStore.KeyCount} UI keys, features on: {Compat.OnList}");
+                L.LogInfo($"Beast Saga English {Version}: {TextStore.Count} strings, {TextStore.KeyCount} UI keys, {TextStore.PatternCount} patterns, {Layout.Count} layout rules, features on: {Compat.OnList}");
             }
             catch (Exception e)
             {

@@ -1,0 +1,21 @@
+{
+  // Layout rules for English text. Matched on the end of the UI path that
+  // logs/seen.tsv and logs/untranslated.tsv print. All values are absolute.
+  "rules": [
+    {
+      "path": "<Login/LoginCom> > Btn_1<Common/EmptyBtnNoJoy> > title",
+      "x": -60, "width": 220, "singleLine": true,
+      "note": "Special Thanks wrapped onto two lines in a 100 px box"
+    },
+    {
+      "path": "<Options/LanguagePanel> > n6",
+      "x": -45,
+      "note": "Language: ran into the dropdown at x=123"
+    },
+    {
+      "path": "<Options/ScreenPanel> > n12",
+      "width": 238, "height": 44, "autoSize": "Shrink", "singleLine": true,
+      "note": "Protagonist's Look ran under the checkbox at x=250; shrink to fit the label column"
+    }
+  ]
+}
