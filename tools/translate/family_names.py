@@ -37,6 +37,9 @@ def swap(zh, en, fams):
         if not n:
             continue
         rest = rest.replace(key, "\0")
+        n -= len(re.findall(r"(?<![A-Za-z])" + re.escape(word) + r"(?![a-z])", en))   # already written as the animal word
+        if n <= 0:
+            continue
         pat = re.compile(r"(?<![A-Za-zü'])" + re.escape(pinyin) + r"(?![a-zü])")
         if pinyin in WORDS:
             pat = re.compile(r"(?:(?<=" + r" )|(?<=".join(TITLES) + r" ))" + re.escape(pinyin) + r"(?![a-zü])|"

@@ -13,6 +13,7 @@ namespace BeastSagaEN
     ///   story-text       DialogueSystemController.StringLanguage, the game's own per-language step for dialogue
     ///   data-text        SolGameHelp.AutoLanguage, the same step for names, descriptions and other data
     ///   ui-text          GTextField.text, the last stop before any FairyGUI text is drawn (catch-all, and the log)
+    ///   ui-prompt        InputTextField.promptText, the grey hint inside an empty input box (Search)
     ///   ugui-text        UnityEngine.UI.Text.text, the same for the few screens built with Unity's own UI
     ///   tmp-text         TMP_Text.text, the same for TextMeshPro text (the dialogue box)
     /// Each installs in its own method so a missing game type only switches that one off.
@@ -30,6 +31,7 @@ namespace BeastSagaEN
             Compat.Try("code-text", InstallCodeText);
             if (Plugin.SimplifiedSource.Value) Compat.Try("simplified-source", InstallSimplifiedSource);
             Compat.Try("ui-text", InstallUiText);
+            Compat.Try("ui-prompt", InstallUiPrompt);
             Compat.Try("ugui-text", InstallUguiText);
             Compat.Try("tmp-text", InstallTmpText);
             Compat.Try("latin-font", () => Fonts.Configure(System.IO.Path.Combine(Plugin.Dir, "fonts"), Plugin.FontFile.Value));
@@ -222,6 +224,40 @@ namespace BeastSagaEN
                 else SeenLog.Untranslated("ui-var", s, () => PathOf(__instance));
             }
             catch (Exception e) { Once("ui-var", e); }
+        }
+
+        // ---- ui-prompt -------------------------------------------------------
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InstallUiPrompt()
+        {
+            var setter = AccessTools.PropertySetter(typeof(InputTextField), "promptText");
+            if (setter == null) throw new MissingMethodException("FairyGUI.InputTextField", "set_promptText");
+            _h.Patch(setter, prefix: Mine(nameof(PromptPrefix)));
+        }
+
+        static readonly System.Text.RegularExpressions.Regex HanRun =
+            new System.Text.RegularExpressions.Regex(@"[\u4e00-\u9fff]+", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        static void PromptPrefix(ref string __0)
+        {
+            try
+            {
+                var s = __0;
+                if (string.IsNullOrEmpty(s) || !TextStore.HasHan(s)) return;
+                if (TextStore.TryTranslate(s, out var en)) { __0 = en; SeenLog.Shown("prompt", en, s, null); return; }
+                // The hint arrives as markup (a colour tag around the words): translate the words inside it.
+                bool all = true;
+                var done = HanRun.Replace(s, m =>
+                {
+                    if (TextStore.TryTranslate(m.Value, out var e)) return e;
+                    all = false;
+                    return m.Value;
+                });
+                if (all) { __0 = done; SeenLog.Shown("prompt", done, s, null); }
+                else SeenLog.Untranslated("prompt", s, null);
+            }
+            catch (Exception e) { Once("ui-prompt", e); }
         }
 
         // ---- ugui-text / tmp-text --------------------------------------------

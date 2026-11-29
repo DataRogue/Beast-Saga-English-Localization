@@ -1,0 +1,14 @@
+# Texts the game builds at run time, found by the in-game check. Regex (whole text) TAB replacement.
+# $1 is copied as is, {{1}} is looked up in the translations.
+等级(\d+)	Level $1
+# The eight weapon arts in the 100 px cells of that page: the short word, or the name shrinks to 11 px.
+刀法 (\d+)	Saber $1
+剑法 (\d+)	Sword $1
+拳法 (\d+)	Fist $1
+棍法 (\d+)	Staff $1
+腿法 (\d+)	Leg $1
+鞭法 (\d+)	Whip $1
+掌法 (\d+)	Palm $1
+指法 (\d+)	Finger $1
+# Skill name and level on the attributes page (刀法 1). Left alone when the name has no English.
+([\u4e00-\u9fff]{1,6}) (\d+)	{{1}} $2

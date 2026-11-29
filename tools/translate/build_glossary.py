@@ -15,7 +15,7 @@ import pathlib
 import re
 import sys
 
-ORDER = ["out_run_s1", "out_run_s2", "out_run_s3", "out_cast_1", "out_cast_2", "out_places", "out_mined", "out_arts_system", "out_chunks"]
+ORDER = ["out_run_s1", "out_run_s2", "out_run_s3", "out_run_s4a", "out_cast_1", "out_cast_2", "out_places", "out_mined", "out_arts_system", "out_chunks"]
 
 
 def read(path):

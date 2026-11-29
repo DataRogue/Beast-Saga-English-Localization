@@ -16,6 +16,46 @@
       "path": "<Options/ScreenPanel> > n12",
       "width": 238, "height": 44, "autoSize": "Shrink", "singleLine": true,
       "note": "Protagonist's Look ran under the checkbox at x=250; shrink to fit the label column"
+    },
+    {
+      "path": "<StateBag/Label1> > n2",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "Attack was cut to Attac in a 61 px box"
+    },
+    {
+      "path": "<StateBag/Label2> > n2",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "Defense was cut to Defen in a 61 px box"
+    },
+    {
+      "path": "<StateBag/Point> > title",
+      "width": 130, "autoSize": "Shrink", "singleLine": true,
+      "note": "Stat names (Strength:, Comprehension:) were cut after five letters in a 70 px box"
+    },
+    {
+      "path": "<StateBag/Point> > Txt",
+      "x": 158, "width": 50,
+      "note": "The stat value moves right to make room for the longer name"
+    },
+    {
+      "path": "<Common/QuitTip> > title",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "Click outside to go back wrapped and lost its last word"
+    },
+    {
+      "path": "<Common/StateSBtn> > title",
+      "x": 8, "width": 84,
+      "note": "Bottom and Weapon touched the tab frame; shrink inside the frame instead"
+    },
+    {
+      "path": "<StateBase/SBtn1> > title",
+      "width": 104, "singleLine": true,
+      "note": "Attributes and Equipment ran off the right edge of the screen on unselected tabs"
+    },
+    {
+      "path": "<KungFu/NeiPanel> > n2",
+      "x": 4, "y": 7, "fontSize": 15, "singleLine": true,
+      "note": "Internal Skill ran into the frame at x=89 that holds the skill's name"
     }
   ]
 }

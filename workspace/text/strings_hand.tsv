@@ -1,0 +1,8 @@
+# Hand translations for texts the in-game check found missing or too long for their box.
+# Chinese source TAB English. These win over the run's strings (build_strings.py --keep).
+说服	Persuasion
+所属门派：\n可用武器：	Sect:\nUsable Weapons:
+镶嵌{t0=灵气珠}\n（镶嵌后拿下只能销毁道具）	Inlay {t0=灵气珠}\n(Once inlaid, it can only be removed by destroying the item)
+# Vertical two-character headings on the attributes page: one short word fits the 49 px column.
+武\n学	Arts
+生\n活	Life
