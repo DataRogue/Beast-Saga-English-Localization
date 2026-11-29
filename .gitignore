@@ -12,3 +12,5 @@ obj/
 /workspace/text/strings_pilot*.tsv
 # Full-run output keyed on game text: untracked for the same reason
 /workspace/text/strings_run*.tsv
+# Packaged zips
+/release/dist/

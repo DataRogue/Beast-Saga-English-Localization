@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -52,6 +55,7 @@ namespace BeastSagaEN
                 TextStore.Load(Path.Combine(Dir, "text"));
                 SeenLog.Open(Path.Combine(Dir, "logs"));
                 Hooks.Install(new Harmony(Id));
+                Compat.Note("files: " + Fingerprint());
                 Compat.End();
                 L.LogInfo($"Beast Saga English {Version}: {TextStore.Count} strings, {TextStore.KeyCount} UI keys, {TextStore.PatternCount} patterns, {Layout.Count} layout rules, features on: {Compat.OnList}");
             }
@@ -59,6 +63,34 @@ namespace BeastSagaEN
             {
                 L.LogError("Startup failed, the game continues in Chinese: " + e);
             }
+        }
+
+        /// <summary>
+        /// One value for "which files ran": a SHA-256 over the name and SHA-256 of the DLL, layout.json,
+        /// every text file and the font bundle in use, sorted by name. tools/release.py computes the same
+        /// value from the files it is about to package and refuses when the two differ.
+        /// </summary>
+        static string Fingerprint()
+        {
+            try
+            {
+                var names = new List<string> { "BS_UI_EN.dll", "layout.json" };
+                foreach (var f in Directory.GetFiles(Path.Combine(Dir, "text"), "*.tsv")) names.Add("text/" + Path.GetFileName(f));
+                if (!string.IsNullOrEmpty(FontFile.Value)) names.Add("fonts/" + FontFile.Value);
+                names.Sort(StringComparer.Ordinal);
+                var lines = new StringBuilder();
+                using (var sha = SHA256.Create())
+                {
+                    foreach (var n in names)
+                    {
+                        var path = Path.Combine(Dir, n.Replace('/', Path.DirectorySeparatorChar));
+                        if (!File.Exists(path)) continue;
+                        lines.Append(n).Append(':').Append(Convert.ToHexString(sha.ComputeHash(File.ReadAllBytes(path))).ToLowerInvariant()).Append('\n');
+                    }
+                    return Convert.ToHexString(sha.ComputeHash(Encoding.UTF8.GetBytes(lines.ToString()))).ToLowerInvariant();
+                }
+            }
+            catch (Exception e) { return "unreadable (" + e.GetType().Name + ")"; }
         }
     }
 }

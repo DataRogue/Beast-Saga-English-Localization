@@ -39,6 +39,8 @@ def main() -> int:
         return 1
     (DEST / "text").mkdir(parents=True, exist_ok=True)
     shutil.copy2(DLL, DEST / DLL.name)
+    shutil.copy2(REPO / "src" / "BS_UI_EN" / "PLAYER_README.txt", DEST / "README.txt")
+    shutil.copy2(REPO / "src" / "BS_UI_EN" / "THIRD_PARTY_NOTICES.txt", DEST / "THIRD_PARTY_NOTICES.txt")
     for old in (DEST / "text").glob("*.tsv"):
         old.unlink()
     rows = 0

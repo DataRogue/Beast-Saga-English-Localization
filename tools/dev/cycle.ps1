@@ -11,6 +11,8 @@ if ($LASTEXITCODE -ne 0) { $out | Select-Object -Last 20; 'BUILD FAILED'; exit 1
 $dest = "$game\BepInEx\plugins\BS_UI_EN"
 New-Item -ItemType Directory -Force "$dest\text", "$dest\fonts" | Out-Null
 Copy-Item "$repo\src\BS_UI_EN\bin\Release\BS_UI_EN.dll" $dest -Force
+Copy-Item "$repo\src\BS_UI_EN\PLAYER_README.txt" "$dest\README.txt" -Force
+Copy-Item "$repo\src\BS_UI_EN\THIRD_PARTY_NOTICES.txt" $dest -Force
 Remove-Item "$dest\text\*.tsv" -ErrorAction SilentlyContinue
 Copy-Item "$repo\workspace\text\*.tsv" "$dest\text" -Force
 Remove-Item "$dest\fonts\*.ttf" -ErrorAction SilentlyContinue

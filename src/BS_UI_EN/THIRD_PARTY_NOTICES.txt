@@ -1,0 +1,21 @@
+Beast Saga English - third-party notices
+========================================
+
+Font
+----
+
+fonts\Alegreya-Regular.bundle holds the typeface Alegreya (Regular), packed as a Unity asset bundle so the
+game can load it. The font data is unchanged.
+
+  Alegreya, Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
+  Licensed under the SIL Open Font License, Version 1.1.
+  The full licence text is in fonts\OFL_alegreya.txt.
+
+Mod loader
+----------
+
+The plugin is loaded by BepInEx 6.0.0-pre.2 (Unity IL2CPP). The mod-only package does not contain it. The
+full package does, unchanged, and lists it and its components with their licences in
+BepInEx\THIRD_PARTY_NOTICES-BepInEx.txt.
+
+The plugin itself links against BepInEx, HarmonyX and Il2CppInterop at run time and contains no code from them.
