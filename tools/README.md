@@ -1,0 +1,26 @@
+# BS_Localization/tools
+
+Maintainer tools. They read the game in place (`<repo>/..`, or `BS_GAME`) and write under `base_ref/` and
+`gamedata/`, which stay out of git. Python 3.10+, with `UnityPy` (1.25.x) installed.
+
+| Tool | Reads | Writes |
+|---|---|---|
+| `scan_assets.py` | Every Unity file and bundle of the main game | `base_ref/scan/strings.jsonl`, `components.jsonl`, `textures.jsonl`, `files.jsonl`. Resumable (`--seconds N`); `--only NAME...` re-reads named files |
+| `dump_dialogue.py` | The Dialogue System databases in `sharedassets0.assets` | `base_ref/scan/dialogue.jsonl` |
+| `dump_tables.py` | `StreamingAssets/*.bytes` (uses `nrbf.py`) | `gamedata/tables/*.json`, `base_ref/scan/tables.jsonl` |
+| `dump_code_strings.py` | `il2cpp_data/Metadata/global-metadata.dat` | `base_ref/scan/code.jsonl` |
+| `fgui.py` | `gamedata/fgui/*_fui.bytes` (the FairyGUI packages, extracted from `resources.assets`) | `base_ref/scan/fgui.jsonl` |
+| `build_source.py` | All of the above, and `gamedata/language*.xml` | `base_ref/game_source.tsv`, `base_ref/source_stats.json` |
+
+Order for a fresh dump: `scan_assets.py` (bundles first give the type trees it borrows for the player's own files, so
+finish with `scan_assets.py --only sharedassets0.assets resources.assets`), `dump_dialogue.py`, `dump_tables.py`,
+`dump_code_strings.py`, `fgui.py`, `build_source.py`.
+
+Not a tool yet: extracting `gamedata/fgui/*.bytes` and `gamedata/language*.xml` from `resources.assets` was done by
+hand (TextAssets whose bytes start with `FGUI`, and the three `language*` TextAssets). It becomes part of the update
+routine in step 4.
+
+How the readers cope with missing type trees: the player's own `.assets` files carry none. `scan_assets.py` reads the
+class from each MonoBehaviour's fixed header, borrows the type tree of the same class from a bundle where one exists,
+and otherwise falls back to a scan for length-prefixed strings. `dump_dialogue.py` reads the databases by layout
+(`int id, int fieldCount`, then fields of `title, value, type, typeString`).

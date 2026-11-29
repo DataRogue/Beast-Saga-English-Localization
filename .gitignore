@@ -1,0 +1,10 @@
+# Game text, backups and vendored binaries stay out of git (same policy as LOM_Localization)
+/base_ref/
+/gamedata/
+/backups/
+/_vendor/
+/staged/
+__pycache__/
+*.pyc
+bin/
+obj/

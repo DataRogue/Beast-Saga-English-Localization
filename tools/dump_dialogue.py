@@ -1,0 +1,129 @@
+"""Read the Dialogue System databases out of sharedassets0.assets (no type tree, so by layout).
+
+The game uses Pixel Crushers' Dialogue System for Unity. Each database is one MonoBehaviour whose
+assets (actors, items/quests, variables, conversations, dialogue entries) are lists of fields:
+    string title, string value, int type, string typeString ("CustomFieldType_...")
+preceded by `int id, int fieldCount`. A dialogue entry's fields are followed by its conversation id.
+
+Output: base_ref/scan/dialogue.jsonl, one object per asset:
+    {"db": name, "db_id": path id, "kind": actor|item|variable|conversation|entry|other,
+     "id": n, "conv": conversation id (entries), "fields": {title: value}, "types": {title: typeString}}
+"""
+import json
+import struct
+import sys
+
+import UnityPy
+
+import bs_paths as P
+
+MARK = b"CustomFieldType_"
+
+
+def read_string(d, i, max_len):
+    if i + 4 > len(d):
+        return None
+    ln = struct.unpack_from("<i", d, i)[0]
+    if ln < 0 or ln > max_len or i + 4 + ln > len(d):
+        return None
+    try:
+        s = d[i + 4:i + 4 + ln].decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    return s, i + 4 + ((ln + 3) & ~3)
+
+
+def read_field(d, i):
+    a = read_string(d, i, 128)
+    if not a or not a[0].isprintable():
+        return None       # blank titles exist: fields the writers added and left empty
+    b = read_string(d, a[1], 4_000_000)
+    if not b:
+        return None
+    j = b[1]
+    if j + 8 > len(d):
+        return None
+    ftype = struct.unpack_from("<i", d, j)[0]
+    if not 0 <= ftype <= 32:
+        return None
+    c = read_string(d, j + 4, 64)
+    if not c or (c[0] and not c[0].startswith("CustomFieldType_")):
+        return None       # the type string is empty on fields the template never touched
+    return a[0], b[0], c[0], c[1]
+
+
+def kind_of(fields):
+    t = set(fields)
+    if "Dialogue Text" in t or "Menu Text" in t or "Sequence" in t:
+        return "entry"
+    if "Title" in t and ("Actor" in t or "Conversant" in t):
+        return "conversation"
+    if "IsPlayer" in t:
+        return "actor"
+    if "Initial Value" in t:
+        return "variable"
+    if "Is Item" in t or "State" in t:
+        return "item"
+    return "other"
+
+
+def parse_database(d):
+    """Yield assets in file order: an `int id, int count` header and exactly `count` valid fields."""
+    i = 0
+    n = len(d)
+    unpack = struct.unpack_from
+    while i + 16 <= n:
+        asset_id, count, tlen = unpack("<iii", d, i)
+        if not (0 < count <= 400 and 0 < tlen <= 128 and asset_id >= -1) or d[i + 12:i + 28] == MARK:
+            i += 4
+            continue
+        j = i + 8
+        fields, types = {}, {}
+        ok = True
+        marked = 0
+        for k in range(count):
+            f = read_field(d, j)
+            if not f:
+                ok = False
+                break
+            title = f[0] if f[0] not in fields else f"{f[0]}#{k}"
+            fields[title] = f[1]
+            types[title] = f[2][len("CustomFieldType_"):]
+            marked += bool(f[2])
+            j = f[3]
+        if not ok or (not marked and count < 3):
+            i += 4
+            continue
+        rec = {"kind": kind_of(fields), "id": asset_id, "fields": fields, "types": types}
+        if rec["kind"] == "entry" and j + 4 <= n:
+            rec["conv"] = unpack("<i", d, j)[0]
+        yield rec
+        i = j
+
+
+def main():
+    env = UnityPy.load(str(P.DATA / "sharedassets0.assets"))
+    P.SCAN.mkdir(parents=True, exist_ok=True)
+    out = open(P.SCAN / "dialogue.jsonl", "w", encoding="utf-8")
+    dbs = 0
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour" or obj.byte_size < 4096:
+            continue
+        d = obj.get_raw_data()
+        if d.count(MARK) < 20 or b"Dialogue Text" not in d:
+            continue
+        name = read_string(d, 28, 256)
+        name = name[0] if name else ""
+        dbs += 1
+        n = 0
+        for rec in parse_database(d):
+            rec["db"] = name
+            rec["db_id"] = obj.path_id
+            out.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            n += 1
+        print(f"{name:30s} id {obj.path_id:6d} {len(d):9d} bytes {n:7d} assets", flush=True)
+    print(dbs, "databases")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
