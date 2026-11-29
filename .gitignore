@@ -8,3 +8,5 @@ __pycache__/
 *.pyc
 bin/
 obj/
+# Pilot output keyed on game text: untracked until the owner decides how translations are stored
+/workspace/text/strings_pilot*.tsv

@@ -1,0 +1,158 @@
+zh	en	category	gender	confidence	question	note
+忘忧	Carefree	term		high		Effect after Carefree Fist (忘忧拳); status name
+不动	Immovable	term		high		Unique skill; "sits like a bell, stands like a pine"
+彼其娘之	Damn Your Mother	art		medium		Vulgar street curse used as a skill name; softer alt: Blast It All
+催破	Seal Breaker	art		medium		Breaks enemy five-element/bagua seals; reading 催 cui
+模糊	Blur	term		medium		Evasion status
+丹炉	Alchemy Furnace	term		medium		Inner-art item/effect, sturdy furnace
+修罗	Asura	term		high		Effect of Asura Cycle Stomp
+戒律	Precepts	term		medium		Effect of Weituo Staff Technique; alt Discipline
+压制	Suppression	art		medium		Turtle's art; keeps target pinned
+无敌	Invincible	term		high		Damage taken reduced K% for T turns
+虚弱	Weakened	term		high		Poison-induced debuff; Weakness as noun if boxes need
+木桩	Training Dummy	term		medium		A pure sandbag
+心眼	Mind's Eye	term		medium		Effect of sword art; hard to guard against
+蜃楼	Mirage	art		high		Illusion decoy art
+悠悠	Leisurely	term		medium		Effect of Lotus-Picking Song
+忌惮	Wary	term		medium		Holds back full strength
+狂暴	Berserk	term		high		
+刀枪不入	Impervious Body	art		medium		More armor, no fear of blades; lit. invulnerable to blade and spear
+鱼水神功	Fish and Water Divine Skill	art		medium		Like a fish in water
+冲撞	Charge	art		high		Horned head ram
+强敌	Formidable Foe	term		high		
+疯魔	Frenzied	term		medium		Maddened opponent; alt Madness
+放水	Holding Back	term		high		Not trying seriously; lit. letting water out
+剑舞	Sword Dance	term		high		Effect of Moonlight Shadow Sword
+手软	Faltering Hand	term		medium		Flustered
+万化飞空流	Myriad Flying Leaves Style	art		medium		Flower-and-leaf throwing; name partly invented, reading Wanhua
+尸解大法	Corpse Release Art	art		medium		Taoist shijie, shedding the body to ascend; no description
+如意缩骨功	Ruyi Bone-Shrinking Art	art		medium		Ruyi kept in pinyin as in Ruyi staff convention; alt Wishful
+狻猊掌	Suanni Palm	art		high		Suanni is a dragon-son
+消化	Digesting	term		high		
+兽性	Beast Nature	term		high		
+负伤	Wounded	term		high		
+御剑术	Sword Control Art	art		medium		Qi-guided sword; alt Flying Sword Art
+龙吟	Dragon's Cry	term		medium		Effect of Dragon Roar King Spear
+百会	Baihui	term		high		Acupoint name, keep pinyin; Baihui Seizing Finger
+凛风刀	Biting Wind Saber	art		high		刀 as Saber vs Blade is an open owner question; Saber used
+金土	Metal-Earth	term		medium		Five-element synergy; 金土利己
+太上忘情诀	Supreme Detachment Art	art		medium		Lit. supreme forgetting of feeling
+田园经	Pastoral Sutra	art		high		Qi breathing for after-meal strolls
+干将	Ganjiang	art		high		Famous male sword (with Moye); Baize merged into sword art
+龙截脚	Dragon Intercept Kick	art		high		Stops enemy from using skills
+木水	Wood-Water	term		medium		Five-element synergy
+煌太平天	Blazing Heaven of Peace	art		low	Is the name a title lifted from Taiping lore?	Reading Huang Taiping Tian; Fire Star's signature
+曼陀罗	Datura	term		high		Poison/stun resistance art; datura is mandala flower
+失衡	Off-Balance	term		high		
+硬气	Stalwart	term		medium		Steady as an old dog
+返璞归真	Return to Simplicity	art		high		Lit. return to the unadorned and true
+沐春风	Spring Breeze Bath	term		medium		Wood-element qi effect; alt Basking in Spring Breeze
+如梦	Dreamlike	term		medium		Effect of Floating Life Dream
+神庭	Shenting	term		high		Acupoint; Shenting Breaking Finger
+静心	Calm Mind	term		high		Effect of Four Symbols Cloud Buddha
+中毒	Poison	term		high		Status effect
+着火	Burn	term		high		Status effect
+流血	Bleed	term		high		Status effect
+点穴	Acupoint Seal	term		medium		Status effect; alt Acupoint Strike
+真气	True Qi	term		high		Binding ruling
+护甲	Armor	term		high		
+气血	Health	term		medium		Qi and blood; alt Vitality
+拆招	Counter	term		medium		Breaking down enemy moves; alt Deflect
+御气	Qi Control	term		medium		
+行动条	Action Bar	term		high		
+西北	Northwest	not_a_term				Compass word in text
+东北	Northeast	not_a_term				Compass word in text
+北	North	not_a_term				Direction word
+密道里	In the Secret Passage	not_a_term				Fragment
+{t1=名字}	{t1=名字}	not_a_term				Placeholder slot
+{t0=1}	{t0=1}	not_a_term				Placeholder
+alt+回车	Alt+Enter	not_a_term				Key instruction
+药品	Medicine	term		high		Item class
+商店购买，制造	Shop, Crafting	term		high		Obtained from
+图纸	Blueprint	term		high		Item class
+灵珠	Spirit Bead	term		high		Item class; 珠 = Bead throughout
+江湖	Jianghu	term		high		Item class; binding
+厨艺	Cooking	term		high		Item class
+钓鱼	Fishing	term		high		Obtained from
+书籍	Books	term		high		Item class
+铁砧打造	Anvil Forging	term		high		Obtained from
+着火珠	Burn Bead	term		high		
+食物	Food	term		high		
+中毒珠	Poison Bead	term		high		
+点穴珠	Acupoint Seal Bead	term		medium		
+流血珠	Bleed Bead	term		high		
+巧艺	Crafts	term		medium		Item class (handicraft)
+其他	Other	term		high		
+铁匠	Blacksmithing	term		medium		Item class; trade
+织锦	Weaving	term		medium		Item class
+厨艺	Cooking	term		high		Obtained from
+攻击珠	Attack Bead	term		high		
+采集	Gathering	term		high		
+暗器	Hidden Weapon	term		high		
+熔炉打造	Furnace Smelting	term		medium		
+百灵	Bailing	term		medium		Sect-specific item class (Bailing Sect)
+皇羽	Huangyu	term		medium		Sect-specific item class (Huangyu Valley)
+五子	Wuzi	term		medium		Sect-specific item class
+必报	Bibao	term		medium		Sect-specific item class (Bibao Manor)
+昆仑	Kunlun	term		high		Sect-specific item class
+破道	Podao	term		medium		Sect-specific item class (Podao Palace)
+穹空	Qiongkong	term		medium		Sect-specific item class
+真气珠	True Qi Bead	term		high		
+免伤珠	Damage Reduction Bead	term		medium		
+护甲珠	Armor Bead	term		high		
+体魄珠	Physique Bead	term		high		
+气血珠	Health Bead	term		medium		
+力道珠	Strength Bead	term		medium		
+反伤珠	Reflect Bead	term		medium		Returns damage
+灵巧珠	Agility Bead	term		medium		
+感知珠	Perception Bead	term		high		
+经脉珠	Meridian Bead	term		high		
+医术	Healing	term		medium		Item class
+速度珠	Speed Bead	term		high		
+商店	Shop	term		high		Obtained from
+山海录	Shanhai Record	term		medium		Item class; alt Mountains and Seas Record
+闪避珠	Dodge Bead	term		high		
+增伤珠	Damage Boost Bead	term		medium		
+内免珠	Internal Resist Bead	term		medium		Internal damage reduction
+抗穴珠	Seal Resist Bead	term		medium		Resists Acupoint Seal
+抗血珠	Bleed Resist Bead	term		high		
+抗火珠	Burn Resist Bead	term		high		
+挖矿	Mining	term		high		
+种植	Farming	term		high		
+命中珠	Accuracy Bead	term		high		
+抗毒珠	Poison Resist Bead	term		high		
+吸血珠	Lifesteal Bead	term		medium		
+水行珠	Water Bead	term		high		Five-element bead
+金行珠	Metal Bead	term		high		Five-element bead
+工具	Tools	term		high		
+木行珠	Wood Bead	term		high		Five-element bead
+火行珠	Fire Bead	term		high		Five-element bead
+土行珠	Earth Bead	term		high		Five-element bead
+外免珠	External Resist Bead	term		medium		External damage reduction
+暴击珠	Crit Bead	term		high		
+刀法珠	Saber Technique Bead	term		medium		刀 as Saber vs Blade is an open owner question; Saber used
+拆招珠	Counter Bead	term		medium		
+御气珠	Qi Control Bead	term		medium		
+剑法珠	Sword Technique Bead	term		high		
+指法珠	Finger Technique Bead	term		high		
+拳法珠	Fist Technique Bead	term		high		
+掌法珠	Palm Technique Bead	term		high		
+腿法珠	Kick Technique Bead	term		high		
+伐木	Logging	term		high		
+棍法珠	Staff Technique Bead	term		high		
+商店购买	Shop	term		high		Obtained from; alt Buy
+任务	Quest	term		high		Obtained from
+杂货铺	General Store	term		high		
+魔音珠	Siren Song Bead	term		low		Sonic/demonic sound attack; alt Demonic Sound
+鞭法珠	Whip Technique Bead	term		high		
+信件	Letters	term		high		Item class
+制造	Crafting	term		high		
+一品装备分解	Dismantle Tier 1 Gear	term		medium		品 = grade/tier
+二品装备分解	Dismantle Tier 2 Gear	term		medium		
+三品装备分解	Dismantle Tier 3 Gear	term		medium		
+四品装备分解	Dismantle Tier 4 Gear	term		medium		
+五品装备分解	Dismantle Tier 5 Gear	term		medium		
+六品装备分解	Dismantle Tier 6 Gear	term		medium		
+七品装备分解	Dismantle Tier 7 Gear	term		medium		
+任务获得	Quest Reward	term		high		
+悟性珠	Comprehension Bead	term		medium		

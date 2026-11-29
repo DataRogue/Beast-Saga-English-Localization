@@ -7,7 +7,8 @@ preceded by `int id, int fieldCount`. A dialogue entry's fields are followed by 
 
 Output: base_ref/scan/dialogue.jsonl, one object per asset:
     {"db": name, "db_id": path id, "kind": actor|item|variable|conversation|entry|other,
-     "id": n, "conv": conversation id (entries), "fields": {title: value}, "types": {title: typeString}}
+     "id": n, "conv": conversation id (entries), "fields": {title: value}, "types": {title: typeString},
+     "links": [[conversation id, entry id]], "cond": condition, "script": script (entries)}
 """
 import json
 import struct
@@ -50,6 +51,34 @@ def read_field(d, i):
     if not c or (c[0] and not c[0].startswith("CustomFieldType_")):
         return None       # the type string is empty on fields the template never touched
     return a[0], b[0], c[0], c[1]
+
+
+def read_entry_tail(d, i):
+    """What follows an entry's conversation id: five ints of flags, the false-condition action,
+    the condition priority, the outgoing links (six ints each: from conversation, from entry,
+    to conversation, to entry, connector flag, priority), the condition and the script.
+    Returns (links as [to conversation, to entry], condition, script) or None if the layout differs."""
+    i += 20
+    a = read_string(d, i, 32)
+    if not a or a[0] not in ("Block", "Passthrough", ""):
+        return None
+    i = a[1] + 4
+    if i + 4 > len(d):
+        return None
+    count = struct.unpack_from("<i", d, i)[0]
+    i += 4
+    if not 0 <= count <= 200 or i + 24 * count > len(d):
+        return None
+    links = []
+    for k in range(count):
+        v = struct.unpack_from("<6i", d, i + 24 * k)
+        links.append([v[2], v[3]])
+    i += 24 * count
+    cond = read_string(d, i, 100_000)
+    if not cond:
+        return links, "", ""
+    script = read_string(d, cond[1], 100_000)
+    return links, cond[0], script[0] if script else ""
 
 
 def kind_of(fields):
@@ -97,6 +126,9 @@ def parse_database(d):
         rec = {"kind": kind_of(fields), "id": asset_id, "fields": fields, "types": types}
         if rec["kind"] == "entry" and j + 4 <= n:
             rec["conv"] = unpack("<i", d, j)[0]
+            tail = read_entry_tail(d, j + 4)
+            if tail:
+                rec["links"], rec["cond"], rec["script"] = tail
         yield rec
         i = j
 

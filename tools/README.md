@@ -38,3 +38,18 @@ Build on Windows (needs the .NET SDK, 8.0 works):
 
     dotnet build tools\apidump -c Release
     dotnet build src\BS_UI_EN -c Release
+
+## tools/translate: the step 3 pipeline (pilot state)
+
+Order of work for a batch of text:
+
+1. `extract_terms.py` lists names and terms with their use counts (cast, places, arts, system words, mined words) under `base_ref/pilot/terms/`.
+2. Proposal batches fill `glossary/proposals/out_*.tsv` (brief: `card/glossary_brief.md`). The arbiter's rulings go in `glossary/rulings.tsv`; `build_glossary.py` merges both into `glossary/glossary.tsv` and lists disagreements.
+3. `make_chunks.py pilot` cuts chunks of about 35 lines with context, following the conversation links (`dump_dialogue.py` now reads links, conditions and scripts).
+4. `settle_chunks.py` appends the settled English of the glossary terms each chunk uses.
+5. Translate, review and referee follow `card/translator_card.md` and the three `card/prompt_*.md` briefs. `check_output.py` checks every result file (line numbers, tags, placeholders, line breaks, leftover Chinese).
+6. `referee_input.py collect` gathers the lines the reviewer changed; `referee_input.py apply` writes the final table.
+
+Chunks, results and the final table hold game text and live under `base_ref/pilot/` (not in git). The paths inside `card/prompt_*.md` are relative to the repo root.
+
+Known gaps after the pilot: nothing checks mechanically that a settled term was used (the reviewer missed one term nine times); ordinary place words carried as map labels need their own category.
