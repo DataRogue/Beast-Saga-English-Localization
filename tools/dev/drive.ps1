@@ -1,5 +1,5 @@
 ﻿# Send guarded input to the running game: every step first checks that the game window is in front.
-#   drive.ps1 "click 960 900" "wait 500" "key B" "hold W 1500" "hover 300 200" "clicks 10 960 900 650"
+#   drive.ps1 "click 960 900" "wait 500" "key B" "hold W 1500" "hover 300 200" "clicks 10 960 900 650" "drag 1050 718 513 648"
 # Stops with ABORT when another window is in front (someone is using the PC).
 Add-Type @"
 using System; using System.Runtime.InteropServices;
@@ -27,6 +27,7 @@ foreach ($step in $args) {
     "click"  { Click ([int]$a[1]) ([int]$a[2]) }
     "rclick" { Front; [BsDrive]::SetCursorPos([int]$a[1], [int]$a[2]) | Out-Null; Start-Sleep -Milliseconds 80; [BsDrive]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60; [BsDrive]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero) }
     "clicks" { for ($i = 0; $i -lt [int]$a[1]; $i++) { Click ([int]$a[2]) ([int]$a[3]); Start-Sleep -Milliseconds ([int]$a[4]) } }
+    "drag"   { Front; $x1=[int]$a[1]; $y1=[int]$a[2]; $x2=[int]$a[3]; $y2=[int]$a[4]; [BsDrive]::SetCursorPos($x1, $y1) | Out-Null; Start-Sleep -Milliseconds 120; [BsDrive]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 150; for ($i = 1; $i -le 12; $i++) { [BsDrive]::SetCursorPos([int]($x1 + ($x2 - $x1) * $i / 12), [int]($y1 + ($y2 - $y1) * $i / 12)) | Out-Null; [BsDrive]::mouse_event(1, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 }; Start-Sleep -Milliseconds 150; [BsDrive]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero) }
     "hover"  { Front; [BsDrive]::SetCursorPos([int]$a[1], [int]$a[2]) | Out-Null }
     "key"    { Front; $v = Vk $a[1]; [BsDrive]::Down($v); Start-Sleep -Milliseconds 90; [BsDrive]::Up($v) }
     "hold"   { Front; $v = Vk $a[1]; [BsDrive]::Down($v); Start-Sleep -Milliseconds ([int]$a[2]); [BsDrive]::Up($v) }

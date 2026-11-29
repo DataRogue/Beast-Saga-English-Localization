@@ -70,6 +70,15 @@ First complete pass, for game version 1.16.
   word beside a key while rebinding is "Edit" (the place was made for two Chinese characters).
   A rule path has to start at a package name (`<Options/...>`): the name a panel has in its parent
   is not known yet when its texts are set.
+- Round 9 (2026-11-29): items and buffs. Battle items were put into the six battle slots on the
+  Items page and used in a forced battle. An item's buff block with two or more effect lines
+  stayed Chinese (the game sets it as one text; `TextStore.TryLines` now translates such a text
+  line by line when no pattern takes the whole). A food effect with its length ("... for 12 hours")
+  and the battle log line for a used item ("Wolf Jiusi used Strongman Pill on Wolf Jiusi, restoring
+  500 Health"; clauses for Health, Armor, True Qi, cooldowns, a cure "curing 3 Bleed") have patterns
+  now. The target word of a buff reads "Ally" (was "Toward Ally"; the editor's wording). Buff icons
+  on the turn bar carry only a count of turns and have no tooltip. `tools/dev/drive.ps1` has a
+  `drag` verb.
 - Layout: 95 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
@@ -84,8 +93,9 @@ Known gaps:
 - In the game the check went as far as the first talk in the village, and one battle started from a
   dev command (skill panel, skill bar and tooltip, aiming hint, auto battle, battle log, win and defeat).
   Rounds 2 to 4 opened most other screens from code (see above). Rounds 5 to 8 added the search boxes, notices, gu rearing, trait tree, settings and credits.
-  Not looked at: buff icons and their tooltips on a fighter, items used in a battle (the panel was
-  empty in the test), retreat, loot lists, the beetle battle and catching, fishing, the gambling
+  Round 9 added items and buffs in a battle.
+  Not looked at: an item with two or more clauses in the battle log (the patterns are checked only
+  outside the game), retreat, loot lists, the beetle battle and catching, fishing, the gambling
   game, and most maps.
 - The game's text engine only wraps after a space. A word that follows a bracket or a hyphen is not
   a word to it and can be cut in two at a line end ("(" at the end of one line, "Self)" on the next).

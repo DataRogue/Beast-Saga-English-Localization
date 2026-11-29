@@ -103,6 +103,13 @@ wrap. `probe watch <Type> <Method>` counts the calls of a game method and shows 
 `probe off` ends it); the search fix was found with it. `sizes` also lists the boxes whose line ends were moved.
 `drive.ps1` knows the key `BACK` (backspace) for emptying a search box.
 
+Items in a battle (round 9): an item's data name is not its shown name; it often has a number in front and its
+use behind, for example `lua AwardItem('5大力丸', 3)`, `'1金疮药回春气血'`, `'1止血丹治疗流血'`, `'3安神丹治疗疯狂'`,
+`'1七厘散回复真气'` (one `AwardItem` in each `lua` line). The names are the name strings of the item objects in
+`sharedassets0.assets`. To use an item in a fight it must lie in a battle slot: open the Items page (key I) and
+drag the item onto a slot with `drive.ps1 "drag x1 y1 x2 y2"`, then confirm the quantity box. In the battle the
+Items button opens the six slots; click an item, then the fighter.
+
 With `[Dev] Commands = true` in `BepInEx/config/bs.ui.en.cfg` the plugin reads one line from
 `BepInEx/plugins/BS_UI_EN/dev_command.txt`, runs it and writes what it found to `dev_out.txt` beside it
 (`src/BS_UI_EN/Dev.cs` lists the commands). The game keeps running behind other windows, so this works without

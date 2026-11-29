@@ -212,6 +212,23 @@ namespace BeastSagaEN
             return true;
         }
 
+        static bool TryLines(string src, out string en)
+        {
+            en = null;
+            var parts = src.Split('\n');
+            bool any = false;
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (!HasHan(parts[i])) continue;
+                if (!TryTranslate(parts[i], out var line)) return false;     // one line here, so this does not come back to TryLines
+                parts[i] = line;
+                any = true;
+            }
+            if (!any) return false;
+            en = string.Join("\n", parts);
+            return true;
+        }
+
         static bool TryPattern(string src, out string en)
         {
             en = null;
@@ -238,6 +255,9 @@ namespace BeastSagaEN
                 en = m.Result(tpl);
                 break;
             }
+            // A text of several lines that the game put together from lines we know one by one: the effect
+            // lines of a buff ("  伤害增加 20%\n  速度属性增加 20"). All lines or none.
+            if (en == null && src.IndexOf('\n') >= 0 && TryLines(src, out var lines)) { en = lines; missing = null; }
             // Only when no pattern gave English are the parts worth a line in the log.
             if (en == null && missing != null) foreach (var g in missing) SeenLog.Untranslated("part", g, null);
             if (PatternCache.Count > 20000) PatternCache.Clear();

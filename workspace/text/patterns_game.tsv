@@ -65,3 +65,16 @@ LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
 (.+?)对你的印象变差了	{{1}}'s opinion of you has worsened
 (.+?)\+(\d+)	{{1}} +$2
 ([^\d\s%+:：]+)(\d+(?:\.\d+)?)%	{{1}} $2%
+# Round 9: the effect of a food or medicine with its length in old hours (N时辰 is a hand string: twice as many clock hours).
+(.+?) 持续(\d+时辰)	{{1}} for {{2}}
+# Round 9: the battle log line for an item used in a fight. The game glues it from a name, " 使用了 ", the item, " 对 ", the target and one clause for each thing the item does.
+(.+?) 使用了 (.+?) 对 (.+?) ((?:，[^，]+)+)	{{1}} used {{2}} on {{3}}{{4}}
+(.+?) 使用了 (.+?) 对 ([^，]+?) *	{{1}} used {{2}} on {{3}}
+(，[^，]+)((?:，[^，]+)+)	{{1}}{{2}}
+，回复 (\d+) 气血	, restoring $1 Health
+，回复 (\d+) 护甲	, restoring $1 Armor
+，回复 (\d+) 真气	, restoring $1 True Qi
+，所有武功冷却减 (\d+)	, all martial art cooldowns reduced by $1
+，治疗(.+?)层数 (\d+)	, curing $2 {{1}}
+，治疗(.+?) (\d+)	, curing $2 {{1}}
+，持续(\d+)回合	, lasting $1 turns
