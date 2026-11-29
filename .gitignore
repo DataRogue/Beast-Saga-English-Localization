@@ -12,5 +12,7 @@ obj/
 /workspace/text/strings_pilot*.tsv
 # Full-run output keyed on game text: untracked for the same reason
 /workspace/text/strings_run*.tsv
+# Pictures redrawn from the game's own art (tools/build_art.py makes them again)
+/workspace/art/
 # Packaged zips
 /release/dist/

@@ -11,6 +11,13 @@ game can load it. The font data is unchanged.
   Licensed under the SIL Open Font License, Version 1.1.
   The full licence text is in fonts\OFL_alegreya.txt.
 
+Pictures
+--------
+
+The pictures in art\ are the game's own pictures with their Chinese lettering drawn again in English
+(tutorial hint boxes, the hour dial, the tags on the martial arts page). The frames, boxes and button
+symbols in them are the game's art and belong to its makers. The English lettering is set in Alegreya.
+
 Mod loader
 ----------
 

@@ -32,8 +32,9 @@ matched on the Simplified text.
 What is not in English yet
 --------------------------
 
-  - Pictures with Chinese painted in: the title logo, the hour dial, the tutorial hint boxes in the first
-    room, a few tags on the martial arts page.
+  - A few pictures with Chinese painted in: the title logo, the trigram names on the martial arts page,
+    signs on the maps. The hour dial, the tutorial hint boxes and the tags on the martial arts page are
+    drawn in English.
   - The subtitles of the opening film (they are part of the video).
   - A small number of story lines.
 

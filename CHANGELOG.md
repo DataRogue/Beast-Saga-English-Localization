@@ -15,14 +15,20 @@ First complete pass, for game version 1.16.
   a bundled Latin font (Alegreya), layout rules as data, and a compatibility report at every start.
   Story lines whose highlighted names the game colours before it asks for the text (501 lines) are
   found by their shape and keep the game's colours.
+- Pictures: 27 pictures with Chinese painted in are drawn again in English by `tools/build_art.py`
+  and put in place while the game runs (`src/BS_UI_EN/Art.cs`): the 21 tutorial hint boxes
+  (keyboard, PlayStation and Xbox), the hour dial and the large clock (Zi, Chou, Yin ... as in the
+  hour names), and the tags on the martial arts page. The game's files are not changed.
 - Layout: 55 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
 
 Known gaps:
 - 105 story lines (scenes s1316 to s1318) are still Chinese.
-- Pictures with Chinese painted in (title logo, hour dial, tutorial hint boxes, tags on the martial arts
-  page) and the opening film's subtitles.
+- Pictures with Chinese painted in that are not redrawn: the title logo, the trigram names on the
+  martial arts page, the Big and Small plates of the gambling game, and whatever the maps carry
+  (about 15,000 textures are not reviewed). The opening film's subtitles. The large clock of the
+  pass-time screen is redrawn but has not been seen in the game.
 - Seven batches (735 lines of game data and recipe names) were translated but have no saved review.
 - In the game the check went as far as the first talk in the village, and one battle started from a
   dev command (skill panel, skill bar and tooltip, aiming hint, auto battle, battle log, win and defeat).

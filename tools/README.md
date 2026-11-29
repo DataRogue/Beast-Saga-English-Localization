@@ -33,6 +33,7 @@ and otherwise falls back to a scan for length-prefixed strings. `dump_dialogue.p
 | `publish.py` | Copies the built `BS_UI_EN.dll`, `workspace/text/*.tsv`, the font bundles with their licences and `workspace/layout.json` into `<game>/BepInEx/plugins/BS_UI_EN`. `--remove` takes it out. |
 | `build_font_bundle.py` | Packs a `.ttf` from `workspace/fonts` into `workspace/fonts/bundles/<name>.bundle`, the form the plugin can load (see docs/GAME_API.md, "Fonts"). Needs UnityPy. |
 | `build_code_patterns.py` | Turns the templates in the game's code that have English (`{0}升为{1}级`) into pattern rows, `workspace/text/patterns_code.tsv`. Run it again after the strings change. |
+| `export_art_sources.py`, `build_art.py` | Pictures with Chinese painted in: the first writes the game's own pictures to `base_ref/art`, the second draws the English versions into `workspace/art` (hint boxes, clock faces, tags). The plugin swaps them in while the game runs. Neither folder is in git. |
 | `dev/cycle.ps1` | On the Windows PC: stop the game, build the plugin, publish it, start the game through Steam. `dev/shot.ps1 <bundle or none>` does the same after setting the Latin font. `dev/game.ps1 start|stop|front` handles the game alone. |
 
 Build on Windows (needs the .NET SDK, 8.0 works):

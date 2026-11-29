@@ -42,3 +42,5 @@
 (\S+)-丙	{{1}} (C)
 (\S+)-丁	{{1}} (D)
 (\S+)-戊	{{1}} (E)
+# The day and time the game writes for a save (seen 2026-11-29).
+(\d+)日(\d+:\d+)	Day $1, $2

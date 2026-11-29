@@ -18,6 +18,7 @@ DLL = REPO / "src" / "BS_UI_EN" / "bin" / "Release" / "BS_UI_EN.dll"
 TEXT = REPO / "workspace" / "text"
 FONTS = REPO / "workspace" / "fonts"
 LAYOUT = REPO / "workspace" / "layout.json"
+ART = REPO / "workspace" / "art"
 DEST = GAME / "BepInEx" / "plugins" / "BS_UI_EN"
 
 
@@ -55,6 +56,11 @@ def main() -> int:
         shutil.copy2(f, DEST / "fonts" / f.name)
     if LAYOUT.exists():
         shutil.copy2(LAYOUT, DEST / "layout.json")
+    # English versions of pictures with Chinese painted in (tools/build_art.py).
+    if (DEST / "art").exists():
+        shutil.rmtree(DEST / "art")
+    if ART.exists():
+        shutil.copytree(ART, DEST / "art")
     print(f"published {DLL.name}, {rows} text rows, fonts and layout rules to {DEST}")
     return 0
 

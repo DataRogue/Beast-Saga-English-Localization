@@ -59,6 +59,7 @@ namespace BeastSagaEN
                 TextStore.Load(Path.Combine(Dir, "text"));
                 SeenLog.Open(Path.Combine(Dir, "logs"));
                 Hooks.Install(new Harmony(Id));
+                Compat.Try("art", () => ArtSwap.Begin(this, Path.Combine(Dir, "art")));
                 Compat.Note("files: " + Fingerprint());
                 Compat.End();
                 if (DevCommandsOn.Value)
@@ -66,7 +67,7 @@ namespace BeastSagaEN
                     try { DevCommands.Begin(this); }
                     catch (Exception e) { L.LogWarning("Dev commands could not start: " + e.Message); }
                 }
-                L.LogInfo($"Beast Saga English {Version}: {TextStore.Count} strings, {TextStore.KeyCount} UI keys, {TextStore.PatternCount} patterns, {Layout.Count} layout rules, features on: {Compat.OnList}");
+                L.LogInfo($"Beast Saga English {Version}: {TextStore.Count} strings, {TextStore.KeyCount} UI keys, {TextStore.PatternCount} patterns, {Layout.Count} layout rules, {ArtSwap.Count} pictures, features on: {Compat.OnList}");
             }
             catch (Exception e)
             {
@@ -76,7 +77,7 @@ namespace BeastSagaEN
 
         /// <summary>
         /// One value for "which files ran": a SHA-256 over the name and SHA-256 of the DLL, layout.json,
-        /// every text file and the font bundle in use, sorted by name. tools/release.py computes the same
+        /// every text file, every picture and the font bundle in use, sorted by name. tools/release.py computes the same
         /// value from the files it is about to package and refuses when the two differ.
         /// </summary>
         static string Fingerprint()
@@ -86,6 +87,10 @@ namespace BeastSagaEN
                 var names = new List<string> { "BS_UI_EN.dll", "layout.json" };
                 foreach (var f in Directory.GetFiles(Path.Combine(Dir, "text"), "*.tsv")) names.Add("text/" + Path.GetFileName(f));
                 if (!string.IsNullOrEmpty(FontFile.Value)) names.Add("fonts/" + FontFile.Value);
+                var art = Path.Combine(Dir, "art");
+                if (Directory.Exists(art))
+                    foreach (var f in Directory.GetFiles(art, "*.png", SearchOption.AllDirectories))
+                        names.Add("art/" + Path.GetRelativePath(art, f).Replace('\\', '/'));
                 names.Sort(StringComparer.Ordinal);
                 var lines = new StringBuilder();
                 using (var sha = SHA256.Create())

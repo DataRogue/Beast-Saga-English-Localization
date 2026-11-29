@@ -19,5 +19,7 @@ Remove-Item "$dest\fonts\*.ttf" -ErrorAction SilentlyContinue
 Copy-Item "$repo\workspace\fonts\bundles\*.bundle" "$dest\fonts" -Force
 Copy-Item "$repo\workspace\fonts\OFL_*.txt" "$dest\fonts" -Force
 if (Test-Path "$repo\workspace\layout.json") { Copy-Item "$repo\workspace\layout.json" $dest -Force }
+if (Test-Path "$dest\art") { Remove-Item "$dest\art" -Recurse -Force }
+if (Test-Path "$repo\workspace\art") { Copy-Item "$repo\workspace\art" "$dest\art" -Recurse -Force }
 'built and published'
 if (-not $NoStart) { & "$PSScriptRoot\game.ps1" start $wait }

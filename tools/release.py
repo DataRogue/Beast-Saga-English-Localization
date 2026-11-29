@@ -5,7 +5,7 @@ game, nothing the game or the tools wrote there, checked before and after.
 
 Gates (any failure refuses to package):
   1. Every shipped file in the plugin folder is byte for byte its source in this repository: the built DLL,
-     workspace/text/*.tsv, workspace/layout.json, the font bundle and its licence, and README.txt and
+     workspace/text/*.tsv, workspace/layout.json, workspace/art/**/*.png, the font bundle and its licence, and README.txt and
      THIRD_PARTY_NOTICES.txt from src/BS_UI_EN. Run tools/publish.py first.
   2. Every file in the plugin folder is either shipped (SHIP below) or known not to be (the logs the game
      writes, the two font bundles kept for comparison). An unknown file refuses, so a new file never ships
@@ -117,6 +117,9 @@ def sources():
             "fonts/" + FONT_LICENCE: REPO / "workspace" / "fonts" / FONT_LICENCE}
     for f in sorted((REPO / "workspace" / "text").glob("*.tsv")):
         want["text/" + f.name] = f
+    art = REPO / "workspace" / "art"
+    for f in sorted(art.rglob("*.png")):
+        want["art/" + f.relative_to(art).as_posix()] = f
     return want
 
 
@@ -132,8 +135,8 @@ def plugin_files():
 
 def fingerprint(ship):
     """The same value the plugin writes into compat_report.txt as "files:": a SHA-256 over the name and
-    SHA-256 of the DLL, layout.json, every text file and the font bundle it loads, sorted by name."""
-    names = sorted(rel for rel in ship if rel in ("BS_UI_EN.dll", "layout.json", "fonts/" + FONT) or rel.startswith("text/"))
+    SHA-256 of the DLL, layout.json, every text file, every picture and the font bundle it loads, sorted by name."""
+    names = sorted(rel for rel in ship if rel in ("BS_UI_EN.dll", "layout.json", "fonts/" + FONT) or rel.startswith("text/") or rel.startswith("art/"))
     lines = "".join(f"{rel}:{sha256(ship[rel].read_bytes())}\n" for rel in names)
     return sha256(lines.encode("utf-8"))
 
