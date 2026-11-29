@@ -1,8 +1,8 @@
 # Glossary proposals for the Beast Saga (灵兽江湖) English edition
 
 You propose the English for names and terms of a Chinese wuxia role-playing game whose people are all animal-folk. Read
-`tools/translate/card/translator_card.md` first: its "Names and terms" section is the rule book (pinyin for people with the
-family name first, given-name syllables joined; the family name is the animal kind but stays pinyin; roles and titles in English;
+`tools/translate/card/translator_card.md` first: its "Names and terms" section is the rule book (people are family name first; the family
+name is the animal kind and is written as the English animal word, the given name in pinyin with syllables joined; roles and titles in English;
 place kinds in English; rulings carried over from an earlier project are binding).
 
 Standing instruction from the owner: use the established Western wuxia nomenclature that readers of translated wuxia novels and

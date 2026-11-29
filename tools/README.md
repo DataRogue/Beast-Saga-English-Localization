@@ -54,4 +54,8 @@ Chunks, results and the final table hold game text and live under `base_ref/pilo
 
 `check_terms.py` lists settled terms whose English is missing from a line (one chunk before review, or a whole final table). The review brief runs it first. A glossary column `alt` can hold other accepted forms.
 
-Known gaps after the pilot: ordinary place words carried as map labels need their own glossary category; the glossary has no `alt` forms yet; chunks go one per run, which costs about twice what batching three or four per run should.
+Animal family names are written as the English animal word (owner ruling, 2026-11-29): `glossary/families.tsv` lists each family name, its old pinyin and its English. After `build_glossary.py`, run `family_names.py glossary glossary/families.tsv glossary/glossary.tsv`; `family_names.py lines` rewrites already translated tables the same way. `build_glossary.py` also lists proposals that contradict a ruling (a longer term that holds a ruled term but not its English).
+
+Several chunks per agent run: `batch.py make translate|review <name> ...` writes one input file with the house card and the chunks (for review also the translator's lines and the term check), the agent answers in one JSON file, and `batch.py check` splits it into the usual per-chunk result files and checks each. Briefs: `card/prompt_translate_batch.md`, `card/prompt_review_batch.md`. Measured on nine pilot chunks at three per run: about 52,000 tokens per chunk for translate plus review, against about 139,000 one chunk per run.
+
+Known gaps: ordinary place words carried as map labels need their own glossary category; the glossary has no `alt` forms yet, so the term check also questions good wordings; family names that only hint at the animal (藏, 金, 竹, 松 and others) stay pinyin until the kind is checked against the art; larger batches than three are untested.

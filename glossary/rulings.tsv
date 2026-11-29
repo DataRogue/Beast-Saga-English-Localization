@@ -1,5 +1,5 @@
 zh	en	category	gender	note
-狼九思	Lang Jiusi	person	he	the player
+狼九思	Wolf Jiusi	person	he	the player
 九思	Jiusi	person	he	given name of the player
 七曜宫	Qiyao Palace	org		OPEN: or Seven Luminaries Palace (its officers carry luminary names)
 曜祭	Luminary Priest	title		office of Qiyao Palace
@@ -47,28 +47,28 @@ zh	en	category	gender	note
 铁匠	Blacksmithing	term		craft class; a person: blacksmith
 织锦	Weaving	term		craft class
 信件	Letter	term		as a speaker label and an item class
-羊夫人	Madam Yang	person	she	
+羊夫人	Madam Goat	person	she	
 无常	Wuchang	title		death-spirit code name
 无常（黑）	Black Wuchang	title	
 无常（白）	White Wuchang	title	
 （黑）无常	Black Wuchang	title	
 （白）无常	White Wuchang	title	
-楔主	Wedge Lord	title		the office Lang Jiusi holds; OPEN: literal Wedge Lord or pinyin Xiezhu
+楔主	Wedge Lord	title		the office Wolf Jiusi holds; OPEN: literal Wedge Lord or pinyin Xiezhu
 楔官	Wedge Officer	title		attendant officer to the Wedge Lord, one per sect
 锦衣卫	Brocade Guard	org	
 龙居	Longju	place	
-狸一里	Li Yili	person	he	
-狸一理	Li Yili	person	he	the script's other spelling of 狸一里
-蛇形	She Xing	person	she	
-驴天佑	Lü Tianyou	person	he	驴 is Lü, distinct from 鹿 Lu
-老狼头	Old Man Lang	person	he	
+狸一里	Civet Yili	person	he	
+狸一理	Civet Yili	person	he	the script's other spelling of 狸一里
+蛇形	Snake Xing	person	she	
+驴天佑	Donkey Tianyou	person	he	
+老狼头	Old Man Wolf	person	he	
 咩咩咩	Miemiemie	person	she	a child named after a bleat; OPEN: or Baa-Baa
-“鼠玉汤”	'Shu Yutang'	person		an impostor: keep the quote marks
+“鼠玉汤”	'Rat Yutang'	person		an impostor: keep the quote marks
 江湖坏逼	Jianghu Scumbag	role	he	
-禄	Lu	person		one of Fu, Lu, Shou; reads the same as the family name 鹿 Lu
+禄	Lu	person		one of Fu, Lu, Shou; was the same spelling as the old pinyin for the family name 鹿 Lu
 刀	Saber	term		OPEN: Saber or Blade
 刀法	Saber Technique	term	
-鹿柒	Lu Qi	person	she	companion
+鹿柒	Deer Qi	person	she	companion
 避役仙翁	Old Chameleon Immortal	person	he	避役 = chameleon; an epithet, so the animal is translated
 避役仙人	Chameleon Immortal	person	he	
 熊猫仙人	Panda Immortal	person	he	an epithet, so the animal is translated
@@ -104,3 +104,20 @@ zh	en	category	gender	note
 说服	Persuasion	term		a check in dialogue choices
 兽化	the feral plague	term		the affliction that turns a person into a mindless beast; verb: turn feral; OPEN: feral or beastification (the pilot translators wrote beastification)
 兽化人	the feral	term		those who have turned; also 兽化之人
+小猫	Little Cat	person		a village child in the opening
+獾邱帮	Badger Qiu Gang	org		named after its leader Badger Qiu
+獾邱帮帮众	Badger Qiu Gang Member	role	he	
+鳄府	Crocodile Residence	place		a family's house takes the family's animal word
+貘府	Tapir Residence	place		
+绵府	Sheep Residence	place		
+獒府	Mastiff Residence	place		
+穿山府	Pangolin Residence	place		
+守宫府	Gecko Residence	place		
+狐涂涂家	Fox Tutu's House	place		
+鹿柒回忆	Deer Qi's Memory	place		
+羊甜织坊	Goat Tian's Weaving Workshop	place		
+兽化病	the feral plague	term		same word as 兽化; OPEN with it
+兽化者	the feral	term		one of the feral; same as 兽化人; OPEN with 兽化
+必报山庄封印	Requital Manor Seal	term		
+拆招珠	Parry Bead	term		
+江湖刀法	Jianghu Saber Technique	art		

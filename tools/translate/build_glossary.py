@@ -7,9 +7,12 @@ Proposal files are out_*.tsv (zh, en, category, gender, confidence, question, no
 Where batches disagree on the English and no ruling settles it, the first batch in ORDER is used and
 the row is written to conflicts.tsv.
 status in the result: ruled (arbiter), agreed (two or more batches gave the same English), proposed.
+A proposed term that holds a ruled term but not its English (兽化者 "beastified" beside 兽化 "the feral plague")
+is printed and written to conflicts.tsv too: it needs a ruling, or the two will be mixed in one scene.
 """
 import collections
 import pathlib
+import re
 import sys
 
 ORDER = ["out_cast_1", "out_cast_2", "out_places", "out_mined", "out_arts_system", "out_chunks"]
@@ -57,11 +60,26 @@ def main(src, rulings, out, conflicts=None):
             q = next((p[1].get("question", "") for p in props if p[1].get("question")), "")
             f.write("\t".join([zh, first["en"].strip(), first.get("category", ""), gender, status, q,
                                first.get("note", "")]) + "\n")
+    def core(en):
+        return re.sub(r"^(the|a|an) ", "", en.lower().split(" / ")[0].split(" | ")[0])
+
+    family = []
+    for zh, props in got.items():
+        if zh in ruled:
+            continue
+        en = props[0][1]["en"].strip()
+        for rz, r in ruled.items():
+            if len(rz) >= 2 and rz in zh and r["en"] != "-" and core(r["en"]) not in en.lower():
+                family.append((zh, f"{en} <> {rz} = {r['en']}"))
+    for zh, why in family:
+        print("contradicts a ruling:", zh, "=", why)
+    clash += family
     if conflicts:
         with open(conflicts, "w", encoding="utf-8") as f:
             for zh, s in clash:
                 f.write(f"{zh}\t{s}\n")
-    print(len(ruled), "ruled,", len(got), "proposed terms,", len(clash), "unsettled disagreements")
+    print(len(ruled), "ruled,", len(got), "proposed terms,", len(clash) - len(family), "unsettled disagreements,",
+          len(family), "proposals that contradict a ruling")
 
 
 if __name__ == "__main__":

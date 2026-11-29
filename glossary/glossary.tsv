@@ -1,5 +1,5 @@
 zh	en	category	gender	status	question	note
-狼九思	Lang Jiusi	person	he	ruled		the player
+狼九思	Wolf Jiusi	person	he	ruled		the player
 九思	Jiusi	person	he	ruled		given name of the player
 七曜宫	Qiyao Palace	org		ruled		OPEN: or Seven Luminaries Palace (its officers carry luminary names)
 曜祭	Luminary Priest	title		ruled		office of Qiyao Palace
@@ -47,28 +47,28 @@ zh	en	category	gender	status	question	note
 铁匠	Blacksmithing	term		ruled		craft class; a person: blacksmith
 织锦	Weaving	term		ruled		craft class
 信件	Letter	term		ruled		as a speaker label and an item class
-羊夫人	Madam Yang	person	she	ruled		
+羊夫人	Madam Goat	person	she	ruled		
 无常	Wuchang	title		ruled		death-spirit code name
 无常（黑）	Black Wuchang	title		ruled		
 无常（白）	White Wuchang	title		ruled		
 （黑）无常	Black Wuchang	title		ruled		
 （白）无常	White Wuchang	title		ruled		
-楔主	Wedge Lord	title		ruled		the office Lang Jiusi holds; OPEN: literal Wedge Lord or pinyin Xiezhu
+楔主	Wedge Lord	title		ruled		the office Wolf Jiusi holds; OPEN: literal Wedge Lord or pinyin Xiezhu
 楔官	Wedge Officer	title		ruled		attendant officer to the Wedge Lord, one per sect
 锦衣卫	Brocade Guard	org		ruled		
 龙居	Longju	place		ruled		
-狸一里	Li Yili	person	he	ruled		
-狸一理	Li Yili	person	he	ruled		the script's other spelling of 狸一里
-蛇形	She Xing	person	she	ruled		
-驴天佑	Lü Tianyou	person	he	ruled		驴 is Lü, distinct from 鹿 Lu
-老狼头	Old Man Lang	person	he	ruled		
+狸一里	Civet Yili	person	he	ruled		
+狸一理	Civet Yili	person	he	ruled		the script's other spelling of 狸一里
+蛇形	Snake Xing	person	she	ruled		
+驴天佑	Donkey Tianyou	person	he	ruled		
+老狼头	Old Man Wolf	person	he	ruled		
 咩咩咩	Miemiemie	person	she	ruled		a child named after a bleat; OPEN: or Baa-Baa
-“鼠玉汤”	'Shu Yutang'	person		ruled		an impostor: keep the quote marks
+“鼠玉汤”	'Rat Yutang'	person		ruled		an impostor: keep the quote marks
 江湖坏逼	Jianghu Scumbag	role	he	ruled		
-禄	Lu	person		ruled		one of Fu, Lu, Shou; reads the same as the family name 鹿 Lu
+禄	Lu	person		ruled		one of Fu, Lu, Shou; was the same spelling as the old pinyin for the family name 鹿 Lu
 刀	Saber	term		ruled		OPEN: Saber or Blade
 刀法	Saber Technique	term		ruled		
-鹿柒	Lu Qi	person	she	ruled		companion
+鹿柒	Deer Qi	person	she	ruled		companion
 避役仙翁	Old Chameleon Immortal	person	he	ruled		避役 = chameleon; an epithet, so the animal is translated
 避役仙人	Chameleon Immortal	person	he	ruled		
 熊猫仙人	Panda Immortal	person	he	ruled		an epithet, so the animal is translated
@@ -104,115 +104,132 @@ zh	en	category	gender	status	question	note
 说服	Persuasion	term		ruled		a check in dialogue choices
 兽化	the feral plague	term		ruled		the affliction that turns a person into a mindless beast; verb: turn feral; OPEN: feral or beastification (the pilot translators wrote beastification)
 兽化人	the feral	term		ruled		those who have turned; also 兽化之人
-狼渊	Lang Yuan	person	he	agreed		wolf; calls himself senior brother
-鼠三娘	Shu Sanniang	person	she	agreed		given name 三娘 'Third Madam' joined
-兔千千	Tu Qianqian	person	she	agreed		rabbit; says 本姑娘
-猫春也	Mao Chunye	person	he	agreed		name fixed by house card
+小猫	Little Cat	person		ruled		a village child in the opening
+獾邱帮	Badger Qiu Gang	org		ruled		named after its leader Badger Qiu
+獾邱帮帮众	Badger Qiu Gang Member	role	he	ruled		
+鳄府	Crocodile Residence	place		ruled		a family's house takes the family's animal word
+貘府	Tapir Residence	place		ruled		
+绵府	Sheep Residence	place		ruled		
+獒府	Mastiff Residence	place		ruled		
+穿山府	Pangolin Residence	place		ruled		
+守宫府	Gecko Residence	place		ruled		
+狐涂涂家	Fox Tutu's House	place		ruled		
+鹿柒回忆	Deer Qi's Memory	place		ruled		
+羊甜织坊	Goat Tian's Weaving Workshop	place		ruled		
+兽化病	the feral plague	term		ruled		same word as 兽化; OPEN with it
+兽化者	the feral	term		ruled		one of the feral; same as 兽化人; OPEN with 兽化
+必报山庄封印	Requital Manor Seal	term		ruled		
+拆招珠	Parry Bead	term		ruled		
+江湖刀法	Jianghu Saber Technique	art		ruled		
+狼渊	Wolf Yuan	person	he	agreed		wolf; calls himself senior brother
+鼠三娘	Rat Sanniang	person	she	agreed		given name 三娘 'Third Madam' joined
+兔千千	Rabbit Qianqian	person	she	agreed		rabbit; says 本姑娘
+猫春也	Cat Chunye	person	he	agreed		name fixed by house card
 藏玲珑	Zang Linglong	person	she	agreed		藏 as surname Zang; 玲珑 'delicate, nimble'; daughter of a captured father
-猫花来	Mao Hualai	person	she	agreed		brother-in-arms of Mao Chunye; both of Podao Tiangong
-狮逍	Shi Xiao	person	he	agreed		lion; gambler; 逍 'carefree'
-猴千冲	Hou Qianchong	person	he	agreed		monkey; Wuzi Temple disciple
+猫花来	Cat Hualai	person	she	agreed		brother-in-arms of Cat Chunye; both of Podao Tiangong
+狮逍	Lion Xiao	person	he	agreed		lion; gambler; 逍 'carefree'
+猴千冲	Monkey Qianchong	person	he	agreed		monkey; Wuzi Temple disciple
 幸	Xing	person		agreed		code name; 幸 'fortunate, luck'; called 贪狼星 by him; pairs with 福禄寿 theme
-蝠祈	Fu Qi	person		proposed		bat; second-in-command of 良人楼; 祈 'pray'
-猬三郎	Wei Sanlang	person	he	proposed		hedgehog; 三郎 'Third Young Man'
-熊吉	Xiong Ji	person	he	agreed		bear; Hexing City prefect; 吉 'lucky'
-猞伶俐	She Lingli	person	he	proposed		lynx 猞 read She (shē); 伶俐 'clever'; senior of Baiying Yu
-羊成	Yang Cheng	person	he	proposed		sheep; official who says 下官
+蝠祈	Bat Qi	person		proposed		bat; second-in-command of 良人楼; 祈 'pray'
+猬三郎	Hedgehog Sanlang	person	he	proposed		hedgehog; 三郎 'Third Young Man'
+熊吉	Bear Ji	person	he	agreed		bear; Hexing City prefect; 吉 'lucky'
+猞伶俐	Lynx Lingli	person	he	proposed		lynx 猞 read She (shē); 伶俐 'clever'; senior of Baiying Yu
+羊成	Goat Cheng	person	he	proposed		sheep; official who says 下官
 不周	Buzhou	person	he	agreed		name only; echoes Mount Buzhou; says 本座; tomb raider
 阿离	A'Li	person	she	proposed		successor to 鼠玉汤 title
-狐三谎	Hu Sanhuang	person		proposed		fox; 三谎 'three lies'; Fox Hill Village quest
-貂烟柔	Diao Yanrou	person	she	proposed		marten; Podao Tiangong disciple; 烟柔 'soft mist'
-猫樱	Mao Ying	person	she	proposed		cat; healer; 樱 'cherry blossom'
+狐三谎	Fox Sanhuang	person		proposed		fox; 三谎 'three lies'; Fox Hill Village quest
+貂烟柔	Marten Yanrou	person	she	proposed		marten; Podao Tiangong disciple; 烟柔 'soft mist'
+猫樱	Cat Ying	person	she	proposed		cat; healer; 樱 'cherry blossom'
 枯冢	Kuzhong	person	he	proposed		name only; 'withered tomb'; self-styled 竖锯天王 (Saw Heavenly King)
-貂无琴	Diao Wuqin	person		proposed		marten; Enforcement Elder; 无琴 'no zither'; asks to be called 师傅
+貂无琴	Marten Wuqin	person		proposed		marten; Enforcement Elder; 无琴 'no zither'; asks to be called 师傅
 千相	Qianxiang	person	he	proposed	Is 千相 a name (Qianxiang) or an epithet to translate (Thousand Faces)?	self-reference 本相 (chancellor); master of disguise
-狐寒雪	Hu Hanxue	person	she	proposed		fox; 寒雪 'cold snow'
-狼逍遥	Lang Xiaoyao	person	he	proposed		wolf; inn staff in Linzhou; 逍遥 'carefree'
-牛成才	Niu Chengcai	person	he	proposed		ox; village chief's son
-兔捕快	Constable Tu	role		agreed		rabbit; murder case constable
+狐寒雪	Fox Hanxue	person	she	proposed		fox; 寒雪 'cold snow'
+狼逍遥	Wolf Xiaoyao	person	he	proposed		wolf; inn staff in Linzhou; 逍遥 'carefree'
+牛成才	Ox Chengcai	person	he	proposed		ox; village chief's son
+兔捕快	Constable Rabbit	role		agreed		rabbit; murder case constable
 空知	Kongzhi	person	he	proposed		elder of Wuzi Temple; 空知 'knowing emptiness'
 蜃	Shen	person	he	proposed		mythic clam-dragon whose breath makes mirages; Mirage is the meaning
-狼屠	Lang Tu	person	he	proposed		wolf; 屠 butcher; client of 良人楼
-象凌霜	Xiang Lingshuang	person		agreed		elephant; saber hero; 凌霜 'defying frost'
-鼠玉汤	Shu Yutang	person		proposed		head of 良人楼; name later taken by 阿离; 汤 read Tang
+狼屠	Wolf Tu	person	he	proposed		wolf; 屠 butcher; client of 良人楼
+象凌霜	Elephant Lingshuang	person		agreed		elephant; saber hero; 凌霜 'defying frost'
+鼠玉汤	Rat Yutang	person		proposed		head of 良人楼; name later taken by 阿离; 汤 read Tang
 喵红绫	Miao Hongling	person	she	proposed		cat 喵 Miao; one of the 拾遗公
-熊追风	Xiong Zhuifeng	person	he	proposed		bear; 追风 'chase wind'; wants to save his beloved
+熊追风	Bear Zhuifeng	person	he	proposed		bear; 追风 'chase wind'; wants to save his beloved
 三里	Sanli	person		proposed		name only; 三里 'three li'; cult-side speaker
-兔白	Tu Bai	person		proposed		rabbit; Huangyu Valley swordsman; 白 'white'
-狐涂涂	Hu Tutu	person	she	proposed		younger sister of 狐苏苏; 涂涂 'smudge'
+兔白	Rabbit Bai	person		proposed		rabbit; Huangyu Valley swordsman; 白 'white'
+狐涂涂	Fox Tutu	person	she	proposed		younger sister of 狐苏苏; 涂涂 'smudge'
 无量	Wuliang	person	he	proposed		Buddhist 'immeasurable'; Qiongkong Sect monk
-大侠虎磊	Great Hero Hu Lei	person	he	proposed		tiger; says 虎某
-狐冷月	Hu Lengyue	person	she	proposed		fox; 冷月 'cold moon'; bristles at being called old sister
+大侠虎磊	Great Hero Tiger Lei	person	he	proposed		tiger; says 虎某
+狐冷月	Fox Lengyue	person	she	proposed		fox; 冷月 'cold moon'; bristles at being called old sister
 三姐	Third Sister	role	she	proposed		sister in the 守宫 family (gecko); with 大哥 二哥
 本性大师	Master Benxing	person	he	proposed		monk; 本性 'original nature'
-猪留香	Zhu Liuxiang	person	he	proposed		pig; pun on Chu Liuxiang; thief
+猪留香	Pig Liuxiang	person	he	proposed		pig; pun on Chu Liuxiang; thief
 阿守	A'Shou	person		proposed		守 'guard'; same pinyin as 寿 Shou; main story friend
-狗哈	Gou Ha	person		proposed		dog; defends Hexing City
-狼启天	Lang Qitian	person	he	proposed		wolf; 启天 'open heaven'
+狗哈	Dog Ha	person		proposed		dog; defends Hexing City
+狼启天	Wolf Qitian	person	he	proposed		wolf; 启天 'open heaven'
 月姬	Yueji	person	she	proposed	Is 月姬 a stage name of 蚺红尘 (Ran Hongchen) or a separate person; which name is the speaker label?	script note names 蚺红尘 (Ran Hongchen), founder of Dream Tower; 月姬 'Moon Lady'
 喵金贵	Miao Jingui	person	he	proposed		cat; pawnshop owner; 金贵 'precious'
-狐苏苏	Hu Susu	person	she	proposed		elder sister of 狐涂涂
-猫思量	Mao Siliang	person	she	proposed		cat; Kunlun Cult disciple; 思量 'to ponder'
+狐苏苏	Fox Susu	person	she	proposed		elder sister of 狐涂涂
+猫思量	Cat Siliang	person	she	proposed		cat; Kunlun Cult disciple; 思量 'to ponder'
 阿玖	A'Jiu	person		agreed	Who is 阿玖 (sacrificed companion): same as 九思 or another character?	玖 'nine'; speaks to a 叔
 大哥	Eldest Brother	role	he	proposed		eldest of the 守宫 family siblings
 二哥	Second Brother	role	he	proposed		calls himself 少爷
 龙帝	Dragon Emperor	title	he	proposed		emperor of the dragon kind; uses 朕
 古道	Immortal Gudao	person	he	proposed		古道真人; 古道 'ancient road'
-马铃鹿	Ma Linglu	person		proposed		horse; blacksmith in Guanglin; 铃鹿 'bell deer'
-獭塔	Ta Ta	person		proposed		otter 獭 read Ta (tǎ); given name 塔; Longju inn staff
-蜥云垲	Xi Yunkai	person	he	proposed		lizard; 蜥 read Xi; eldest son of the imperial house
-蟒御史	Censor Mang	role	he	agreed		python; second-chapter censor
-狐齐	Hu Qi	person	he	proposed		fox; cricket-fighting kid; 齐天大圣 pun
-狼绫	Lang Ling	person	she	proposed		wolf; Podao sect leader
-狐雅	Hu Ya	person	she	proposed		fox; 雅 'elegant'
+马铃鹿	Horse Linglu	person		proposed		horse; blacksmith in Guanglin; 铃鹿 'bell deer'
+獭塔	Otter Ta	person		proposed		otter 獭 read Ta (tǎ); given name 塔; Longju inn staff
+蜥云垲	Lizard Yunkai	person	he	proposed		lizard; 蜥 read Xi; eldest son of the imperial house
+蟒御史	Censor Python	role	he	agreed		python; second-chapter censor
+狐齐	Fox Qi	person	he	proposed		fox; cricket-fighting kid; 齐天大圣 pun
+狼绫	Wolf Ling	person	she	proposed		wolf; Podao sect leader
+狐雅	Fox Ya	person	she	proposed		fox; 雅 'elegant'
 汪妈妈	Madam Wang	role	she	proposed		dog 汪; brothel keeper; alt Mama Wang
 谛听	Diting	person		proposed		mythic beast that hears all truth; 'Listener'
-鼹文心	Yan Wenxin	person	she	proposed		mole 鼹 read Yan; 文心 'literary heart'
+鼹文心	Mole Wenxin	person	she	proposed		mole 鼹 read Yan; 文心 'literary heart'
 老人	Old Man	role	he	proposed		generic old person; some variants are old women or the named 息宁 Xining
 黄玹	Huang Xuan	person	he	proposed		Longju prefect; 玹 read Xuan
-狼超	Lang Chao	person	he	agreed	Is 狼超 a person or a stray word in the step?	wolf; Wutian relay station
+狼超	Wolf Chao	person	he	agreed	Is 狼超 a person or a stray word in the step?	wolf; Wutian relay station
 圣使	Holy Envoy	title		proposed		Kunpeng Cult envoy
 拾柒	Shiqi	person	she	agreed		formal numeral 17 as a code name; 七曜宫 disciple
 甲一乐	Jia Yile	person	he	proposed		says 某家; 乐 as given name Le
-狐夭夭	Hu Yaoyao	person	she	proposed		elder sister of 狐涂涂 by script; 夭夭 'tender'
+狐夭夭	Fox Yaoyao	person	she	proposed		elder sister of 狐涂涂 by script; 夭夭 'tender'
 瘅熄翁	Dan Xiweng	person	he	proposed	How is 瘅 read (Dan, as dān or dàn) and is 翁 part of the name or a title (Elder Dan Xi)?	bereaved father in Jianxi Hall
-猫少卿	Vice Minister Mao	person	he	proposed	Is 少卿 an office (Vice Minister Mao) or a given name (Mao Shaoqing)? Script says he is a prefect.	says 下官
-小女孩	Little Girl	role	she	proposed		daughter of Mao Sanniang's stage
-马唐	Ma Tang	person		proposed		horse; follows Lord Lang
-熊欢	Xiong Huan	person		proposed		bear; artisan in Linzhou
-羚绫	Ling Ling	person	she	proposed		antelope 羚 Ling plus given name Ling; calls Lang junior brother
-犬盛	Quan Sheng	person	he	proposed		dog 犬 read Quan; trainer
+猫少卿	Vice Minister Cat	person	he	proposed	Is 少卿 an office (Vice Minister Mao) or a given name (Mao Shaoqing)? Script says he is a prefect.	says 下官
+小女孩	Little Girl	role	she	proposed		daughter of Cat Sanniang's stage
+马唐	Horse Tang	person		proposed		horse; follows Lord Wolf
+熊欢	Bear Huan	person		proposed		bear; artisan in Linzhou
+羚绫	Antelope Ling	person	she	proposed		antelope 羚 Ling plus given name Ling; calls Wolf junior brother
+犬盛	Hound Sheng	person	he	proposed		dog 犬 read Quan; trainer
 金江楠	Jin Jiangnan	person	he	proposed		Yuehan prefect; 本官
-虎俊	Hu Jun	person	he	agreed		tiger; murder suspect
-獾戬	Huan Jian	person	he	proposed		badger; bandit chief
+虎俊	Tiger Jun	person	he	agreed		tiger; murder suspect
+獾戬	Badger Jian	person	he	proposed		badger; bandit chief
 声音	Voice	role		proposed		unnamed speaker; includes the Mirage's voice
 村长	Village Chief	role		proposed		title; several villages
 小沙弥	Young Novice	role	he	proposed		novice monk at Wuzi Temple
-獐景休	Zhang Jingxiu	person	he	proposed		roe deer 獐; Giant Flood Dragon Gang
-牛大力	Niu Dali	person	he	proposed		ox; Hexing blacksmith; 大力 'great strength'
-貉语	He Yu	person	he	proposed	Is 貉 read He (hé) or Hao (háo)?	raccoon dog; 语 'speech'; former storyteller
-狸童	Li Tong	person	he	proposed		civet 狸 Li; 童 'boy'
-鹿无双	Lu Wushuang	person		agreed		Apothecary owner of Hexing City; 无双 'peerless'
+獐景休	Roe Jingxiu	person	he	proposed		roe deer 獐; Giant Flood Dragon Gang
+牛大力	Ox Dali	person	he	proposed		ox; Hexing blacksmith; 大力 'great strength'
+貉语	Raccoon Dog Yu	person	he	proposed	Is 貉 read He (hé) or Hao (háo)?	raccoon dog; 语 'speech'; former storyteller
+狸童	Civet Tong	person	he	proposed		civet 狸 Li; 童 'boy'
+鹿无双	Deer Wushuang	person		agreed		Apothecary owner of Hexing City; 无双 'peerless'
 七曜宫曜祭	Qiyao Palace Luminary Priest	role		proposed		曜祭 a rank in the palace; cf. 暗曜 Dark Luminary
 空德	Kongde	person	he	proposed		Monk's dharma name, so given name only; Elder of Wuzi Temple
 鲲鹏教圣使	Kunpeng Cult Holy Envoy	role		proposed		Generic cult envoy; 圣使 Holy Envoy
-蝠风	Fu Feng	person		proposed		蝠 bat; disguise-art character
-猫昭	Mao Zhao	person		proposed		Constable of Xianghuo Village; Constable Mao as a title
+蝠风	Bat Feng	person		proposed		蝠 bat; disguise-art character
+猫昭	Cat Zhao	person		proposed		Constable of Xianghuo Village; Constable Cat as a title
 玉临风	Yu Linfeng	person	he	proposed		Pun on 玉树临风, 'handsome as a jade tree in the wind'
-穿山显赫	Chuanshan Xianhe	person	he	proposed		穿山 pangolin as the kind; 显赫 'illustrious'; master of Chuanshan Mansion
+穿山显赫	Pangolin Xianhe	person	he	proposed		穿山 pangolin as the kind; 显赫 'illustrious'; master of Chuanshan Mansion
 德捕头	Head Constable De	person	he	agreed		捕头 head constable; 德 treated as family name
 家丁	Retainer	role	he	proposed		Household guard/servant; many variants
-城西百姓猬忠贤	West City Commoner Wei Zhongxian	person	he	proposed		猬 hedgehog = Wei; name echoes the historical eunuch Wei Zhongxian
-猴炉	Hou Lu	person	he	proposed		Sword-forger formerly of Sword Forging Manor
+城西百姓猬忠贤	West City Commoner Hedgehog Zhongxian	person	he	proposed		猬 hedgehog = Wei; name echoes the historical eunuch Wei Zhongxian
+猴炉	Monkey Lu	person	he	proposed		Sword-forger formerly of Sword Forging Manor
 监较长老	Referee Elder	role		proposed		Elder who officiates the bouts
-羊惊天	Yang Jingtian	person	he	proposed		Variant with scarred face (破相)
-考少康	Kao Shaokang	person	he	proposed		考拉 koala = Kao; Wine Immortal; 少康 legendary inventor of wine
+羊惊天	Goat Jingtian	person	he	proposed		Variant with scarred face (破相)
+考少康	Koala Shaokang	person	he	proposed		考拉 koala = Kao; Wine Immortal; 少康 legendary inventor of wine
 竹书书	Zhu Shushu	person		proposed		Craftsman of Wutian; designer
 松甜	Song Tian	person		proposed		Cook of Yuehan
-羚小佳	Ling Xiaojia	person	she	proposed		Eldest of Baolingyu; 小佳 given name
-猴欢喜	Hou Huanxi	person	he	agreed		Clerk of Moyun Trading House
-虎棋	Hu Qi	person		proposed		Craftsman of Anju
-獐离	Zhang Li	person	he	proposed		A'Li who plays Shu Yutang
+羚小佳	Antelope Xiaojia	person	she	proposed		Eldest of Baolingyu; 小佳 given name
+猴欢喜	Monkey Huanxi	person	he	agreed		Clerk of Moyun Trading House
+虎棋	Tiger Qi	person		proposed		Craftsman of Anju
+獐离	Roe Li	person	he	proposed		A'Li who plays Rat Yutang
 老爷子	Old Master	role	he	proposed		Respectful call for an old martial veteran
 龙居神秘富商	Mysterious Wealthy Merchant of Longju	role		proposed		Longju serial murder case
 天山化身	Tianshan Avatar	role		proposed		Incarnation of Tianshan; reads as a spirit
@@ -220,81 +237,80 @@ zh	en	category	gender	status	question	note
 阿花	A'Hua	person	she	agreed		Village friend from the opening
 赌坊老板龙哥	Gambling House Owner Brother Long	person	he	proposed		龙哥 familiar call Brother Long
 钱大善人	Philanthropist Qian	person	he	proposed		大善人 'great benefactor', title for a charitable man
-狸修	Li Xiu	person		proposed		Cook of Hushan Village
-鼠天伦	Shu Tianlun	person	he	proposed		Soul-hunter NPC
-虎二靖	Hu Erjing	person	he	agreed		Great Hero Hu; young version variant
+狸修	Civet Xiu	person		proposed		Cook of Hushan Village
+鼠天伦	Rat Tianlun	person	he	proposed		Soul-hunter NPC
+虎二靖	Tiger Erjing	person	he	agreed		Great Hero Hu; young version variant
 慈祥的老奶奶	Kindly Old Granny	role	she	proposed		
 边捕快	Constable Bian	person	he	agreed		
 鹓鶵	Yuanchu	person		proposed		Mythic phoenix-kin bird (庄子); archaic speech
-虎斐	Hu Fei	person		proposed		
-牛临川	Niu Linchuan	person	he	proposed		Great Hero of Linchuan; calls himself 牛某
-兔轻逸	Tu Qingyi	person	he	proposed		Doctor and father of Qianqian
-春梦	Spring Dream	person	she	proposed	Is 春梦 a stage alias to translate (Spring Dream) or keep as pinyin (Chunmeng)?	Alias of Mao Wuhen, Immortal Wuhen; brothel persona
+虎斐	Tiger Fei	person		proposed		
+牛临川	Ox Linchuan	person	he	proposed		Great Hero of Linchuan; calls himself 牛某
+兔轻逸	Rabbit Qingyi	person	he	proposed		Doctor and father of Qianqian
+春梦	Spring Dream	person	she	proposed	Is 春梦 a stage alias to translate (Spring Dream) or keep as pinyin (Chunmeng)?	Alias of Cat Wuhen, Immortal Wuhen; brothel persona
 岳汉城使者	Yuehan City Envoy	role		proposed		
-绵羽花	Mian Yuhua	person	she	proposed		Dancer of Xining City
+绵羽花	Sheep Yuhua	person	she	proposed		Dancer of Xining City
 强盗头子	Bandit Chief	role	he	proposed		
 柴密达	Chai Mida	person		proposed		Craftsman of Guanglin
-獾邱帮帮众	Huanqiu Gang Member	role	he	agreed		Gang named after Huan Qiu
-象临川	Xiang Linchuan	person		proposed		Impostor: Xiang Lingshuang posing as Great Hero Linchuan
+象临川	Elephant Linchuan	person		proposed		Impostor: Xiang Lingshuang posing as Great Hero Linchuan
 竹尹	Zhu Yin	person		proposed		Speaks Cantonese-flavored lines
 差役	Yamen Runner	role	he	proposed		
 花舞阙	Hua Wuque	person		proposed		Disciple of Pojue Heavenly Palace
 文宝	Wen Bao	person		proposed		Addresses someone as Greedy Wolf Star
 镜王爷	Prince Jing	person	he	proposed		王爷 prince; uses 本宫
-虎直	Hu Zhi	person	he	proposed		Third Young Lord of Wuming Manor
+虎直	Tiger Zhi	person	he	proposed		Third Young Lord of Wuming Manor
 英敏	Ying Min	person		proposed		Heir of a whip-technique family
-兔不周	Tu Buzhou	person		proposed		
+兔不周	Rabbit Buzhou	person		proposed		
 书生	Scholar	role	he	proposed		
-羊绒	Yang Rong	person		proposed		
-虎恬	Hu Tian	person		proposed		Tends Bibao Winery (a stammering joke on 山庄)
+羊绒	Goat Rong	person		proposed		
+虎恬	Tiger Tian	person		proposed		Tends Bibao Winery (a stammering joke on 山庄)
 奇货商人	Curio Merchant	role		proposed		
-獾邱	Huan Qiu	person	he	proposed		Gang leader; Huanqiu Gang takes his name
+獾邱	Badger Qiu	person	he	proposed		Gang leader; Huanqiu Gang takes his name
 藏曦	Zang Xi	person	she	proposed		藏 as a surname is Zang; mother of a girl
 宣卷艺人芸堇	Scroll Reciter Yunjin	person	she	proposed		宣卷 storytelling-with-chant genre
 艄公	Boatman	role	he	proposed		
 捕快	Constable	role		agreed		
-杀人狂獐三	Maniacal Killer Zhang San	person	he	proposed		獐 deer-kind = Zhang
+杀人狂獐三	Maniacal Killer Roe San	person	he	proposed		獐 deer-kind = Zhang
 老师	Teacher	role		proposed		
 神秘的声音	Mysterious Voice	role		proposed		
 阿柔	A'Rou	person	she	proposed		Bookshop of Wutian
-鼹大人	Lord Yan	person	he	proposed		鼹 mole; magistrate-type official
+鼹大人	Lord Mole	person	he	proposed		鼹 mole; magistrate-type official
 玳绮丝	Dai Qisi	person	she	proposed		Western Regions persona
 灸剑仙	Moxibustion Sword Immortal	title	he	proposed		Nickname; 灸 moxa, 剑仙 sword immortal; Huangyu Valley
-狸月	Li Yue	person		proposed		Disciple of Pojue Heavenly Palace
-猪大福	Zhu Dafu	person	he	agreed		Back-rent subplot in Guanglin
+狸月	Civet Yue	person		proposed		Disciple of Pojue Heavenly Palace
+猪大福	Pig Dafu	person	he	agreed		Back-rent subplot in Guanglin
 年迈的参客	Elderly Ginseng Trader	role	he	proposed		
-羊驼大人	Lord Yangtuo	person	he	proposed		羊驼 alpaca as the kind, pinyin as a family name
-老板兔香玉	Proprietress Tu Xiangyu	person	she	proposed		Innkeeper in Xining; self-ref 奴家
+羊驼大人	Lord Alpaca	person	he	proposed		羊驼 alpaca as the kind, pinyin as a family name
+老板兔香玉	Proprietress Rabbit Xiangyu	person	she	proposed		Innkeeper in Xining; self-ref 奴家
 钱老爷	Master Qian	person	he	proposed		Same man as Philanthropist Qian
-獒败	Ao Bai	person	he	proposed		獒 mastiff = Ao
+獒败	Mastiff Bai	person	he	proposed		獒 mastiff = Ao
 墨兰	Mo Lan	person	she	proposed		
-马小玲	Ma Xiaoling	person	she	proposed		
+马小玲	Horse Xiaoling	person	she	proposed		
 管家	Butler	role	he	proposed		Also the prefect's steward
 雪颖	Xue Ying	person	she	proposed		Youngest of Baolingyu
-獐景生	Zhang Jingsheng	person	he	agreed		Leader of the Great Dragon Gang
+獐景生	Roe Jingsheng	person	he	agreed		Leader of the Great Dragon Gang
 蜜尔寇	Mierkou	person		proposed		Armor seller; foreign-sounding name
 小偷	Thief	role	he	proposed		
-熊大力	Xiong Dali	person	he	proposed		大力 'mighty'
-蝠二郎	Fu Erlang	person	he	proposed		Calls the player A'Jiu
-幼年兔千千	Young Tu Qianqian	person	she	proposed		Childhood version of Tu Qianqian
+熊大力	Bear Dali	person	he	proposed		大力 'mighty'
+蝠二郎	Bat Erlang	person	he	proposed		Calls the player A'Jiu
+幼年兔千千	Young Rabbit Qianqian	person	she	proposed		Childhood version of Rabbit Qianqian
 息宁城居民	Xining Resident	role		proposed		Variants A to E
 多罗	Duoluo	person		proposed		Guards the temple summit quiz
 鲤鱼	Carp	person	he	proposed	Is 鲤鱼 a name to render as 'Carp' or keep as pinyin (Liyu)?	DLC; self-ref 寡人 suggests a king
-狐桃	Hu Tao	person	she	proposed		Wine-shop proprietress
-牛小雪	Niu Xiaoxue	person	she	proposed		
-幼年鼠三娘	Young Shu Sanniang	person	she	proposed		Childhood version
+狐桃	Fox Tao	person	she	proposed		Wine-shop proprietress
+牛小雪	Ox Xiaoxue	person	she	proposed		
+幼年鼠三娘	Young Rat Sanniang	person	she	proposed		Childhood version
 食客甲	Diner A	role	he	proposed		Variants A/1
 皇羽谷弟子	Huangyu Valley Disciple	role		proposed		
 七曜宫守卫	Qiyao Palace Guard	role	he	proposed		
 极乐宗弟子	Jile Sect Disciple	role		proposed		
 田奇	Tian Qi	person	he	proposed		Farmer; self-ref 老夫
 钱乙	Qian Yi	person	he	proposed		Namesake of the historical pediatrician
-兔玲玲	Tu Lingling	person	she	proposed		
-牛牡丹	Niu Mudan	person	she	agreed		Innkeeper; 牡丹 peony
-马秋儿	Ma Qiu'er	person	she	proposed		X儿 = X'er
+兔玲玲	Rabbit Lingling	person	she	proposed		
+牛牡丹	Ox Mudan	person	she	agreed		Innkeeper; 牡丹 peony
+马秋儿	Horse Qiu'er	person	she	proposed		X儿 = X'er
 护院总管	Head Guard	role	he	proposed		Chief of the household guards
 巧手	Deft Hands	title	he	proposed		Nickname of the craftsman-shop owner in Hexing
-豺圣使	Holy Envoy Chai	person		proposed		豺 jackal = Chai; name first-to-title order per card
+豺圣使	Holy Envoy Jackal	person		proposed		豺 jackal = Chai; name first-to-title order per card
 小海	Xiao Hai	person	he	proposed		Young fisherman
 食客乙	Diner B	role	he	proposed		Variants B/1
 禾兴城	Hexing City	place		agreed		Hexing = city name, pinyin
@@ -322,7 +338,6 @@ zh	en	category	gender	status	question	note
 密道	Secret Passage	place		proposed		
 户部	Ministry of Revenue	place		proposed		Standard rendering of 户部
 涿野	Zhuoye	place		proposed		Open country; pinyin
-獾邱帮	Huanqiu Gang	org		agreed		獾 badger, 邱 surname-like; pinyin
 城郊	City Outskirts	place		proposed		Generic
 乡火村	Xianghuo Village	place		agreed		乡 read xiang
 黄泉谷	Huangquan Valley	place		agreed		黄泉 = Yellow Springs (underworld); alt Yellow Springs Valley
@@ -330,7 +345,6 @@ zh	en	category	gender	status	question	note
 万珍阁	Wanzhen Pavilion	place		agreed		万珍 = ten thousand treasures
 洗剑峰	Xijian Peak	place		proposed		洗剑 = sword-washing; alt Sword-Washing Peak
 稻畦沼	Daoqi Marsh	place		agreed		稻畦 = rice paddy; 沼 Marsh
-鳄府	E Residence	place		agreed	Is this a private residence of the family of that animal kind? Confirm surname reading.	Family Crocodile (鳄, pinyin E); 府 Residence
 西湖渡	West Lake Ferry	place		agreed		渡 ferry crossing
 地牢	Dungeon	place		proposed		
 海上	At Sea	place		proposed		
@@ -342,7 +356,6 @@ zh	en	category	gender	status	question	note
 民房	Dwelling	place		proposed		Commoner house
 金塘岛	Jintang Island	place		agreed		
 清风崖	Qingfeng Cliff	place		agreed		清风 = clear breeze
-貘府	Mo Residence	place		agreed	Is this a private residence of the family of that animal kind? Confirm surname reading.	Family Tapir (貘, pinyin Mo)
 矿洞	Mine	place		proposed		
 十字路口	Crossroads	place		agreed		
 磨坊	Mill	place		proposed		
@@ -350,13 +363,11 @@ zh	en	category	gender	status	question	note
 枯井	Dry Well	place		proposed		
 地窖	Cellar	place		proposed		
 武馆	Martial Arts School	place		proposed		Generic; alt Martial Hall
-绵府	Mian Residence	place		agreed	Is this a private residence of the family of that animal kind? Confirm surname reading.	Family Sheep (绵)
 大沙漠	Great Desert	place		proposed		
 鳖府	Bie Residence	place		agreed	Is this a private residence of the family of that animal kind? Confirm surname reading.	Family Turtle (鳖)
 临州官府	Linzhou Government Office	place		agreed		
 铁甲战船	Ironclad Warship	place		proposed		
 哈府	Ha Residence	place		agreed	Is this a private residence of the family of that animal kind? Confirm surname reading.	Family name Ha
-獒府	Ao Residence	place		agreed	Is this a private residence of the family of that animal kind? Confirm surname reading.	Family Mastiff (獒)
 七曜宫总部	Qiyao Palace Headquarters	org		proposed	七曜 means the Seven Luminaries (sun, moon, five elements/planets) and the halls are named for them; keep Qiyao and pinyin hall names or translate (Seven Luminaries Palace, Metal Hall...)?	Organisation and its seat; halls 金曜殿 etc. follow same pinyin choice
 食人毒沼	Man-Eating Poison Swamp	place		proposed		
 龙居官府	Longju Government Office	place		agreed		
@@ -396,7 +407,6 @@ zh	en	category	gender	status	question	note
 临州城南	Linzhou City South	place		proposed		
 般若堂	Prajna Hall	place		proposed		般 read bo here (般若 = prajna, wisdom)
 禾兴城地下	Hexing City Underground	place		proposed		
-穿山府	Chuanshan Residence	place		proposed		Family Pangolin (穿山), kept pinyin
 岳汉城郊	Yuehan City Outskirts	place		proposed		
 西湖南	West Lake South	place		proposed		
 安居城北	Anju City North	place		proposed		
@@ -404,7 +414,6 @@ zh	en	category	gender	status	question	note
 禾兴客栈	Hexing Inn	place		proposed		
 无名山洞	Nameless Cave	place		agreed		
 息宁客栈	Xining Inn	place		proposed		
-狐涂涂家	Hu Tutu's House	place		proposed		Person Hu Tutu (fox family); house
 官府牢房	Government Office Jail	place		proposed		
 皇宫封印	Imperial Palace Seal	place		proposed		封印 = seal (game mechanic/state)
 观月阁	Guanyue Pavilion	place		proposed		观月 = moon-gazing
@@ -419,15 +428,12 @@ zh	en	category	gender	status	question	note
 安居官府	Anju Government Office	place		agreed		
 黄大头家	Huang Datou's House	place		proposed		Datou = Big Head (nickname) kept pinyin
 赌坊地下	Gambling House Underground	place		proposed		
-必报山庄封印	Retribution Manor Seal	place		proposed		
 小竹林	Small Bamboo Grove	place		proposed		
 百灵山	Bailing Mountain	place		proposed		Same Bailing as 百灵御
-鹿柒回忆	Lu Qi's Memory	place		proposed		Lu Qi = person (deer)
 山阴河	Shanyin River	place		proposed		
 龙居城下水道	Longju City Sewers	place		proposed		
 吾天城北	Wutian City North	place		proposed		
 月湖大桥	Yuehu Bridge	place		agreed		月湖 = moon lake; Grand omitted
-羊甜织坊	Yang Tian's Weaving Workshop	place		proposed		Yang Tian = person (sheep family)
 吾天城西	Wutian City West	place		proposed		
 破道峰	Podao Peak	place		proposed		Same Podao as 破道天宫
 破屋	Ruined House	place		proposed		
@@ -439,7 +445,6 @@ zh	en	category	gender	status	question	note
 龙居布坊	Longju Cloth Shop	place		proposed		
 龙居杂货铺	Longju General Store	place		proposed		
 龙居大道	Longju Avenue	place		proposed		
-守宫府	Shougong Residence	place		proposed		Family Gecko (守宫), kept pinyin
 岳汉官府	Yuehan Government Office	place		proposed		
 禾兴武馆	Hexing Martial Arts School	place		proposed		
 谪仙楼二楼	Zhexian Tower Second Floor	place		proposed		谪仙 = exiled immortal
@@ -501,7 +506,7 @@ zh	en	category	gender	status	question	note
 金江	Jin River	place		proposed		
 月湖	Moon Lake	place		proposed		
 药坊	Apothecary	term		proposed		
-羊知府	Prefect Yang	title		proposed		
+羊知府	Prefect Goat	title		proposed		
 朝堂	Imperial Court	term		proposed		
 鬼谷	Guigu Valley	place		proposed		Ghost Valley
 金银帮	Jinyin Gang	org		proposed		Gold and Silver Gang
@@ -618,7 +623,6 @@ zh	en	category	gender	status	question	note
 外免珠	External Resist Bead	term		proposed		External damage reduction
 暴击珠	Crit Bead	term		proposed		
 刀法珠	Saber Technique Bead	term		proposed		刀 as Saber vs Blade is an open owner question; Saber used
-拆招珠	Counter Bead	term		proposed		
 御气珠	Qi Control Bead	term		proposed		
 剑法珠	Sword Technique Bead	term		proposed		
 指法珠	Finger Technique Bead	term		proposed		
@@ -664,7 +668,6 @@ zh	en	category	gender	status	question	note
 擎天一刀	Sky-Holding Blade	art		proposed		p14
 擢辰诀	Star-Raising Art	art		proposed		p15
 暗藏玄机鞭	Hidden Snare Whip	art		proposed		p14
-江湖刀法	Jianghu Blade Skill	art		proposed		p14
 灵珠索影诀	Spirit Bead Shadow Cord Art	art		proposed		p14
 炼心一剑	Heart-Tempering Sword	art		proposed		p14
 经络腧穴经	Meridian and Acupoint Classic	art		proposed		p15
@@ -692,38 +695,37 @@ zh	en	category	gender	status	question	note
 钦原门	Qinyuan Sect	org		proposed		p15
 仓冰冰	Cang Bingbing	person	she	proposed		p17
 嚣	Xiao	person		proposed		p14
-守宫仲迟	Shougong Zhongchi	person	he	proposed	Is the family name 守宫 (gecko) a two-syllable surname Shougong?	p17
-小猫	Xiao Mao	person		proposed		villager (or a kitten?); p03
+守宫仲迟	Gecko Zhongchi	person	he	proposed	Is the family name 守宫 (gecko) a two-syllable surname Shougong?	p17
 本性	Benxing	person	he	proposed		abbot; 本性大师; p10
 毒大人	Lord Du	person		proposed	Is 毒 a surname or a title 'Lord Poison'?	p20
-熊大人	Lord Xiong	person	he	proposed		Xiong Ji; p11
-熊毅	Xiong Yi	person	he	proposed		murderer in the case; p05
-狐百媚	Hu Baimei	person	she	proposed		狐小妹 = Little Sister Hu; p11
-狗小哈	Gou Xiaoha	person		proposed		p17
-狮辛	Shi Xin	person		proposed		Anju government office; p13
-狸大哥	Brother Li	person	he	proposed		Li Yili; p13
-狸掌柜	Shopkeeper Li	person	he	proposed		Li Yili; p13
-狸老板	Boss Li	person	he	proposed		Li Yili; p04,p13
-狼同生	Lang Tongsheng	person	he	proposed		informant at Liangren Tower, speaks Cantonese; p12
-狼姑娘	Miss Lang	person	she	proposed		address for Lang Ying; p01,p02,p03
-狼御史	Censor Lang	person	he	proposed		address for player; p04
-狼萤	Lang Ying	person	she	proposed		wolf actress of the Jujiao Gang; 狼姑娘 = Miss Lang; p01,p02,p03,p15
-猪姨	Auntie Zhu	person	she	proposed		villager; p03
-猿老板	Boss Yuan	person	he	proposed		p05
-猿金铭	Yuan Jinming	person	he	proposed		猿老板 = Boss Yuan; p05
+熊大人	Lord Bear	person	he	proposed		Bear Ji; p11
+熊毅	Bear Yi	person	he	proposed		murderer in the case; p05
+狐百媚	Fox Baimei	person	she	proposed		狐小妹 = Little Sister Fox; p11
+狗小哈	Dog Xiaoha	person		proposed		p17
+狮辛	Lion Xin	person		proposed		Anju government office; p13
+狸大哥	Brother Civet	person	he	proposed		Civet Yili; p13
+狸掌柜	Shopkeeper Civet	person	he	proposed		Civet Yili; p13
+狸老板	Boss Civet	person	he	proposed		Civet Yili; p04,p13
+狼同生	Wolf Tongsheng	person	he	proposed		informant at Liangren Tower, speaks Cantonese; p12
+狼姑娘	Miss Wolf	person	she	proposed		address for Wolf Ying; p01,p02,p03
+狼御史	Censor Wolf	person	he	proposed		address for player; p04
+狼萤	Wolf Ying	person	she	proposed		wolf actress of the Jujiao Gang; 狼姑娘 = Miss Wolf; p01,p02,p03,p15
+猪姨	Auntie Pig	person	she	proposed		villager; p03
+猿老板	Boss Ape	person	he	proposed		p05
+猿金铭	Ape Jinming	person	he	proposed		猿老板 = Boss Ape; p05
 球球	Qiuqiu	person		proposed		villager; p03
 百灵夫人	Lady Bailing	person	she	proposed		cited author of manuals; p15
 芙	Fu	person	she	proposed		dice pendant; p17
-虎少侠	Young Hero Hu	person	he	proposed		p05
-豹无情	Bao Wuqing	person	he	proposed		p05
+虎少侠	Young Hero Tiger	person	he	proposed		p05
+豹无情	Leopard Wuqing	person	he	proposed		p05
 释权	Shi Quan	person	he	proposed		monk of Xiaowuzi Temple; p10
 钦原	Qinyuan	person		proposed		founder of Qinyuan Sect (poison); p15
 阿香	A'Xiang	person	she	proposed		p20
 饕餮	Taotie	person		proposed		patriarch worshipped at the temple; p10
-鹿姑娘	Miss Lu	person	she	proposed		p08
+鹿姑娘	Miss Deer	person	she	proposed		p08
 黏舌	Nian She	person	he	proposed		chancellor, a vessel for a Kunpeng power; 黏 read Nian; p06
 黑面具	Black Mask	person		proposed		p20
-龟大师	Master Gui	person	he	proposed		p17
+龟大师	Master Tortoise	person	he	proposed		p17
 临洲城	Linzhou City	place		proposed		p20
 冷原	Lengyuan	place		proposed		book text; p20
 北冥	Beiming	place		proposed		northern sea Kunpeng belongs to; p14
@@ -741,7 +743,7 @@ zh	en	category	gender	status	question	note
 陌生女孩	Strange Girl	role	she	proposed		p09
 陌生男子	Strange Man	role	he	proposed		p09
 香客	pilgrim	role		proposed		p10
-鬣牢头	Jailer Lie	role	he	proposed		鬣 read Lie; p11
+鬣牢头	Jailer Hyena	role	he	proposed		鬣 read Lie; p11
 七曜环佩	Qiyao Jade Pendant	term		proposed		reward item; p06
 两	tael	term		proposed		settled; p01,p02,p03,p05,p08,p09,p10,p11,p12,p13,p14,p20
 九幽溟渊	Nine Netherworlds Abyss	term		proposed		p14
@@ -751,8 +753,6 @@ zh	en	category	gender	status	question	note
 佛杵	vajra pestle	term		proposed		p11
 傀儡	puppet	term		proposed		summon; p18
 元神	primal spirit	term		proposed		p07
-兽化病	beastification plague	term		proposed		p04,p11,p20
-兽化者	beastified	term		proposed		p11
 兽狂之厄	Beast Frenzy Calamity	term		proposed		p06
 内力	Internal Force	term		proposed		settled; p15
 内功	Internal Skill	term		proposed		settled; p15
@@ -821,7 +821,7 @@ zh	en	category	gender	status	question	note
 黄金	gold	term		proposed		p03
 中书令	Grand Secretary	title		proposed		p06
 圣上	His Majesty	title		proposed		the Emperor; 朕 = we/I (imperial); p04,p06,p07,p11
-官人	Master	title		proposed		wife's address to husband in Lang Ying's role play; p02,p03
+官人	Master	title		proposed		wife's address to husband in Wolf Ying's role play; p02,p03
 宰相	Chancellor	title		proposed		p06
 居士	lay devotee	title		proposed		p10
 御史	Censor	title		proposed		p04,p11,p13,p20

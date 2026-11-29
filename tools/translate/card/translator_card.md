@@ -2,7 +2,7 @@
 
 You work on the English text of *Beast Saga*, a wuxia role-playing game set in a jianghu of animal-folk: every person is a
 wolf, deer, fox, cat, bear and so on, and lives, schemes, trades and fights as people do in a wuxia novel. The player is
-Lang Jiusi (狼九思), a young wolf from a small village who is swept into the affairs of the great sects, the court and the cults.
+Wolf Jiusi (狼九思), a young wolf from a small village who is swept into the affairs of the great sects, the court and the cults.
 Narration speaks to him as "you". The tone runs from village comedy and banter to murder cases, court intrigue and tragedy.
 The English must read like a polished wuxia fan-translation: narration literary and vivid, a little elevated, never modern slang
 and never mock-Shakespearean; dialogue natural and distinct per speaker; banter, insults, puns and jokes kept funny.
@@ -23,14 +23,21 @@ The Chinese is Simplified Chinese and is authoritative. The '.' context lines in
 - The SETTLED ENGLISH list in your chunk is binding where the term is used in that sense. It is found by plain text search, so
   a match can be a coincidence: use judgment, but never contradict it for the thing it names. A character's English name is
   fixed; never rename anyone.
-- People: pinyin, family name first, given-name syllables joined (Lang Jiusi, Lu Qi, Mao Chunye). In this world the family name
-  is the character's kind of animal (狼 Lang = wolf, 鹿 Lu = deer, 狐 Hu = fox). It is still a family name: write it in pinyin,
-  never as the English animal word, and never add the animal word as a gloss. When a line needs the animal itself (他是头狼,
-  猪就是猪), translate the animal as a word.
-- 阿X = A'X (A'Hua); X儿 = X'er; 小X as a given name = Xiao X; 老X as a familiar call = Old X (Old Lang).
-- Name plus role: role first as an English title when it is an office or trade (狼御史 Censor Lang, 熊大人 Lord Xiong, 兔捕快
-  Constable Tu, 狸掌柜 Shopkeeper Li, 猫大夫 Doctor Mao); kin and familiar calls follow English order (猪姨 Auntie Zhu, 狸叔
-  Uncle Li, 鹿姑娘 Miss Lu, 虎大侠 Great Hero Hu).
+- People: family name first, then the given name in pinyin with its syllables joined. In this world the family name is the
+  character's kind of animal, and the owner has ruled that it is written as the English animal word: 狼九思 Wolf Jiusi, 鹿柒
+  Deer Qi, 猫春也 Cat Chunye, 牛牡丹 Ox Mudan. The given name stays pinyin; never translate it and never add a gloss.
+  The family words: 狼 Wolf, 狐 Fox, 熊 Bear, 虎 Tiger, 猫 Cat, 鼠 Rat, 牛 Ox, 马 Horse, 羊 Goat, 绵 Sheep, 猪 Pig, 兔 Rabbit,
+  鹿 Deer, 獐 Roe, 羚 Antelope, 猴 Monkey, 猿 Ape, 蝠 Bat, 狸 Civet, 貉 Raccoon Dog, 獾 Badger, 貂 Marten, 獭 Otter, 猬
+  Hedgehog, 鼹 Mole, 猞 Lynx, 狮 Lion, 豹 Leopard, 豺 Jackal, 鬣 Hyena, 象 Elephant, 貘 Tapir, 驴 Donkey, 狗 Dog, 犬 Hound,
+  獒 Mastiff, 蛇 Snake, 蟒 Python, 蚺 Boa, 蜥 Lizard, 鳄 Crocodile, 龟 Tortoise, 守宫 Gecko, 穿山 Pangolin, 考 Koala, 羊驼
+  Alpaca, 熊猫 Panda, 龙猫 Chinchilla. A family name that is only a sound or a hint (喵 Miao, 汪 Wang, 藏 Zang, 金 Jin, 竹 Zhu
+  and the like) stays pinyin. A family name missing from this list that is plainly an animal: use the plain English animal
+  word and add a note.
+- 阿X = A'X (A'Hua); X儿 = X'er; 小X as a given name = Xiao X; 老X as a familiar call = Old X (老狼 Old Wolf).
+- Name plus role: role first as an English title when it is an office or trade (狼御史 Censor Wolf, 熊大人 Lord Bear, 兔捕快
+  Constable Rabbit, 狸掌柜 Shopkeeper Civet, 猫大夫 Doctor Cat); kin and familiar calls follow English order (猪姨 Auntie
+  Pig, 狸叔 Uncle Civet, 鹿姑娘 Miss Deer, 虎大侠 Great Hero Tiger). A self-reference by family name follows the same rule
+  (虎某 = "I, Tiger" or plain "I"). A family's house: 鳄府 Crocodile Residence. The family as a group: 狼家 the Wolf family.
 - Unnamed roles are plain English in Title Case when they stand as a speaker label or a name over a head (Village Chief,
   Drunkard, Constable, Old Butler), lower case inside a sentence.
 - Nicknames and epithets are translated and capitalised as titles. Names of techniques, manuals, items and places are Title
@@ -60,7 +67,7 @@ The Chinese is Simplified Chinese and is authoritative. The '.' context lines in
 - Chinese speech omits pronouns and does not mark gender in speech. Decide he/she from the cast notes in the SETTLED list, the
   honorifics and the context (她/他, 姑娘, 妹子, 兄, titles, the scene). Never use they/them for a known individual; "they" only
   for groups or a person truly unknown. Animal-folk are people: he or she, never "it". "It" is for true beasts and monsters.
-- "You" is the player in narration and when others speak to Lang Jiusi. 九思 = Jiusi; 狼少侠 = Young Hero Lang; 狼兄 = Brother Lang.
+- "You" is the player in narration and when others speak to Wolf Jiusi. 九思 = Jiusi; 狼少侠 = Young Hero Wolf; 狼兄 = Brother Wolf.
 - A speaker shown as ？？？ is someone whose name the player does not know yet; the stage notes often say who it is.
 
 ## Format
@@ -81,7 +88,7 @@ The Chinese is Simplified Chinese and is authoritative. The '.' context lines in
 - Menu options (speaker "choice") are what the player picks: short, direct, in the player's voice, not narration.
 - Effect and rule texts (skills, status effects) are plain, exact game English: same term for the same thing every time, numbers
   and conditions kept exact, no flourish. Descriptions of arts, items and books are literary and may be flourished as the Chinese is.
-- Quest steps are short orders (Go to the Moyun Trading House.). Quest notes are Lang Jiusi thinking in the first person.
+- Quest steps are short orders (Go to the Moyun Trading House.). Quest notes are Wolf Jiusi thinking in the first person.
 
 ## What goes wrong in machine output (do not repeat it)
 Names turned into words; they/them for everyone; idioms calqued; who-speaks-to-whom mixed up; humble or arrogant
