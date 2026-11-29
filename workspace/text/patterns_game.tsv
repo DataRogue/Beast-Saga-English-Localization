@@ -37,11 +37,12 @@
 增加(\[color=#[0-9a-fA-F]{6,8}\][^\[\]]+\[/color\]) ?(\d+%?)	+$2 {{1}}
 减少(\[color=#[0-9a-fA-F]{6,8}\][^\[\]]+\[/color\]) ?(\d+%?)	-$2 {{1}}
 # Ability bonus of a martial art: the attribute and its grade, best first (the run writes these ranks as letters).
-(\S+)-甲	{{1}} (A)
-(\S+)-乙	{{1}} (B)
-(\S+)-丙	{{1}} (C)
-(\S+)-丁	{{1}} (D)
-(\S+)-戊	{{1}} (E)
+# No brackets round the grade: the game's text engine only wraps after a space, so "(C)" at a line end was cut after the bracket.
+(\S+)-甲	{{1}} A
+(\S+)-乙	{{1}} B
+(\S+)-丙	{{1}} C
+(\S+)-丁	{{1}} D
+(\S+)-戊	{{1}} E
 # The day and time the game writes for a save (seen 2026-11-29).
 (\d+)日(\d+:\d+)	Day $1, $2
 # Shop rows: the name of the goods and how many (seen 2026-11-29).
@@ -51,3 +52,10 @@
 【快速存档(\d+)】	[Quick Save $1]
 【存档(\d+)】	[Save $1]
 LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
+# Toasts: an item received with its count, a companion joining or leaving (seen 2026-11-29).
+\[color=(#[0-9a-fA-F]{6,8})\]([^\[\]]+)\[/color\]\*(\d+)	[color=$1]{{2}}[/color] ×$3
+(\S+) 加入队伍	{{1}} joined the party
+(\S+) 离开队伍	{{1}} left the party
+# A skill's ability bonus lists two or three abilities with their grades (seen 2026-11-29).
+(\S+-[甲乙丙丁戊])  (\S+-[甲乙丙丁戊])	{{1}}, {{2}}
+(\S+-[甲乙丙丁戊])  (\S+-[甲乙丙丁戊])  (\S+-[甲乙丙丁戊])	{{1}}, {{2}}, {{3}}

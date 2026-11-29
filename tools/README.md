@@ -77,7 +77,19 @@ Known gaps: ordinary place words carried as map labels need their own glossary c
 ## Looking at the game without playing up to a screen
 
 `dev/drive.ps1` sends clicks and keys to the game, and only while its window is in front. `dev/grab.ps1 <name>`
-saves a picture of the game window to `staged/shots/<name>.jpg`, in front or not.
+saves a picture of the game window to `staged/shots/<name>.jpg`, in front or not. `dev/look.ps1 <name> "<dev
+command>" ...` sends dev commands (also `"wait 1500"`), saves a picture, and prints the texts on screen with
+their size, box and place (`uitext`) and what the plugin logged as untranslated. It needs no input focus.
+
+Screens open from code with `call OpenUIManager <method> <arguments>`: `OpenTimeFast true false` (after
+`lua UnLockTime()`), `OpenSmith true false null`, `OpenSmithSkill true false`, `OpenDissolve true false`,
+`OpenMission true false`, `OpenMap true false`, `OpenSaveData true false 0`, `OpenGallery true false`,
+`OpenWheel true false`, `OpenWareHouse true false null`, `OpenOpenLock true false 1 1 3 3 null`, and
+`EscQuitPanel` to close. A shop: `lua OpenShop('<its Chinese name>')`. Another map: `lua GoOtherMap('<name>')`.
+A talk from anywhere in the story: `conv <conversation title> <entry id>`, then `continue` and `stopconv`.
+Companions and items: `lua FriendAdd('langyuan'); AwardItem('<name>', 3)`. A battle with the preparation
+screen: `send EnterBattleFullSelectFriendCanCheTui <the same argument as battle>+null+conversTitleCheTui+entryIdCheTui`,
+then `uiclick BattlePrepareOver<Common/SureBtn>`. In PowerShell a Lua string goes in single quotes.
 
 With `[Dev] Commands = true` in `BepInEx/config/bs.ui.en.cfg` the plugin reads one line from
 `BepInEx/plugins/BS_UI_EN/dev_command.txt`, runs it and writes what it found to `dev_out.txt` beside it

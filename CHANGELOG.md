@@ -22,27 +22,47 @@ First complete pass, for game version 1.16.
 - Hours: the twelve old hours read as clock times (owner's choice over animal hours), in the 68
   texts that name one (`tools/fix_hours.py`) and on both clocks: "at 7 AM", "midnight", "high noon",
   "rest until 5 AM". An hour named as a moment is the time it starts, a quest goal gives the two
-  hours ("between 7 and 9 AM"), the twelve labels are ranges ("7–9 AM"), and the clocks show the
-  middle of each hour, which is where the game's hand points at that time.
+  hours ("between 7 and 9 AM"), the twelve labels are the start too ("11 AM": the pass-time screen
+  writes "Wait until" in front of them), and the clocks show the middle of each hour, which is where
+  the game's hand points at that time.
 - Text sizes: boxes that the game lets shrink their own text now share one size per group of like
   boxes (same container, same designed box), so the tabs of one row and the cells of one list match
   (`src/BS_UI_EN/SizeMatch.cs`). The group takes the size its longest text needs. The 21 hint box
   pictures are drawn in one size as well. Dev command `sizes` lists the groups.
-- Layout: 55 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
-  from looking at the game. A rule can also name the wording for its box, for a Chinese word that
+- Effect texts: 733 texts keep a letter where the game writes a number while it runs ("Speed
+  increased by N", "K%", "for T turns"). A shown text is found by its shape with the numbers taken
+  out and gets the same numbers in English (`TextStore.TryNumber`). Before this, skill and buff
+  tooltips with numbers stayed Chinese.
+- Screen check from code (rounds 2 to 4, 2026-11-29): the pass-time clock, shops, pawn shop,
+  crafting, life skill tree, melting, quest log, saves, gallery, lockpicking, storage, quick wheel,
+  battle preparation and a battle with companions, a later city and talks from later chapters were
+  opened with dev commands (`tools/dev/look.ps1`). Fixed from what they showed: shop goods, numbered
+  save names, item and companion notices through patterns; words lying on button frames; "Storehouse"
+  cut; the Search hint and texts with Chinese sample values in the game's own font; unequal sizes in
+  tab rows that belong together; a lone number on a second line.
+- Size groups: a layout rule can name a `group`, so boxes of different containers share one size (the
+  two tab columns of a shop); lists inside the items of a list form one group; a size that cuts a
+  word or leaves a number alone on a second line is stepped down for the whole group.
+- Layout: 73 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+  from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
+  button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
 
 Known gaps:
 - 105 story lines (scenes s1316 to s1318) are still Chinese.
 - Pictures with Chinese painted in that are not redrawn: the title logo, the trigram names on the
   martial arts page, the Big and Small plates of the gambling game, and whatever the maps carry
-  (about 15,000 textures are not reviewed). The opening film's subtitles. The large clock of the
-  pass-time screen is redrawn but has not been seen in the game.
+  (about 15,000 textures are not reviewed). The opening film's subtitles.
 - Seven batches (735 lines of game data and recipe names) were translated but have no saved review.
 - In the game the check went as far as the first talk in the village, and one battle started from a
   dev command (skill panel, skill bar and tooltip, aiming hint, auto battle, battle log, win and defeat).
-  Later scenes, the shop, the blacksmith, lockpicking, and battle screens that need more than one
-  fighter or skill (buffs, items in battle, retreat, rewards with loot) have not been looked at.
+  Rounds 2 to 4 opened most other screens from code (see above). Not looked at: buff icons and their
+  tooltips on a fighter, items used in a battle, retreat, loot lists, the beetle battle, fishing, the
+  gambling game, and most maps.
+- Search boxes compare what is typed with the Chinese names, so English input finds nothing.
+- The game's text engine only wraps after a space. A word that follows a bracket or a hyphen is not
+  a word to it and can be cut in two at a line end ("(" at the end of one line, "Self)" on the next).
+  Shrinking boxes are guarded against it (SizeMatch); boxes that grow in height are not.
 - Dev commands: with `[Dev] Commands = true` in the config the plugin reads commands from a file
   beside the DLL (see `src/BS_UI_EN/Dev.cs`). Off unless set; it is for checking the mod.
 - One-character badges that became words (quest type dot, martial art tags, cost labels) are drawn small.

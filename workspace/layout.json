@@ -85,8 +85,8 @@
     },
     {
       "path": "<StateBase/SBtn2> > title",
-      "autoSize": "Shrink", "singleLine": true,
-      "note": "Long character names wrapped out of the name plate"
+      "x": 65, "width": 176, "autoSize": "Shrink", "singleLine": true,
+      "note": "Long character names wrapped out of the name plate. The box ends before the crossed-swords mark of a chosen companion (battle preparation), which Cat Hualai ran under"
     },
     {
       "path": "<Common/CostGive> > Cost1",
@@ -215,8 +215,8 @@
     },
     {
       "path": "<KungFu/StateKFSBtn> > title",
-      "x": 6, "width": 88, "fontSize": 24, "singleLine": false,
-      "note": "Five Elements shrank to 17 px on one line; two lines fit the 68 px high tab. Seen in the game: Quality and Elements touched the tab's frame, so the box is 6 px narrower on each side and every tab is set at 24 px"
+      "x": 10, "width": 80, "fontSize": 22, "singleLine": false,
+      "note": "Five Elements shrank to 17 px on one line; two lines fit the 68 px high tab. Seen in the game: Quality and Elements touched the tab's frame, so the box is narrower than the tab. Seen again on the battle preparation screen: Five Elements still lay on the frame at 88 px wide, now 80"
     },
     // In-game check, 2026-11-29.
     {

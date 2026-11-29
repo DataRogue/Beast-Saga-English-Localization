@@ -33,6 +33,16 @@ namespace BeastSagaEN
         const string Mark = "\u0001";
         public static int EmCount => ByEmShape.Count;
 
+        // Effect texts keep a letter where the game writes a number at run time: "速度属性增加 N" is shown as
+        // "速度属性增加 10", "K%" as "25%", "T 回合" as "2 回合". Index those rows by their shape, every letter slot
+        // and every number taken out, and find a shown text by the same shape.
+        sealed class NumRow { public string Zh, En; }
+        static readonly Dictionary<string, List<NumRow>> ByNumShape = new Dictionary<string, List<NumRow>>(StringComparer.Ordinal);
+        static readonly Regex NumSlot = new Regex(@"(?<![A-Za-z])[NKTM](?![A-Za-z])", RegexOptions.CultureInvariant);
+        static readonly Regex NumRun = new Regex(@"-?\d+(?:\.\d+)?", RegexOptions.CultureInvariant);
+        static readonly Regex NumEither = new Regex(@"(?<![A-Za-z])[NKTM](?![A-Za-z])|-?\d+(?:\.\d+)?", RegexOptions.CultureInvariant);
+        public static int NumCount { get; private set; }
+
         public static int Count => BySource.Count;
         public static int KeyCount => ByKey.Count;
 
@@ -71,6 +81,53 @@ namespace BeastSagaEN
                 }
                 Plugin.L.LogInfo($"text/{name}: {n} rows");
             }
+            foreach (var kv in BySource)
+            {
+                if (!NumSlot.IsMatch(kv.Key) || !HasHan(kv.Key) || !NumSlot.IsMatch(kv.Value)) continue;
+                var shape = NumEither.Replace(kv.Key, Mark);
+                if (!ByNumShape.TryGetValue(shape, out var list)) ByNumShape[shape] = list = new List<NumRow>();
+                list.Add(new NumRow { Zh = kv.Key, En = kv.Value });
+                NumCount++;
+            }
+        }
+
+        /// <summary>A text with numbers in it that is a row with letter slots (N, K, T, M) once the numbers are
+        /// taken for the letters: the row's English with the same numbers.</summary>
+        static bool TryNumber(string src, out string en)
+        {
+            en = null;
+            if (ByNumShape.Count == 0) return false;
+            bool digit = false;
+            foreach (var ch in src) if (ch >= '0' && ch <= '9') { digit = true; break; }
+            if (!digit || !ByNumShape.TryGetValue(NumRun.Replace(src, Mark), out var rows)) return false;
+            var shown = NumRun.Matches(src);
+            foreach (var row in rows)
+            {
+                var slots = NumEither.Matches(row.Zh);
+                if (slots.Count != shown.Count) continue;
+                var values = new Dictionary<char, Queue<string>>();
+                bool fits = true;
+                for (int i = 0; i < slots.Count && fits; i++)
+                {
+                    var slot = slots[i].Value;
+                    if (slot.Length == 1 && slot[0] >= 'A') { if (!values.TryGetValue(slot[0], out var q)) values[slot[0]] = q = new Queue<string>(); q.Enqueue(shown[i].Value); }
+                    else if (slot != shown[i].Value) fits = false;      // a number the row itself holds must be the same
+                }
+                if (!fits) continue;
+                var last = new Dictionary<char, string>();
+                var text = NumSlot.Replace(row.En, m =>
+                {
+                    char c = m.Value[0];
+                    if (values.TryGetValue(c, out var q) && q.Count > 0) last[c] = q.Dequeue();
+                    if (last.TryGetValue(c, out var v)) return v;
+                    fits = false;
+                    return m.Value;
+                });
+                if (!fits) continue;
+                en = text;
+                return true;
+            }
+            return false;
         }
 
         static string Unescape(string s)
@@ -116,6 +173,11 @@ namespace BeastSagaEN
                 return true;
             }
             if (src.IndexOf("<color=#", StringComparison.Ordinal) >= 0 && TryEmphasis(src, out en)) return true;
+            if (TryNumber(a != 0 || b != src.Length ? src.Substring(a, b - a) : src, out var filled))
+            {
+                en = src.Substring(0, a) + filled + src.Substring(b);
+                return true;
+            }
             return TryPattern(src, out en);
         }
 

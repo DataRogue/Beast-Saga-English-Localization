@@ -68,7 +68,7 @@ namespace BeastSagaEN
                     try { DevCommands.Begin(this); }
                     catch (Exception e) { L.LogWarning("Dev commands could not start: " + e.Message); }
                 }
-                L.LogInfo($"Beast Saga English {Version}: {TextStore.Count} strings, {TextStore.KeyCount} UI keys, {TextStore.PatternCount} patterns, {Layout.Count} layout rules, {ArtSwap.Count} pictures, features on: {Compat.OnList}");
+                L.LogInfo($"Beast Saga English {Version}: {TextStore.Count} strings, {TextStore.KeyCount} UI keys, {TextStore.PatternCount} patterns, {TextStore.NumCount} rows with number slots, {Layout.Count} layout rules, {ArtSwap.Count} pictures, features on: {Compat.OnList}");
             }
             catch (Exception e)
             {

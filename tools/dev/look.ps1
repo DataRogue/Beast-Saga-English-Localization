@@ -18,6 +18,15 @@ if (-not (Get-Process BeastSaga -ErrorAction SilentlyContinue)) { 'the game is n
 foreach ($c in $Cmds) { if ($c -match '^wait (\d+)$') { Start-Sleep -Milliseconds ([int]$Matches[1]) } else { Dev $c 6 } }
 Start-Sleep -Milliseconds 1800
 & (Join-Path $PSScriptRoot 'grab.ps1') $Name
-Dev 'uitext' 90
+# One line per text: the last two steps of its path, its size and box, the first 70 letters.
+Dev 'uitext' 130 | ForEach-Object {
+    $p = $_ -split ' \| ', 3
+    if ($p.Count -lt 3) { $_ } else {
+        $segs = $p[0] -split ' > '
+        $short = if ($segs.Count -gt 2) { $segs[-2..-1] -join ' > ' } else { $p[0] }
+        $t = $p[2]; if ($t.Length -gt 70) { $t = $t.Substring(0, 70) + '...' }
+        $short + ' | ' + ($p[1] -replace ' font BS_Latin', '' -replace ' scale 1\.00', '') + ' | ' + $t
+    }
+}
 $u = Join-Path $plug 'logs\untranslated.tsv'
 if (Test-Path $u) { "untranslated: $((Get-Content $u -Encoding UTF8 | Measure-Object).Count) lines"; Get-Content $u -Encoding UTF8 | Select-Object -Last 12 }

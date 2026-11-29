@@ -14,6 +14,7 @@ namespace BeastSagaEN
     /// Fields: x, y, width, height, fontSize, autoSize (None|Both|Height|Shrink|Ellipsis),
     /// singleLine, align (left|center|right), inset (a margin left and right inside the parent, for a
     /// title box that was made as wide as its button and so runs over the button's frame).
+    /// "group": boxes whose rules carry the same word share one text size, wherever they sit (SizeMatch).
     /// A rule can also change the wording in its box: "text" replaces what would be shown, and with
     /// "whenText" only when that is exactly the text on its way in (one Chinese word, two English ones).
     /// </summary>
