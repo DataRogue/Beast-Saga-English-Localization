@@ -73,3 +73,13 @@ single line or not, and its design-time text. The design resolution is 1920x1080
 | Tables | `table/<Table>/<row id>/<field>` | Yes |
 | UI strings | `fgui/<package item id>-<element id>` (FairyGUI's own string keys) | Yes |
 | Code strings | `code/<literal index>` | No: match these by their Chinese text |
+
+## BepInEx check (2026-11-28)
+
+The game was launched once through Steam (app id 2232880, build 26994564) with
+BepInEx 6.0.0-pre.2 (reports itself as 6.0.0-be.697). It loaded: Cpp2IL read
+metadata v29, Il2CppInterop wrote 104 interop assemblies to `BepInEx/interop`
+(including `FairyGUI.dll` and `Dialogue.dll`; `Assembly-CSharp.dll` is nearly
+empty, so the game's own code lives in other assemblies), and the log ends with
+"Chainloader initialized". One warning to keep an eye on:
+"Class::Init signatures have been exhausted, using a substitute!".
