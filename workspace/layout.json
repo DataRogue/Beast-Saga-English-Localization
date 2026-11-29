@@ -233,6 +233,52 @@
       "path": "<Common/ButtonLabelKF> > Btn_3<Common/EmptyBtn3> > title",
       "whenText": "Equipment", "text": "Equip",
       "note": "The button that slots a martial art: a verb here as well"
+    },
+    // Battle check, 2026-11-29.
+    {
+      "path": "<Battle/BattleSpeed> > n6",
+      "x": -40, "width": 114, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "note": "Battle Speed grew to the right from a 76 px box at the screen's edge and was cut off: the box now ends where the panel ends"
+    },
+    {
+      "path": "<Battle/BattleAuto> > n6",
+      "x": -40, "width": 114, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "note": "Auto Battle: as Battle Speed"
+    },
+    {
+      "path": "<Battle/BattleText> > title",
+      "autoSize": "Shrink", "singleLine": true,
+      "note": "A battle log line is one 400 px row; the English sentence is longer than the Chinese one and would wrap into the next row"
+    },
+    {
+      "path": "<Common/DetailKFBase> > n40",
+      "whenText": "Slots Used:", "text": "Uses:",
+      "note": "Skill panel: the slot icons start 63 px after this label, Slots Used: ran under them"
+    },
+    {
+      "path": "<Common/DetailKFBase> > n39",
+      "whenText": "Slots Provided:", "text": "Provides:",
+      "note": "Skill panel: as n40, the label has 115 px before the slot icons"
+    },
+    {
+      "path": "<Common/DetailKFBase> > Txt_2",
+      "width": 250, "height": 36, "autoSize": "Shrink", "singleLine": true,
+      "note": "Damage Type: External (Group) grew past the panel's right edge (the box starts at 306 of 591 px)"
+    },
+    {
+      "path": "KFS<Common/KFType> > title",
+      "whenText": "River", "text": "Jianghu",
+      "note": "Sect badge of a martial art: the character is short for jianghu (no sect), not a river"
+    },
+    {
+      "path": "KFS",
+      "whenText": "River", "text": "Jianghu",
+      "note": "The same badge in the martial arts lists"
+    },
+    {
+      "path": "<KungFu/NeiPanel> > KFS",
+      "x": 285, "width": 40, "autoSize": "Shrink", "singleLine": true,
+      "note": "Sect badge beside the internal skill: a 24 px box broke the word in two"
     }
   ]
 }

@@ -32,6 +32,7 @@ and otherwise falls back to a scan for length-prefixed strings. `dump_dialogue.p
 | `apidump/` | .NET 8 console tool. Reads the interop assemblies BepInEx generates (`BepInEx/interop`) and prints types and members, so the game's API can be read without running it. `apidump <game> list <asm regex>`, `types <asm regex> <type regex>`, `find <member regex>`. Output used so far is kept in `base_ref/api/` (untracked). |
 | `publish.py` | Copies the built `BS_UI_EN.dll`, `workspace/text/*.tsv`, the font bundles with their licences and `workspace/layout.json` into `<game>/BepInEx/plugins/BS_UI_EN`. `--remove` takes it out. |
 | `build_font_bundle.py` | Packs a `.ttf` from `workspace/fonts` into `workspace/fonts/bundles/<name>.bundle`, the form the plugin can load (see docs/GAME_API.md, "Fonts"). Needs UnityPy. |
+| `build_code_patterns.py` | Turns the templates in the game's code that have English (`{0}升为{1}级`) into pattern rows, `workspace/text/patterns_code.tsv`. Run it again after the strings change. |
 | `dev/cycle.ps1` | On the Windows PC: stop the game, build the plugin, publish it, start the game through Steam. `dev/shot.ps1 <bundle or none>` does the same after setting the Latin font. `dev/game.ps1 start|stop|front` handles the game alone. |
 
 Build on Windows (needs the .NET SDK, 8.0 works):
@@ -70,3 +71,23 @@ Known gaps: ordinary place words carried as map labels need their own glossary c
 - After a stage: `referee_input.py collect/apply`, then `check_names.py` (a name must carry the English of a shorter
   name it contains) and `harmonize_input.py` (sibling names listed together for one referee pass), then
   `feed_glossary.py <final.tsv> <proposals.tsv>` so later stages get the names as settled English.
+
+## Looking at the game without playing up to a screen
+
+`dev/drive.ps1` sends clicks and keys to the game, and only while its window is in front. `dev/grab.ps1 <name>`
+saves a picture of the game window to `staged/shots/<name>.jpg`, in front or not.
+
+With `[Dev] Commands = true` in `BepInEx/config/bs.ui.en.cfg` the plugin reads one line from
+`BepInEx/plugins/BS_UI_EN/dev_command.txt`, runs it and writes what it found to `dev_out.txt` beside it
+(`src/BS_UI_EN/Dev.cs` lists the commands). The game keeps running behind other windows, so this works without
+taking the screen. A battle, for example:
+
+    lua AwardInKongFu("1田园经"); AwardKongFu("1江湖棍法"); AwardEquip("1短铁棍", 1)
+    parent Battle_XCZAshouBBone hexingxiaocunzhuangCorrect/Battle
+    move Battle_XCZAshouBBone Player 3 0
+    battle Battle_XCZAshouBBone+null+conversTitleSuccess+entryIdSuccess+null+conversTitleFail+entryIdFail
+    call BattleManager SetAuto true
+
+The game only starts a battle whose setup object (`...BBone`) is switched on in the loaded map: `find Battle_`
+lists them, and `parent` and `move` bring one that is off to the player. A martial art needs an internal skill
+equipped before it can be slotted.

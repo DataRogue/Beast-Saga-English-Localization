@@ -20,3 +20,25 @@
 \[color=(#[0-9a-fA-F]{6,8})\]([^\[\]]+)\[/color\]	[color=$1]{{2}}[/color]
 # Items page key hint: the game writes the key's name into the sentence.
 按(\S+) 此角色一键学习秘籍，图纸，山海录。	Press $1 to learn all manuals, blueprints and Shanhai Records with this character.
+# Battle check: texts the game glues together from a name and a fixed word.
+# Battle log, a turn passed: the fighter's name, then the word.
+(\S+) 待机	{{1}} waits
+# Aiming hint: the key's name between two words.
+按\s*(\S+?)\s*释放	Press {{1}} to cast
+# Notices when a martial art cannot be slotted or learned yet.
+(.+)请先装备内功	{{1}}: equip an Internal Skill first
+请先学会内功\s*(.+)	Learn the Internal Skill {{1}} first
+请先学会武功：\s*(.+)	Learn the Martial Art {{1}} first
+请先学会绝技：\s*(.+)	Learn the Ultimate Art {{1}} first
+学会了(\[color=#[0-9a-fA-F]{6,8}\][^\[\]]+\[/color\])	Learned {{1}}
+(.+?)已经学会了该(?:内功|武功|绝技|轻功)(.+)	{{1}} already knows {{2}}
+已经学会了该(?:内功|武功|绝技|轻功)(.+)	Already knows {{1}}
+# Effect lines of an internal skill: the verb, the attribute in its colour, the amount.
+增加(\[color=#[0-9a-fA-F]{6,8}\][^\[\]]+\[/color\]) ?(\d+%?)	+$2 {{1}}
+减少(\[color=#[0-9a-fA-F]{6,8}\][^\[\]]+\[/color\]) ?(\d+%?)	-$2 {{1}}
+# Ability bonus of a martial art: the attribute and its grade, best first (the run writes these ranks as letters).
+(\S+)-甲	{{1}} (A)
+(\S+)-乙	{{1}} (B)
+(\S+)-丙	{{1}} (C)
+(\S+)-丁	{{1}} (D)
+(\S+)-戊	{{1}} (E)

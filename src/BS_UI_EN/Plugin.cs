@@ -30,6 +30,7 @@ namespace BeastSagaEN
         internal static ConfigEntry<bool> LogSeen;
         internal static ConfigEntry<string> FontFile;
         internal static ConfigEntry<bool> SimplifiedSource;
+        internal static ConfigEntry<bool> DevCommandsOn;
 
         public override void Load()
         {
@@ -46,6 +47,9 @@ namespace BeastSagaEN
             FontFile = Config.Bind("Font", "File", "Alegreya-Regular.bundle",
                 "Latin font bundle in the plugin's fonts folder, used for text without Chinese characters. Empty = keep the game's font.");
 
+            DevCommandsOn = Config.Bind("Dev", "Commands", false,
+                "For checking the mod, not for play: read one command from dev_command.txt in the plugin folder (start a story battle, run a line of story script).");
+
             if (!Enabled.Value) { L.LogInfo("Disabled in config."); return; }
 
             try
@@ -57,6 +61,11 @@ namespace BeastSagaEN
                 Hooks.Install(new Harmony(Id));
                 Compat.Note("files: " + Fingerprint());
                 Compat.End();
+                if (DevCommandsOn.Value)
+                {
+                    try { DevCommands.Begin(this); }
+                    catch (Exception e) { L.LogWarning("Dev commands could not start: " + e.Message); }
+                }
                 L.LogInfo($"Beast Saga English {Version}: {TextStore.Count} strings, {TextStore.KeyCount} UI keys, {TextStore.PatternCount} patterns, {Layout.Count} layout rules, features on: {Compat.OnList}");
             }
             catch (Exception e)

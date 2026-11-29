@@ -1,0 +1,428 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using FairyGUI;
+using Il2CppInterop.Runtime;
+using Il2CppInterop.Runtime.InteropTypes;
+using UnityEngine;
+
+namespace BeastSagaEN
+{
+    /// <summary>
+    /// A check aid for the people who make the mod, off unless the config says [Dev] Commands = true.
+    /// It reads one line from dev_command.txt beside the DLL, removes the file, does what the line says and
+    /// writes what it found to dev_out.txt. So a screen deep in the game can be looked at without playing up
+    /// to it, and without the game window being in front.
+    ///   lua &lt;code&gt;                    a line of the game's story script (AwardKongFu("1江湖棍法"))
+    ///   battle &lt;argument&gt;             start a story battle, the argument as the game's own scenes write it
+    ///   send &lt;method&gt; &lt;argument&gt;      any other message the game's scenes send to its dialogue helper
+    ///   conv &lt;title&gt; [entry]          start a conversation, at an entry if given;  stopconv;  continue
+    ///   state                         loaded scenes, conversation, battle manager
+    ///   find &lt;part of a name&gt;         game objects by name, loaded or not shown
+    ///   comps &lt;name&gt;                  the components on an object and its children
+    ///   get &lt;Type&gt; &lt;member or *&gt;      read a property of the game's one object of that type
+    ///   call &lt;Type&gt; &lt;method&gt; [args]   call a method on it (text, numbers, true/false, null, object names)
+    ///   pos &lt;name&gt;;  move &lt;name&gt; &lt;to name&gt; [dx dy];  parent &lt;name&gt; &lt;new parent&gt;;  active &lt;name&gt; true|false
+    ///   ui [part]                     the buttons on screen, with their paths
+    ///   uiclick &lt;title or path end&gt;   press one
+    ///   uitext [part]                 the texts on screen with their size, box and scale
+    /// </summary>
+    public class DevCommands : MonoBehaviour
+    {
+        public DevCommands(IntPtr ptr) : base(ptr) { }
+
+        static string _file, _out;
+        static readonly StringBuilder Out = new StringBuilder();
+        int _tick;
+
+        internal static void Begin(Plugin plugin)
+        {
+            _file = Path.Combine(Plugin.Dir, "dev_command.txt");
+            _out = Path.Combine(Plugin.Dir, "dev_out.txt");
+            plugin.AddComponent<DevCommands>();
+            Plugin.L.LogInfo("Dev commands on: " + _file);
+        }
+
+        static void Say(string s) { Out.AppendLine(s); }
+
+        void Update()
+        {
+            if (++_tick % 20 != 0) return;
+            string line;
+            try
+            {
+                if (!File.Exists(_file)) return;
+                line = File.ReadAllText(_file).Trim();
+                File.Delete(_file);
+            }
+            catch (Exception e) { Plugin.L.LogWarning("dev command file: " + e.Message); return; }
+            if (line.Length == 0) return;
+            Out.Clear();
+            Say("> " + line);
+            Plugin.L.LogInfo("dev command: " + line);
+            try { Run(line); }
+            catch (Exception e) { Say("FAILED: " + e); Plugin.L.LogWarning("dev command failed: " + e.Message); }
+            try { File.WriteAllText(_out, Out.ToString()); } catch { }
+        }
+
+        static void Split(string s, out string head, out string rest)
+        {
+            int sp = s.IndexOf(' ');
+            head = sp < 0 ? s : s.Substring(0, sp);
+            rest = sp < 0 ? "" : s.Substring(sp + 1).Trim();
+        }
+
+        static void Run(string line)
+        {
+            Split(line, out var cmd, out var arg);
+            switch (cmd)
+            {
+                case "lua": PixelCrushers.DialogueSystem.Lua.Run(arg); Say("ran"); return;
+                case "state": State(); return;
+                case "find": Find(arg); return;
+                case "comps": Comps(arg); return;
+                case "get": Get(arg); return;
+                case "call": Call(arg); return;
+                case "ui": Ui(arg); return;
+                case "uiclick": UiClick(arg); return;
+                case "uitext": UiText(arg); return;
+                case "pos":
+                {
+                    var g = ObjectNamed(arg);
+                    Say(g == null ? "none" : PathOf(g.transform) + " at " + g.transform.position.ToString() + (g.activeInHierarchy ? "" : " (off)"));
+                    return;
+                }
+                case "move":
+                {
+                    var p = arg.Split(' ');
+                    GameObject what = ObjectNamed(p[0]), to = ObjectNamed(p[1]);
+                    if (what == null || to == null) { Say("no such object"); return; }
+                    var at = to.transform.position;
+                    if (p.Length > 2) at.x += float.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture);
+                    if (p.Length > 3) at.y += float.Parse(p[3], System.Globalization.CultureInfo.InvariantCulture);
+                    what.transform.position = at;
+                    Say(PathOf(what.transform) + " now at " + at.ToString());
+                    return;
+                }
+                case "parent":
+                {
+                    var p = arg.Split(' ');
+                    GameObject what = ObjectNamed(p[0]), to = ObjectNamed(p[1]);
+                    if (what == null || to == null) { Say("no such object"); return; }
+                    what.transform.SetParent(to.transform, true);
+                    Say(PathOf(what.transform) + (what.activeInHierarchy ? "" : " (off)"));
+                    return;
+                }
+                case "active":
+                {
+                    var p = arg.Split(' ');
+                    var what = ObjectNamed(p[0]);
+                    if (what == null) { Say("no such object"); return; }
+                    what.SetActive(bool.Parse(p[1]));
+                    Say(PathOf(what.transform) + (what.activeInHierarchy ? " on" : " off"));
+                    return;
+                }
+                case "stopconv": PixelCrushers.DialogueSystem.DialogueManager.StopConversation(); Say("stopped"); return;
+                case "continue":
+                {
+                    var dm = PixelCrushers.DialogueSystem.DialogueManager.instance;
+                    if (dm == null) { Say("no dialogue manager"); return; }
+                    dm.gameObject.BroadcastMessage("OnConversationContinueAll", SendMessageOptions.DontRequireReceiver);
+                    Say("continued");
+                    return;
+                }
+                case "conv":
+                {
+                    Split(arg, out var title, out var entry);
+                    if (entry.Length > 0) PixelCrushers.DialogueSystem.DialogueManager.StartConversation(title, null, null, int.Parse(entry));
+                    else PixelCrushers.DialogueSystem.DialogueManager.StartConversation(title);
+                    Say("conversation active: " + PixelCrushers.DialogueSystem.DialogueManager.isConversationActive);
+                    return;
+                }
+            }
+            var helper = UnityEngine.Object.FindObjectOfType<GameDialogueHelper>();
+            if (helper == null) { Say("no GameDialogueHelper in the scene (start or load a game first)"); return; }
+            if (cmd == "battle") { helper.EnterBattleFullCreate(arg); Say("called"); }
+            else if (cmd == "send")
+            {
+                Split(arg, out var method, out var value);
+                helper.gameObject.SendMessage(method, (Il2CppSystem.String)value);
+                Say("sent");
+            }
+            else Say("unknown command " + cmd);
+        }
+
+        // ---------- looking at the game ----------
+
+        static string PathOf(Transform t)
+        {
+            var parts = new List<string>();
+            int guard = 0;
+            while (t != null && guard++ < 12) { parts.Add(t.name); t = t.parent; }
+            parts.Reverse();
+            return string.Join("/", parts);
+        }
+
+        static void State()
+        {
+            int n = UnityEngine.SceneManagement.SceneManager.sceneCount;
+            for (int i = 0; i < n; i++)
+            {
+                var s = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+                Say("scene " + s.name + " loaded=" + s.isLoaded + " roots=" + s.rootCount);
+            }
+            Say("conversation active: " + PixelCrushers.DialogueSystem.DialogueManager.isConversationActive);
+            Say("time scale: " + Time.timeScale);
+            Get("BattleManager *");
+        }
+
+        static void Find(string part)
+        {
+            int n = 0;
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (go == null) continue;
+                var name = go.name;
+                if (name == null || name.IndexOf(part, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (++n > 80) continue;
+                Say((go.activeInHierarchy ? "on  " : "off ") + "scene='" + go.scene.name + "' " + PathOf(go.transform));
+            }
+            Say(n + " found");
+        }
+
+        static void Comps(string name)
+        {
+            int n = 0;
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (go == null || go.name != name) continue;
+                Say("-- scene='" + go.scene.name + "' " + PathOf(go.transform));
+                Describe(go, 0, 3);
+                if (++n >= 3) break;
+            }
+            if (n == 0) Say("none");
+        }
+
+        static void Describe(GameObject go, int depth, int max)
+        {
+            var names = new List<string>();
+            foreach (var c in go.GetComponents<Component>()) if (c != null) names.Add(c.GetIl2CppType().Name);
+            Say(new string(' ', depth * 2) + (go.activeSelf ? "" : "(off) ") + go.name + " [" + string.Join(", ", names) + "]");
+            if (depth >= max) return;
+            var t = go.transform;
+            for (int i = 0; i < t.childCount && i < 40; i++) Describe(t.GetChild(i).gameObject, depth + 1, max);
+        }
+
+        // ---------- the game's own objects, by type name ----------
+
+        static Type TypeOf(string name)
+        {
+            var t = typeof(GameDialogueHelper).Assembly.GetType(name);
+            if (t != null) return t;
+            foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type[] types;
+                try { types = a.GetTypes(); } catch { continue; }
+                foreach (var x in types) if (x.Name == name || x.FullName == name) return x;
+            }
+            return null;
+        }
+
+        static object InstanceOf(Type t)
+        {
+            foreach (var n in new[] { "_Instance", "Instance", "instance", "inst" })
+            {
+                var p = t.GetProperty(n, BindingFlags.Public | BindingFlags.Static);
+                if (p == null) continue;
+                try { var v = p.GetValue(null); if (v != null) return v; } catch { }
+            }
+            if (!typeof(UnityEngine.Object).IsAssignableFrom(t)) return null;
+            var found = UnityEngine.Object.FindObjectOfType(Il2CppType.From(t));
+            if (found == null)
+            {
+                var all = Resources.FindObjectsOfTypeAll(Il2CppType.From(t));
+                if (all != null && all.Length > 0) found = all[0];
+            }
+            if (found == null) return null;
+            return typeof(Il2CppObjectBase).GetMethod("Cast").MakeGenericMethod(t).Invoke(found, null);
+        }
+
+        static string Show(object v)
+        {
+            if (v == null) return "null";
+            if (v is string s) return "\"" + s + "\"";
+            if (v is GameObject g) return "GameObject " + PathOf(g.transform) + (g.activeInHierarchy ? "" : " (off)");
+            if (v is Component c) return c.GetIl2CppType().Name + " on " + PathOf(c.transform);
+            var t = v.GetType();
+            var count = t.GetProperty("Count");
+            if (count != null)
+            {
+                try
+                {
+                    int n = (int)count.GetValue(v);
+                    var item = t.GetProperty("Item");
+                    var sb = new StringBuilder(t.Name + " Count=" + n);
+                    if (item != null && item.GetIndexParameters().Length == 1 && item.GetIndexParameters()[0].ParameterType == typeof(int))
+                        for (int i = 0; i < n && i < 8; i++) sb.Append("\n      [" + i + "] " + Show(item.GetValue(v, new object[] { i })));
+                    return sb.ToString();
+                }
+                catch { }
+            }
+            return v.ToString();
+        }
+
+        static bool Plain(Type t)
+        {
+            return t.IsPrimitive || t.IsEnum || t == typeof(string) || t == typeof(GameObject) || t == typeof(Vector2) || t == typeof(Vector3);
+        }
+
+        static void Get(string arg)
+        {
+            Split(arg, out var typeName, out var member);
+            var t = TypeOf(typeName);
+            if (t == null) { Say("no type " + typeName); return; }
+            var inst = InstanceOf(t);
+            Say(typeName + ": " + (inst == null ? "no object" : "found"));
+            if (member == "*")
+            {
+                foreach (var p in t.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                {
+                    if (!Plain(p.PropertyType) || p.GetIndexParameters().Length > 0 || p.GetGetMethod() == null) continue;
+                    if (!p.GetGetMethod().IsStatic && inst == null) continue;
+                    try { Say("  " + p.Name + " = " + Show(p.GetValue(p.GetGetMethod().IsStatic ? null : inst))); }
+                    catch (Exception e) { Say("  " + p.Name + " ! " + (e.InnerException ?? e).GetType().Name); }
+                }
+                return;
+            }
+            var one = t.GetProperty(member, BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static);
+            if (one == null) { Say("no property " + member); return; }
+            Say("  " + member + " = " + Show(one.GetValue(one.GetGetMethod().IsStatic ? null : inst)));
+        }
+
+        static GameObject ObjectNamed(string name)
+        {
+            var active = GameObject.Find(name);
+            if (active != null) return active;
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+                if (go != null && go.name == name) return go;
+            return null;
+        }
+
+        static bool Convert(ParameterInfo[] ps, string[] raw, out object[] args)
+        {
+            args = new object[raw.Length];
+            for (int i = 0; i < raw.Length; i++)
+            {
+                var pt = ps[i].ParameterType;
+                string r = raw[i];
+                try
+                {
+                    if (r == "null" && !pt.IsValueType) args[i] = null;
+                    else if (pt == typeof(string)) args[i] = r;
+                    else if (pt == typeof(int)) args[i] = int.Parse(r);
+                    else if (pt == typeof(bool)) args[i] = bool.Parse(r);
+                    else if (pt == typeof(float)) args[i] = float.Parse(r, System.Globalization.CultureInfo.InvariantCulture);
+                    else if (pt.IsEnum) args[i] = Enum.Parse(pt, r);
+                    else if (pt == typeof(GameObject)) { args[i] = ObjectNamed(r); if (args[i] == null) return false; }
+                    else if (pt == typeof(Transform)) { var g = ObjectNamed(r); if (g == null) return false; args[i] = g.transform; }
+                    else return false;
+                }
+                catch { return false; }
+            }
+            return true;
+        }
+
+        static void Call(string arg)
+        {
+            var parts = arg.Split(' ');
+            if (parts.Length < 2) { Say("call <Type> <method> [arguments]"); return; }
+            var t = TypeOf(parts[0]);
+            if (t == null) { Say("no type " + parts[0]); return; }
+            var raw = parts.Skip(2).ToArray();
+            foreach (var mi in t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static))
+            {
+                if (mi.Name != parts[1] || mi.GetParameters().Length != raw.Length) continue;
+                if (!Convert(mi.GetParameters(), raw, out var args)) continue;
+                object inst = mi.IsStatic ? null : InstanceOf(t);
+                if (!mi.IsStatic && inst == null) { Say("no object of type " + parts[0]); return; }
+                var r = mi.Invoke(inst, args);
+                if (r is Il2CppSystem.Collections.IEnumerator routine && inst is MonoBehaviour mb) { mb.StartCoroutine(routine); Say("routine started"); }
+                else Say("returned " + (mi.ReturnType == typeof(void) ? "(nothing)" : Show(r)));
+                return;
+            }
+            Say("no method " + parts[1] + " that takes these " + raw.Length + " arguments");
+        }
+
+        // ---------- the screen ----------
+
+        static void Walk(GObject o, List<GObject> hits, int depth)
+        {
+            if (o == null || !o.visible || depth > 16) return;
+            hits.Add(o);
+            var c = o.TryCast<GComponent>();
+            if (c == null) return;
+            int n = c.numChildren;
+            for (int i = 0; i < n; i++) Walk(c.GetChildAt(i), hits, depth + 1);
+        }
+
+        static List<GObject> OnScreen()
+        {
+            var hits = new List<GObject>();
+            Walk(GRoot.inst, hits, 0);
+            foreach (var panel in UnityEngine.Object.FindObjectsOfType<UIPanel>())
+                if (panel != null) Walk(panel.ui, hits, 0);
+            return hits;
+        }
+
+        static void Ui(string part)
+        {
+            int n = 0;
+            foreach (var o in OnScreen())
+            {
+                var b = o.TryCast<GButton>();
+                if (b == null) continue;
+                string path = Hooks.PathOf(o), title = b.title ?? "";
+                if (part.Length > 0 && path.IndexOf(part, StringComparison.OrdinalIgnoreCase) < 0 && title.IndexOf(part, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (++n > 150) continue;
+                Say((o.touchable ? "" : "(no touch) ") + path + " | " + title.Replace("\n", " "));
+            }
+            Say(n + " buttons");
+        }
+
+        static void UiText(string part)
+        {
+            int n = 0;
+            foreach (var o in OnScreen())
+            {
+                var t = o.TryCast<GTextField>();
+                if (t == null) continue;
+                string path = Hooks.PathOf(o), text = t.text ?? "";
+                if (text.Length == 0) continue;
+                if (part.Length > 0 && path.IndexOf(part, StringComparison.OrdinalIgnoreCase) < 0 && text.IndexOf(part, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (++n > 120) continue;
+                float scale = 1f;
+                for (GObject a = o; a != null; a = a.parent) scale *= a.scaleX;
+                Say(path + " | size " + t.textFormat.size + " box " + t.width.ToString("0") + "x" + t.height.ToString("0") + " text " + t.textWidth.ToString("0") + "x" + t.textHeight.ToString("0")
+                    + " " + t.autoSize + " scale " + scale.ToString("0.00") + " | " + text.Replace("\n", " "));
+            }
+            Say(n + " texts");
+        }
+
+        static void UiClick(string what)
+        {
+            GObject pick = null;
+            var all = OnScreen();
+            foreach (var o in all) { var b = o.TryCast<GButton>(); if (b != null && (b.title ?? "") == what) pick = o; }
+            if (pick == null) foreach (var o in all) if (Hooks.PathOf(o).EndsWith(what, StringComparison.Ordinal)) pick = o;
+            if (pick == null) { Say("nothing on screen matches"); return; }
+            Say("pressing " + Hooks.PathOf(pick));
+            var button = pick.TryCast<GButton>();
+            if (button != null) { button.FireClick(true, true); return; }
+            var listener = pick.onClick;
+            listener.GetType().GetMethod("Call", Type.EmptyTypes).Invoke(listener, null);
+        }
+    }
+}

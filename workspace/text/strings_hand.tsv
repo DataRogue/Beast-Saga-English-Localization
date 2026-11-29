@@ -14,3 +14,174 @@
 鱼儿	Fish
 斧头	Axe
 矿镐	Pickaxe
+# Battle check: hints and effect names the game shows from its code.
+按鼠标左键释放	Left-click to cast
+推远	Push Away
+# The rest of the names the game takes from its code (kinds, states, sort orders, key names, regions).
+# Most are never shown; the ones the battle check met are the damage types of a martial art.
+群体外伤	External (Group)
+群体内伤	Internal (Group)
+群体真伤	True (Group)
+群体治疗	Heal (Group)
+单体外伤	External (Single)
+单体内伤	Internal (Single)
+单体真伤	True (Single)
+单体治疗	Heal (Single)
+召唤物体	Summon
+放置范围	Placement Area
+触发战斗	Start Battle
+移动左	Move Left
+移动右	Move Right
+移动上	Move Up
+移动下	Move Down
+道具1	Item 1
+道具2	Item 2
+道具3	Item 3
+道具4	Item 4
+道具5	Item 5
+道具6	Item 6
+武功快捷1	Martial Art Slot 1
+武功快捷2	Martial Art Slot 2
+武功快捷3	Martial Art Slot 3
+武功快捷4	Martial Art Slot 4
+武功快捷5	Martial Art Slot 5
+武功快捷6	Martial Art Slot 6
+武功快捷7	Martial Art Slot 7
+武功快捷8	Martial Art Slot 8
+武功快捷9	Martial Art Slot 9
+武功快捷0	Martial Art Slot 0
+取消攻击	Cancel Attack
+对话继续	Continue Dialogue
+对话选项快捷1	Dialogue Option 1
+对话选项快捷2	Dialogue Option 2
+对话选项快捷3	Dialogue Option 3
+对话选项快捷4	Dialogue Option 4
+对话选项快捷5	Dialogue Option 5
+对话选项快捷6	Dialogue Option 6
+对话选项快捷7	Dialogue Option 7
+对话选项快捷8	Dialogue Option 8
+对话选项快捷9	Dialogue Option 9
+删除存档	Delete Save
+战斗打开道具	Battle: Open Items
+战斗撤退	Battle: Retreat
+战斗武功选择	Battle: Select Martial Art
+战斗开关文字详情	Battle: Toggle Battle Log
+蛊虫捕捉	Catch Gu Insect
+蛊虫捕捉盖子移动	Gu Catching: Move Lid
+钓鱼敲晕	Fishing: Stun
+开锁移动	Lockpicking: Move
+开锁推进	Lockpicking: Push
+制造筛选可做	Crafting: Show Craftable
+打开对话	Open Dialogue
+背包筛选	Pack Filter
+装备筛选	Equipment Filter
+商店全数量	Shop: Full Quantity
+商店输入数量	Shop: Enter Quantity
+地图显示任务指引	Map: Show Quest Guide
+快捷键列表修改	Edit Key Bindings
+地图记录点	Map Marker
+仓库全数量	Storehouse: Full Quantity
+仓库输入数量	Storehouse: Enter Quantity
+仓库切换背包二级标签	Storehouse: Switch Pack Tab
+仓库切换仓库二级标签	Storehouse: Switch Storehouse Tab
+商店切换背包二级标签	Shop: Switch Pack Tab
+商店切换商店二级标签	Shop: Switch Shop Tab
+选择蛊虫界面的切换锁定	Gu Selection: Toggle Lock
+选择蛊虫界面的切换排序	Gu Selection: Toggle Sort
+战斗自动组合1	Battle Auto Combo 1
+战斗自动组合2	Battle Auto Combo 2
+战前准备确认	Confirm Battle Prep
+集市3	Market 3
+集市2	Market 2
+商店自己	Shop: Own
+商店小贩	Shop: Peddler
+武器左	Weapon (Left)
+武器右	Weapon (Right)
+饰品左	Accessory (Left)
+饰品右	Accessory (Right)
+闲置	Idle
+穿戴	Equipped
+灵气	Spiritual Qi
+特殊	Special
+灵化道具	Spirit-Bound Item
+蛊罐	Gu Jar
+可以使用	Usable
+不可以使用	Not Usable
+战斗可以携带	Can Be Carried into Battle
+战斗不可携带	Cannot Be Carried into Battle
+对敌	Enemy
+对己	Self
+常驻	Permanent
+一次性使用	Single Use
+攻击前	Before Attacking
+受击前	Before Being Hit
+攻击中	While Attacking
+受击中	While Being Hit
+攻击后	After Attacking
+受击后	After Being Hit
+被动	Passive
+使用生效	On Use
+按等级	By Level
+按属性	By Attribute
+基础值	Base Value
+持续几回合	Duration (Turns)
+持续时辰	Duration (Hours)
+权重	Weight
+移动半径比例	Move Radius Ratio
+技能半径比例	Skill Radius Ratio
+概率值	Chance
+选择玩家	Target the Player
+选择最近的敌人	Target the Nearest Enemy
+选择血量最少的敌人	Target the Enemy with the Lowest Health
+选择最近的友方	Target the Nearest Ally
+选择血量最小的友方	Target the Ally with the Lowest Health
+选择嘲讽的敌人	Target the Taunting Enemy
+向目标移动至武功最小范围	Move to the Martial Art's Minimum Range
+向目标移动至武功最大范围	Move to the Martial Art's Maximum Range
+尽可能远离目标	Keep as Far from the Target as Possible
+尽可能靠近目标	Get as Close to the Target as Possible
+使用伤害类武功	Use a Damage Martial Art
+使用治疗类武功	Use a Healing Martial Art
+使用召唤类武功	Use a Summoning Martial Art
+使用放置类武功	Use a Placement Martial Art
+跳过	Skip
+队友	Teammate
+自己	Self
+自己召唤物	Own Summon
+敌方召唤物	Enemy Summon
+我方召唤物	Allied Summon
+召唤物	Summon
+血量值	Health
+真气值	True Qi
+护甲值	Armor
+包含	Includes
+不包含	Excludes
+建筑	Building
+城市	City
+先慢后快	Slow, Then Fast
+按时间升序	By Time (Ascending)
+按时间降序	By Time (Descending)
+按类型升序	By Type (Ascending)
+按类型降序	By Type (Descending)
+按品质升序	By Quality (Ascending)
+按品质降序	By Quality (Descending)
+按毒性升序	By Toxicity (Ascending)
+按毒性降序	By Toxicity (Descending)
+按价值升序	By Value (Ascending)
+按价值降序	By Value (Descending)
+人物	Character
+叹号	Exclamation Mark
+只有对话	Dialogue Only
+只有移动	Movement Only
+有移动有对话	Movement and Dialogue
+纯演出	Cutscene Only
+禾兴区域	Hexing Region
+临洲区域	Linzhou Region
+龙居区域	Longju Region
+岳汉区域	Yuehan Region
+安居区域	Anju Region
+广临区域	Guanglin Region
+息宁区域	Xining Region
+大雪山	Great Snow Mountain
+吾天区域	Wutian Region
+春也家	Chunye's Home

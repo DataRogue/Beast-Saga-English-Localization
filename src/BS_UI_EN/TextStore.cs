@@ -155,6 +155,7 @@ namespace BeastSagaEN
             en = null;
             if (Patterns.Count == 0 || !HasHan(src)) return false;
             if (PatternCache.TryGetValue(src, out en)) return en != null;
+            List<string> missing = null;
             foreach (var p in Patterns)
             {
                 var m = p.Key.Match(src);
@@ -166,13 +167,17 @@ namespace BeastSagaEN
                     {
                         var g = m.Groups[int.Parse(t.Groups[1].Value)].Value;
                         if (TryTranslate(g, out var ge)) return ge.Replace("$", "$$");
-                        // A part we have no English for: leave the whole text alone and log the part.
-                        if (HasHan(g)) { whole = false; SeenLog.Untranslated("part", g, null); }
+                                // A part we have no English for: this pattern does not give the text.
+                        if (HasHan(g)) { whole = false; (missing ??= new List<string>()).Add(g); }
                         return g.Replace("$", "$$");
                     });
-                en = whole ? m.Result(tpl) : null;
+                // A pattern that fits the shape but not the words is not the last word: a later one may fit both.
+                if (!whole) continue;
+                en = m.Result(tpl);
                 break;
             }
+            // Only when no pattern gave English are the parts worth a line in the log.
+            if (en == null && missing != null) foreach (var g in missing) SeenLog.Untranslated("part", g, null);
             if (PatternCache.Count > 20000) PatternCache.Clear();
             PatternCache[src] = en;
             return en != null;
