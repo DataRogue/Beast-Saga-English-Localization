@@ -5,6 +5,11 @@ the conversation's own links (the order the player can meet the lines in), not t
 Data chunks keep a name next to its description.
 
     python tools/translate/make_chunks.py pilot      the 20 pilot chunks -> base_ref/pilot/chunks/
+    python tools/translate/make_chunks.py db <database> <prefix>
+                                                     every conversation of one story database, in play
+                                                     order -> base_ref/run/<database>/chunks/<prefix>NNNN
+In `db` mode a text that was already given out earlier in the run is shown as context only: the game
+matches on the Chinese text, so one translation serves every place it appears.
 
 Each chunk is written twice: NAME.json (lines with their keys, for the tools) and NAME.txt (what a
 translator reads). Game text stays under base_ref/, which git ignores.
@@ -157,11 +162,12 @@ def render(name, title, before, body, after, extra=""):
     return {"chunk": name, "title": title, "lines": lines}, "\n".join(out) + "\n"
 
 
-def write(name, title, before, body, after, extra=""):
+def write(name, title, before, body, after, extra="", out=None):
+    out = out or OUT
     data, text = render(name, title, before, body, after, extra)
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    (OUT / f"{name}.txt").write_text(text, encoding="utf-8")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / f"{name}.txt").write_text(text, encoding="utf-8")
     han = sum(1 for r in data["lines"] for c in r["zh"] if "一" <= c <= "鿿")
     print(f"{name}  {len(data['lines']):3d} lines  {han:5d} Han  {title}")
 
@@ -268,8 +274,34 @@ def pilot():
           "s% is a name the game fills in. N and K are numbers. Keep [color=...] tags and {..} slots as they are.")
 
 
+def whole_db(db, prefix):
+    """Cut every conversation of one database. Returns (chunks, lines, repeated texts left as context)."""
+    story = Story({db})
+    out = P.BASE_REF / "run" / db / "chunks"
+    seen, n, lines, repeats = set(), 0, 0, 0
+    for conv in sorted(story.convs[db]):
+        rows = story.lines(db, conv)
+        for r in rows:
+            if r["key"]:
+                if r["zh"] in seen:
+                    r["key"] = None
+                    repeats += 1
+                else:
+                    seen.add(r["zh"])
+        title = f"story, database {db}, conversation \"{story.convs[db].get(conv, conv)}\""
+        parts = cut(rows, 0, 10 ** 6)
+        for i, (b, body, a) in enumerate(parts):
+            n += 1
+            lines += sum(1 for r in body if r["key"])
+            write(f"{prefix}{n:04d}", title + (f", part {i + 1} of {len(parts)}" if len(parts) > 1 else ""),
+                  b, body, a, out=out)
+    print(n, "chunks,", lines, "lines,", repeats, "repeated texts left as context ->", out)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["pilot"]:
         pilot()
+    elif len(sys.argv) == 4 and sys.argv[1] == "db":
+        whole_db(sys.argv[2], sys.argv[3])
     else:
         sys.exit(__doc__)
