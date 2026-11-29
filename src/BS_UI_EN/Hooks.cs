@@ -218,10 +218,18 @@ namespace BeastSagaEN
         {
             try
             {
+                if (!_flagsRead) ReadFlags();
                 var s = __1;
-                if (string.IsNullOrEmpty(s) || !TextStore.HasHan(s)) return;
-                if (TextStore.TryTranslate(s, out var en)) __1 = en;
-                else SeenLog.Untranslated("ui-var", s, () => PathOf(__instance));
+                if (string.IsNullOrEmpty(s)) return;
+                if (TextStore.HasHan(s))
+                {
+                    if (TextStore.TryTranslate(s, out var en)) __1 = s = en;
+                    else SeenLog.Untranslated("ui-var", s, () => PathOf(__instance));
+                }
+                // A value can need another word in one box than elsewhere, and the game may have had it
+                // translated already (AutoLanguage): the dice table's Large is Big, like its plate. A layout
+                // rule with whenText names the wording, as for a whole text.
+                if (_layoutOn && Layout.Reword(__instance, s, out var other)) __1 = other;
             }
             catch (Exception e) { Once("ui-var", e); }
         }

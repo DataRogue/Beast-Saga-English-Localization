@@ -94,8 +94,8 @@ then `uiclick BattlePrepareOver<Common/SureBtn>`. In PowerShell a Lua string goe
 Notices and smaller screens (round 7): `ShowLevelUp 3 4 2 1 1`, `ShowWuxingUp 2`, `ShowFriendLove <name> 5`,
 `ShowLeftDownKFExpUp <art> <exp>`, `ShowLeftDownKFLVUp <art> <level>`, `ShowTip2 <text>`, `OpenBeetle true false`
 (gu rearing), `OpenKungfuTypeLevelUp true false 1 1 5`. Things to fill the screens with: `lua AwardMake('<recipe>')`,
-`AwardEquip('<name>', 1)`, `AwardKongFu('<name>')`, `AwardChong('<gu>')`, `AwardChongPot('<jar>')`. Fishing, the
-gambling game and the beetle battle need data objects and do not open this way.
+`AwardEquip('<name>', 1)`, `AwardKongFu('<name>')`, `AwardChong('<gu>')`, `AwardChongPot('<jar>')`. Fishing, gu
+catching and the dice table need data objects; round 11 below opens them. The beetle battle is not opened yet.
 
 Two more dev commands help when a screen will not show a state by itself. `uiset <end of a box path> = <text>`
 writes a text into the boxes on screen whose path ends that way (`\n` for a line break), to try a long word or a
@@ -108,6 +108,30 @@ game only shows under a condition that is hard to reach: `uishow BtnRun<Battle/B
 battle started with `send EnterBattleFullSelectFriendCanCheTui ...`. More screens: `OpenGameEnd true` (game over),
 `OpenDesk true false`, `OpenHelp true false 钓鱼` and `OpenHelp true false 抓蛊虫` (the two help pages, which are
 the textures `fishjiaocheng` and `guchongjiaocheng`; drag inside the page to scroll it).
+
+Fishing, gu catching and the dice table (round 11). Their logic classes are no Unity components, so `call` and
+`get` cannot find them by themselves: `probe watch <Class> <Method>` (or `probe block`, which also stops the
+method from running; only for methods that return nothing) remembers the object once the method has run, and
+`call <Class> <method>` then works on it. Properties are reached as `call <Class> get__X` / `set__X <value>`.
+
+- Fishing: `lua AwardItem('木钓竿',5)`, `lua AwardItem('蚯蚓鱼饵',5)` (more: 紫竹钓竿, 竹钓竿, 粗铁钓竿, 奇珍鱼饵,
+  混合鱼饵, 米虫鱼饵), then `probe block FishGoUILogicResident OnExitCollider` (the screen closes itself at once
+  when the player is not at a pond), `call SaveFishData OnShowFish`, wait 3 s, `call FishGoUILogicResident
+  OpenGamePanel`. Rod label (560,98), Lure label (480,156), Start (970,557). A catch without playing:
+  `call FishGoUILogicResident set__HPSpeedReduce -3`; the stun prompt: `call FishGoUILogicResident SetJump true`.
+- Gu catching: `lua AwardItem('蜂蜜虫饵',10)`, `open gu 3` (three kinds of gu at equal odds), wait 3 s. The bait
+  list is filled by `call BeetleCatchUILogicResident GetEatItem` (after a `probe watch BeetleCatchUILogicResident
+  OnClickFood` and a click on the bait label at (440,195)). `call BeetleCatchUILogicResident RendererCatchTip`
+  fills the prompt, `uishow ResultPanel<AmbrosiaBeetleCatch/ResultPanel>` shows the result panel. After
+  `ToClose` the screen does not open again until the game is started again. The real catching places are
+  switched off by a task condition and do nothing.
+- The dice table: `lua GoOtherMap('息宁城')`, wait 12 s, `open gamble 5000`, `lua AwardItem('铜钱', 5000)` for
+  coins to bet. Small plate (530,380), Big plate (1390,370), a number (1050,245), "Place Your Bets!" (958,938),
+  then a click on the die to go on.
+- `near <object>` puts the player in the middle of an object's first 2D collider.
+
+`tools/export_art_sources.py` also writes the pictures of the `Gamble` package; the plates are drawn by
+`plate()` in `tools/build_art.py`, which takes the brush character out by growing from the middle of the disc.
 
 Items in a battle (round 9): an item's data name is not its shown name; it often has a number in front and its
 use behind, for example `lua AwardItem('5大力丸', 3)`, `'1金疮药回春气血'`, `'1止血丹治疗流血'`, `'3安神丹治疗疯狂'`,

@@ -482,6 +482,46 @@
       "path": "<Common/ListItemTagShop> > title",
       "group": "panel-tabs",
       "note": "See ListItemTagOwn"
+    },
+    {
+      "path": "<FishGo/FishItemBtn> > title",
+      "x": 0, "width": 520, "singleLine": true, "group": "fish-items",
+      "note": "Rod: and Lure: with a long name (Purple Bamboo Fishing Rod) shrank in a 290 px box, each to its own size; there is room to the right"
+    },
+    {
+      "path": "<FishGo/ListItemItem> > title",
+      "group": "fish-list",
+      "note": "Rods and lures to pick from: a long name shrank more than a short one beside it; one text size for the list"
+    },
+    {
+      "path": "<FishGo/KeyTip> > Tip",
+      "x": -124, "width": 420, "autoSize": "Shrink", "singleLine": true, "align": "center",
+      "note": "The stun prompt grew to the right from its Chinese place and stood off the middle of the pond"
+    },
+    {
+      "path": "<AmbrosiaBeetleCatch/CatchCom> > n18",
+      "x": 1380,
+      "note": "Countdown grew to the right from its Chinese place and ran over the frame; its right end stays where the Chinese one was"
+    },
+    {
+      "path": "<AmbrosiaBeetleCatch/KeyTip> > Key",
+      "x": -264, "width": 1000, "autoSize": "Shrink", "singleLine": true, "align": "center",
+      "note": "Press Left Mouse to catch, Mouse to move the shadow: 878 px from the Chinese start, out of the frame at the right; now in the middle of the frame"
+    },
+    {
+      "path": "<AmbrosiaBeetleCatch/ResultPanel> > n3",
+      "x": 810, "width": 300, "autoSize": "Shrink", "singleLine": true, "align": "center",
+      "note": "Captured grew to the right and stood off the middle of its panel"
+    },
+    {
+      "path": "<Gamble/Panel1> > T1",
+      "x": 25, "width": 450, "autoSize": "Shrink", "singleLine": true, "align": "center",
+      "note": "Bet on Small: was cut after 169 px (a fixed box made for six Chinese characters); the panel is 500 wide"
+    },
+    {
+      "path": "<Gamble/Panel1> > T1",
+      "whenText": "Large", "text": "Big",
+      "note": "The plate the bet is on reads BIG (the game is big or small); the word elsewhere is Large. Here it is a value put into the heading"
     }
   ]
 }

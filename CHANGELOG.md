@@ -15,7 +15,7 @@ First complete pass, for game version 1.16.
   a bundled Latin font (Alegreya), layout rules as data, and a compatibility report at every start.
   Story lines whose highlighted names the game colours before it asks for the text (501 lines) are
   found by their shape and keep the game's colours.
-- Pictures: 29 pictures with Chinese painted in (27 until round 10, then the two help pages) are drawn again in English by `tools/build_art.py`
+- Pictures: 34 pictures with Chinese painted in (27 until round 10, then the two help pages, then the five of the dice table) are drawn again in English by `tools/build_art.py`
   and put in place while the game runs (`src/BS_UI_EN/Art.cs`): the 21 tutorial hint boxes
   (keyboard, PlayStation and Xbox), the hour dial and the large clock (clock times: 12, 2, 4 ... on the
   dial, Midnight, 2 AM ... Noon on the large clock), and the tags on the martial arts page. The game's files are not changed.
@@ -87,7 +87,19 @@ First complete pass, for game version 1.16.
   the size of Items and Wait. Two wordings: the heading after a retreat was "Evade" and is "Tactical
   Retreat"; the settings said "Overwhelming Victory:" for what the battle heading calls "Crushing
   Victory", now "Crushing Victory:" in both (the editor's wording). New dev command `uishow`.
-- Layout: 95 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Round 11 (2026-11-29): fishing, catching gu insects and the dice table, all three opened from
+  code and played. Fishing: the chosen lure read as its Chinese name with a count ("Lure: Earthworm
+  Bait (1)" now), a catch's weight had the Chinese unit ("11 jin" now), the prompt to stun the fish
+  stood off the middle, and the Rod and Lure labels and the list of rods each have one text size.
+  Catching gu: the chosen bait's label was Chinese and reads "Bait: Honey Bug Bait ×2" (was to be
+  "Use Bug Bait: ..."; the shorter wording is the editor's, and the help page's label follows it),
+  "Countdown" stays inside its frame, the catch prompt and "Captured" stand in the middle. The dice
+  table: the Big and Small plates were pictures and read BIG and SMALL now (five pictures, 34 in
+  all), the heading "Bet on 'Small':" was cut after four letters, it says Big where the general
+  word is Large, and "Not enough Copper Coins" has its plural. A layout rule with `whenText` now
+  also rewords a value the game puts into a text. New dev commands: `probe block`, `near`,
+  `open gu`, `open gamble`; `call` reaches a screen's logic class once `probe` has seen it.
+- Layout: 103 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
@@ -95,7 +107,7 @@ First complete pass, for game version 1.16.
 Known gaps:
 - 105 story lines (scenes s1316 to s1318) are still Chinese.
 - Pictures with Chinese painted in that are not redrawn: the title logo, the trigram names on the
-  martial arts page, the Big and Small plates of the gambling game, and whatever the maps carry
+  martial arts page, and whatever the maps carry
   (about 15,000 textures are not reviewed). The opening film's subtitles.
 - Seven batches (735 lines of game data and recipe names) were translated but have no saved review.
 - In the game the check went as far as the first talk in the village, and one battle started from a
@@ -104,9 +116,10 @@ Known gaps:
   Round 9 added items and buffs in a battle, round 10 the Retreat button and the help pages.
   Not looked at: an item with two or more clauses in the battle log (the patterns are checked only
   outside the game), a retreat carried out and the headings "Crushing Victory" and "Tactical
-  Retreat" on a real result (their widths are measured), the beetle battle and catching, fishing,
-  the gambling game, and most maps. On the gu catching screen the bait label is longer in English
-  than the place before its two arrows; whether they meet is not seen.
+  Retreat" on a real result (their widths are measured), the beetle battle, and most maps. Round 11
+  played fishing, gu catching and the dice table from code; not seen there: gu insects on the
+  catching screen and a cell with a caught one (none came in the forced run), the item button of
+  the dice table, and the prompts with a controller.
 - The game's text engine only wraps after a space. A word that follows a bracket or a hyphen is not
   a word to it and can be cut in two at a line end ("(" at the end of one line, "Self)" on the next).
   Shrinking boxes are guarded against it (SizeMatch), boxes that grow in height by the word-wrap

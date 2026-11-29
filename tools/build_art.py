@@ -93,6 +93,7 @@ def tutorials():
 # Help pages (fishing, catching gu insects): each is one tall picture of the game's own screens with notes painted in.
 # The Chinese letters are taken out and English is drawn in their place.
 NOTE, SMALL = 18, 15          # one size for the notes, one for the small labels of the pictured screen
+GAMBLE_SIZE = 50              # the words on the plates of the dice table, one size for both
 NOTE_STEP = 25                # line step of a note
 # Each entry: kind, box of the Chinese (x0, y0, x1, y1), then what is drawn there.
 #   small  a label of the pictured screen, light grey: text, "l" or "r" (which edge of the box it keeps)
@@ -120,13 +121,12 @@ HELP_PAGES = {
         ("note", (290, 1784, 406, 1814), ["Left-click to stun the fish"], 348, None),
     ],
     "guchongjiaocheng": [
-        ("move", (178, 10, 210, 52), 52),
-        ("small", (14, 20, 176, 46), "Use Bug Bait: Honey Bug Bait ×2", "l"),
+        ("small", (14, 20, 176, 46), "Bait: Honey Bug Bait ×2", "l"),
         ("note", (24, 100, 176, 164), ["Pick a suitable bait.", "The arrows change", "the amount."], 98, 104),
         ("small", (616, 50, 688, 72), "Countdown", "r"),
         ("note", (520, 108, 672, 168), ["More bait means a", "longer countdown."], 597, 112),
         ("note", (322, 234, 378, 266), ["Start"], 350, None),
-        ("small", (14, 490, 186, 516), "Use Bug Bait: Honey Bug Bait ×10", "l"),
+        ("small", (14, 490, 186, 516), "Bait: Honey Bug Bait ×10", "l"),
         ("small", (616, 526, 688, 550), "Countdown", "r"),
         ("note", (12, 792, 182, 890),
          ["Put the round shadow", "over gu insects and", "left-click. One click", "can catch several."], 90, 794),
@@ -464,6 +464,56 @@ class Art:
                         self.line(img, words, size, 700, white, mid, top + i * NOTE_STEP, "c", stroke=1)
         return img.convert("RGB")
 
+    # ---- gambling table ------------------------------------------------------------------------
+
+    def plate(self, img, centre, radius, word, size):
+        """Take the character out of a round plate and write the word there, with the character's own edge colour."""
+        a = np.asarray(img.convert("RGB")).astype(np.float32)
+        h, w = a.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w]
+        far = (xx - centre[0]) ** 2 + (yy - centre[1]) ** 2
+        disc = far <= radius ** 2
+        sat = a.max(axis=2) - a.min(axis=2)
+        ink = disc & ((a.mean(axis=2) < 95) | (sat > 45))
+        # The character is the ink joined to the middle of the plate; the plate's own rim line is ink too and stays.
+        glyph = ink & (far <= (radius * 0.62) ** 2)
+        while True:
+            grown = (np.asarray(Image.fromarray((glyph * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 0) & ink
+            if grown.sum() == glyph.sum():
+                break
+            glyph = grown
+        edge = glyph & (sat > 60)
+        colour = tuple(int(v) for v in np.median(a[edge], axis=0)) if edge.sum() > size * 4 else None
+        # The coloured edge of a lit character reaches a little past the plate's middle; grey rim lines have no colour.
+        glyph |= (far <= (radius * 1.15) ** 2) & (sat > 60)
+        m = np.asarray(Image.fromarray((glyph * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0
+        keep = ((far <= (radius * 1.15) ** 2) & ~m & ~ink).astype(np.float32)
+        blur = max(6, radius // 5)
+        soft = lambda arr: np.asarray(Image.fromarray(arr.astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))).astype(np.float32)
+        fill = soft(a * keep[..., None]) / np.maximum(soft(keep * 255) / 255.0, 0.02)[..., None]
+        rgb = np.where(m[..., None], np.clip(fill, 0, 255), a).astype(np.uint8)
+        out = Image.merge("RGBA", (*Image.fromarray(rgb).split(), img.getchannel("A")))
+        f = self.font(size * SS, 800)
+        stroke = max(2, size // 14) if colour else 0
+        l, t, r, b = f.getbbox(word, stroke_width=stroke * SS)
+        lay = Image.new("RGBA", (r - l + 4 * SS, b - t + 4 * SS), (0, 0, 0, 0))
+        ImageDraw.Draw(lay).text((2 * SS - l, 2 * SS - t), word, font=f, fill=(16, 16, 16, 255),
+                                 stroke_width=stroke * SS, stroke_fill=(colour + (255,)) if colour else None)
+        lay = lay.resize((lay.width // SS, lay.height // SS), Image.LANCZOS)
+        out.alpha_composite(lay, (round(centre[0] - lay.width / 2), round(centre[1] - lay.height / 2)))
+        return out
+
+    def gamble(self):
+        """The Big and Small plates of the dice table: on the table picture, and as the lit pictures laid over it."""
+        for item, word in (("UI_Bet_Item_da_1", "BIG"), ("UI_Bet_Item_da_2", "BIG"),
+                           ("UI_Bet_Item_xiao1", "SMALL"), ("UI_Bet_Item_xiao2", "SMALL")):
+            row, src = self.sprite("Gamble", item)
+            yield row, self.plate(src, (src.width / 2, src.height / 2), 96, word, GAMBLE_SIZE)
+        row, table = self.sprite("Gamble", "UI_Bet_background1")      # drawn at twice its size in the game
+        for centre, word in (((146, 130), "SMALL"), ((576, 125), "BIG")):
+            table = self.plate(table, centre, 48, word, GAMBLE_SIZE // 2)
+        yield row, table
+
     # ---- all -----------------------------------------------------------------------------------
 
     def build(self):
@@ -481,6 +531,8 @@ class Art:
             self.save(img, "fgui", "CommonPictures", f"{row['id']}.png"); n += 1
         for name, ops in HELP_PAGES.items():
             self.save(self.help_page(name, ops), "textures", f"{name}.png"); n += 1
+        for row, img in self.gamble():
+            self.save(img, "fgui", "Gamble", f"{row['id']}.png"); n += 1
         return n
 
 

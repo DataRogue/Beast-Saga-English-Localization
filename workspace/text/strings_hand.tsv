@@ -216,3 +216,5 @@
 24时辰	48 hours
 # Sort choice of the gu screen; the same stat is Poison Affinity in the tooltip.
 毒性	Poison
+# Shown when a bet is more than the coins in the pack; the pattern alone gave Not enough Copper Coin.
+铜钱不足	Not enough Copper Coins

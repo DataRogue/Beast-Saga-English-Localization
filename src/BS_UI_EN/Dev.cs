@@ -32,6 +32,10 @@ namespace BeastSagaEN
     ///   uiset &lt;path end&gt; = &lt;text&gt;    write a text into the boxes on screen whose path ends so (to try a layout)
     ///   sizes                         the groups of like text boxes that share one size (SizeMatch)
     ///   probe watch &lt;Type&gt; &lt;Method&gt;;  probe;  probe off   note the calls of a game method and their text arguments
+    ///   probe block &lt;Type&gt; &lt;Method&gt;   the method is not run until "probe off" (a screen that closes itself)
+    ///   uishow [path end]             hidden parts of the screen; with a path end, show them
+    ///   near &lt;name&gt;                   put the Player in the middle of an object's trigger
+    ///   open gu [n] | open gamble [coins]   the gu catching and gambling screens, with data that is in memory
     /// </summary>
     public class DevCommands : MonoBehaviour
     {
@@ -127,6 +131,51 @@ namespace BeastSagaEN
                     if (p.Length > 3) at.y += float.Parse(p[3], System.Globalization.CultureInfo.InvariantCulture);
                     what.transform.position = at;
                     Say(PathOf(what.transform) + " now at " + at.ToString());
+                    return;
+                }
+                case "open":
+                {
+                    // Opens a minigame screen whose data objects "call" cannot build:
+                    //   open gu [n]          gu catching, with the first n kinds of gu insect that are in memory (3)
+                    //   open gamble [coins]  gambling, at the first gambling table that is in memory (1000)
+                    var ui = UnityEngine.Object.FindObjectOfType<OpenUIManager>();
+                    if (ui == null) { Say("no OpenUIManager"); return; }
+                    var p = arg.Split(' ');
+                    int num = p.Length > 1 && int.TryParse(p[1], out var parsed) ? parsed : -1;
+                    if (p[0] == "gu")
+                    {
+                        var kinds = Resources.FindObjectsOfTypeAll<ChongDataSet>();
+                        var pro = new Il2CppSystem.Collections.Generic.Dictionary<ChongDataSet, float>();
+                        foreach (var kind in kinds) { if (pro.Count >= (num > 0 ? num : 3)) break; pro[kind] = 1f; }
+                        if (pro.Count == 0) { Say("no gu insect data in memory"); return; }
+                        var place = UnityEngine.Object.FindObjectOfType<CatchChongPlace>();
+                        ui.OpenBeetleCatch(true, false, pro, place != null ? place.gameObject : ui.gameObject);
+                        Say("gu catching opened with " + pro.Count + " of " + kinds.Length + " kinds");
+                        return;
+                    }
+                    if (p[0] == "gamble")
+                    {
+                        var tables = Resources.FindObjectsOfTypeAll<SaveGambleData>();
+                        if (tables == null || tables.Length == 0) { Say("no gambling table in memory: go to a map that has one first"); return; }
+                        ui.OpenGamble(true, false, tables[0]._DataSet, num > 0 ? num : 1000, tables[0].gameObject);
+                        Say("gambling opened at " + tables[0].name);
+                        return;
+                    }
+                    Say("open gu [n] | open gamble [coins]");
+                    return;
+                }
+                case "near":
+                {
+                    // Puts the Player in the middle of an object's trigger (its transform is often far from it),
+                    // so that the game sees the Player inside: a pond, a gu place, a gambling table.
+                    GameObject what = ObjectNamed(arg.Trim()), player = ObjectNamed("Player");
+                    if (what == null || player == null) { Say("no such object"); return; }
+                    var at = what.transform.position;
+                    var cols = what.GetComponents<Collider2D>();
+                    if (cols != null && cols.Length > 0) { var c = cols[0].bounds.center; at.x = c.x; at.y = c.y; }
+                    at.z = player.transform.position.z;
+                    player.transform.position = at;
+                    Say("Player now at " + at.ToString() + " (" + (cols == null ? 0 : cols.Length) + " triggers on " + what.name + ")");
                     return;
                 }
                 case "parent":
@@ -368,8 +417,10 @@ namespace BeastSagaEN
             {
                 if (mi.Name != parts[1] || mi.GetParameters().Length != raw.Length) continue;
                 if (!Convert(mi.GetParameters(), raw, out var args)) continue;
-                object inst = mi.IsStatic ? null : InstanceOf(t);
-                if (!mi.IsStatic && inst == null) { Say("no object of type " + parts[0]); return; }
+                // A type that is no Unity component (a screen's logic class) is reached through "probe":
+                // the object whose watched or blocked method ran last.
+                object inst = mi.IsStatic ? null : (InstanceOf(t) ?? Probe.LastOf(t));
+                if (!mi.IsStatic && inst == null) { Say("no object of type " + parts[0] + " (for a class that is no component: probe watch one of its methods first)"); return; }
                 var r = mi.Invoke(inst, args);
                 if (r is Il2CppSystem.Collections.IEnumerator routine && inst is MonoBehaviour mb) { mb.StartCoroutine(routine); Say("routine started"); }
                 else Say("returned " + (mi.ReturnType == typeof(void) ? "(nothing)" : Show(r)));
@@ -477,6 +528,7 @@ namespace BeastSagaEN
     /// Dev only: notes every call of a game method with its text arguments, to learn what a screen does
     /// (which method filters a list when a text is typed into its Search box, and with what).
     ///   probe watch Type Method   start noting;   probe   what was noted since the last look;   probe off
+    ///   probe block Type Method   as watch, and the method (one that returns nothing) is not run until "probe off"
     /// </summary>
     internal static class Probe
     {
@@ -486,32 +538,39 @@ namespace BeastSagaEN
 
         public static string Run(string arg)
         {
-            if (arg == "off") { var r = Report(); if (_h != null) _h.UnpatchSelf(); _h = null; return r + "\nprobe off"; }
-            if (arg.StartsWith("watch ", StringComparison.Ordinal)) return Watch(arg.Substring(6).Trim());
+            if (arg == "off") { var r = Report(); if (_h != null) _h.UnpatchSelf(); _h = null; Seen.Clear(); return r + "\nprobe off"; }
+            if (arg.StartsWith("watch ", StringComparison.Ordinal)) return Watch(arg.Substring(6).Trim(), false);
+            if (arg.StartsWith("block ", StringComparison.Ordinal)) return Watch(arg.Substring(6).Trim(), true);
             return Report();
         }
 
-        static string Watch(string arg)
+        static string Watch(string arg, bool block)
         {
             var p = arg.Split(' ');
-            if (p.Length < 2) return "probe watch <Type> <Method>";
+            if (p.Length < 2) return "probe watch|block <Type> <Method>";
             var t = typeof(GameDialogueHelper).Assembly.GetType(p[0]);
             if (t == null) return "no type " + p[0];
             if (_h == null) _h = new HarmonyLib.Harmony("bs_ui_en.probe");
-            var pre = new HarmonyLib.HarmonyMethod(typeof(Probe).GetMethod(nameof(WatchPre), BindingFlags.Static | BindingFlags.NonPublic));
+            var pre = new HarmonyLib.HarmonyMethod(typeof(Probe).GetMethod(block ? nameof(BlockPre) : nameof(WatchPre), BindingFlags.Static | BindingFlags.NonPublic));
             var sb = new StringBuilder();
             foreach (var m in t.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
             {
                 if (m.Name != p[1]) continue;
-                try { _h.Patch(m, prefix: pre); sb.AppendLine("watching " + t.Name + "." + m.Name + "/" + m.GetParameters().Length); }
+                if (block && m.ReturnType != typeof(void)) { sb.AppendLine("not blocked (it returns a value): " + m.Name); continue; }
+                try { _h.Patch(m, prefix: pre); sb.AppendLine((block ? "blocking " : "watching ") + t.Name + "." + m.Name + "/" + m.GetParameters().Length); }
                 catch (Exception e) { sb.AppendLine("could not watch " + m.Name + ": " + (e.InnerException ?? e).Message); }
             }
             return sb.Length == 0 ? "no method " + p[1] : sb.ToString();
         }
 
-        static void WatchPre(MethodBase __originalMethod, object[] __args)
+        static readonly Dictionary<Type, object> Seen = new Dictionary<Type, object>();
+
+        public static object LastOf(Type t) => Seen.TryGetValue(t, out var o) ? o : null;
+
+        static void WatchPre(MethodBase __originalMethod, object[] __args, object __instance)
         {
             _watched++;
+            if (__instance != null) Seen[__originalMethod.DeclaringType] = __instance;
             var sb = new StringBuilder(__originalMethod.DeclaringType.Name + "." + __originalMethod.Name + "(");
             if (__args != null)
                 for (int i = 0; i < __args.Length; i++)
@@ -519,6 +578,14 @@ namespace BeastSagaEN
             string key = sb.Append(')').ToString();
             if (Calls.TryGetValue(key, out var n)) Calls[key] = n + 1;
             else if (Calls.Count < 80) Calls[key] = 1;
+        }
+
+        // The game's method is not run at all: for a screen that closes itself when the Player is not where
+        // the game expects (the fishing screen away from its pond). Until "probe off".
+        static bool BlockPre(MethodBase __originalMethod, object[] __args, object __instance)
+        {
+            WatchPre(__originalMethod, __args, __instance);
+            return false;
         }
 
         static string Report()

@@ -17,7 +17,7 @@ import fgui
 from fgui import Buf
 
 OUT = P.BASE_REF / "art"
-PACKAGES = ["CommonPictures", "Main", "TImeFastForward"]
+PACKAGES = ["CommonPictures", "Main", "TImeFastForward", "Gamble"]
 # Each help page is one texture in an asset bundle of the same name.
 HELP = ["fishjiaocheng", "guchongjiaocheng"]
 
