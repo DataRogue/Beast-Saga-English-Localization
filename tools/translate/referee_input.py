@@ -5,7 +5,8 @@
     python referee_input.py apply <chunks dir> <out dir> <final.tsv>
         -> final.tsv: chunk, n, key, zh, en, source (T = translator, R = reviewer, X = referee's own line)
 A line the reviewer passed keeps the translator's English. A disputed line with no ruling yet keeps
-the reviewer's English and is marked R?.
+the reviewer's English and is marked R?. Ruling files are read in name order and a later one wins; an "X"
+ruling also applies to a line the reviewer passed (used by the name harmonizing pass).
 """
 import glob
 import json
@@ -49,7 +50,7 @@ def collect(chunks, out, batch):
 
 def apply(chunks, out, final):
     rulings = {}
-    for path in glob.glob(os.path.join(out, "referee_out_*.json")):
+    for path in sorted(glob.glob(os.path.join(out, "referee_out_*.json"))):  # a later file wins
         for it in json.load(open(path, encoding="utf-8"))["items"]:
             rulings[(it["chunk"], it["n"])] = it
     count = {"T": 0, "R": 0, "X": 0, "R?": 0, "ok": 0}
@@ -69,6 +70,9 @@ def apply(chunks, out, final):
                     elif ruling["pick"] == "X":
                         en, src = ruling["en"], "X"
                     count[src] += 1
+                elif (chunk["chunk"], n) in rulings and rulings[(chunk["chunk"], n)]["pick"] == "X":
+                    en, src = rulings[(chunk["chunk"], n)]["en"], "X"   # a consistency ruling on a line nobody disputed
+                    count["X"] += 1
                 else:
                     count["ok"] += 1
                 f.write("\t".join([chunk["chunk"], str(n), line["key"], esc(line["zh"]), esc(en), src]) + "\n")

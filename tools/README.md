@@ -59,3 +59,14 @@ Animal family names are written as the English animal word (owner ruling, 2026-1
 Several chunks per agent run: `batch.py make translate|review <name> ...` writes one input file with the house card and the chunks (for review also the translator's lines and the term check), the agent answers in one JSON file, and `batch.py check` splits it into the usual per-chunk result files and checks each. Briefs: `card/prompt_translate_batch.md`, `card/prompt_review_batch.md`. Measured on nine pilot chunks at three per run: about 52,000 tokens per chunk for translate plus review, against about 139,000 one chunk per run.
 
 Known gaps: ordinary place words carried as map labels need their own glossary category; the glossary has no `alt` forms yet, so the term check also questions good wordings; family names that only hint at the animal (藏, 金, 竹, 松 and others) stay pinyin until the kind is checked against the art; larger batches than three are untested.
+
+## Full run (step 3)
+
+- `translate/full_chunks.py` cuts the whole game into `base_ref/run/chunks/` and `base_ref/run/manifest.tsv`
+  (stage 1 character names, 2 game data, 3 quests, interface and books, 4 story).
+- `translate/plan_batches.py <manifest.tsv> <batches.tsv>` groups chunks into runs (about three chunks each).
+- `translate/run.py prep translate|review <first> <last>`, `todo <role> [stage]`, `status` drive the runs from
+  `batches.tsv` in a work folder that holds `cj/ ct/ settled/ out/ prompts/ card/`.
+- After a stage: `referee_input.py collect/apply`, then `check_names.py` (a name must carry the English of a shorter
+  name it contains) and `harmonize_input.py` (sibling names listed together for one referee pass), then
+  `feed_glossary.py <final.tsv> <proposals.tsv>` so later stages get the names as settled English.
