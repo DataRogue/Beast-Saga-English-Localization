@@ -12,3 +12,7 @@
 指法 (\d+)	Finger $1
 # Skill name and level on the attributes page (刀法 1). Left alone when the name has no English.
 ([\u4e00-\u9fff]{1,6}) (\d+)	{{1}} $2
+# Attribute tooltips: the game writes the value, then the explanation in brackets.
+(\d+(?:\.\d+)?%?) \((.+)\)	$1 ({{2}})
+# Weapon art tooltip: level and experience, then the explanation with the art's name put in.
+(\d+)级\s+经验:(\d+)/(\d+)\n使用相应的武功时，如果(.+?)等级高于敌人的(.+?)等级，\n则可增加对敌人造成的伤害，反之则减少对敌人造成的伤害。	Level $1   EXP: $2/$3\nWhen using the matching martial art, if your {{4}} level is higher than the enemy's, you deal more damage to the enemy; if lower, you deal less damage.

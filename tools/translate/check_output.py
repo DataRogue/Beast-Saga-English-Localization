@@ -33,7 +33,14 @@ def problems(zh, en):
     m = WIDE.search(TAG.sub("", en).replace("—", ""))
     if m:
         out.append("full-width punctuation " + m.group())
-    if en != en.strip():
+    # A text may begin or end with line breaks (the game pads some labels that way): the English keeps
+    # exactly those, and has no other space at its ends.
+    za, zb = len(zh) - len(zh.lstrip("\n")), len(zh) - len(zh.rstrip("\n"))
+    ea, eb = len(en) - len(en.lstrip("\n")), len(en) - len(en.rstrip("\n"))
+    core = en.strip("\n")
+    if (za, zb) != (ea, eb):
+        out.append(f"line breaks at the ends: Chinese {za} before and {zb} after, English {ea} and {eb}")
+    elif core != core.strip():
         out.append("leading or trailing space")
     return out
 

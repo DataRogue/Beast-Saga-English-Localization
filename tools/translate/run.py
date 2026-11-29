@@ -64,7 +64,7 @@ def todo(role, stage=None):
 
 
 def status():
-    for stage in "1234":
+    for stage in "12345":
         bs = [b for b in batches() if b[1] == stage]
         print("stage", stage, "runs", len(bs), "translated", sum(done("translate", b[2]) for b in bs),
               "reviewed", sum(done("review", b[2]) for b in bs))
