@@ -1,0 +1,27 @@
+# file	set	stands for	colour	source icon (game-icons.net)	author
+sect_wuzi	sect	Wuzi Temple	#f0983a	lorc/lotus	Lorc
+sect_kunlun	sect	Kunlun Divine Cult	#5fd0c0	lorc/peaks	Lorc
+sect_requital	sect	Requital Manor	#e05555	lorc/crossed-sabres	Lorc
+sect_podao	sect	Podao Heavenly Palace	#b48cf2	delapouite/pagoda	Delapouite
+sect_qiongkong	sect	Qiongkong Sect	#6fc3f0	lorc/cloud-ring	Lorc
+sect_bailing	sect	Bailingyu	#8fd16a	lorc/dove	Lorc
+sect_huangyu	sect	Huangyu Valley	#f2d15c	lorc/feather	Lorc
+sect_jianghu	sect	Jianghu	#a9b4c2	lorc/waves	Lorc
+kind_internal	kind	Internal Skill	#6fd3e8	lorc/meditation	Lorc
+kind_qinggong	kind	Qinggong	#9be07a	lorc/wingfoot	Lorc
+kind_ultimate	kind	Ultimate Art	#f2c84b	lorc/explosion-rays	Lorc
+kind_saber	kind	Saber Technique	#ee7b4d	lorc/curvy-knife	Lorc
+kind_sword	kind	Sword Technique	#8fb4ff	lorc/broadsword	Lorc
+kind_fist	kind	Fist Technique	#e56060	lorc/fist	Lorc
+kind_staff	kind	Staff Technique	#c99c5e	delapouite/bo	Delapouite
+kind_leg	kind	Leg Technique	#d98ad6	delapouite/leg	Delapouite
+kind_whip	kind	Whip Technique	#b08cff	lorc/whip	Lorc
+kind_palm	kind	Palm Technique	#f0a53c	lorc/hand	Lorc
+kind_finger	kind	Finger Technique	#5fd0a8	lorc/pointing	Lorc
+kind_sound	kind	Demonic Sound	#e86aa0	delapouite/sound-on	Delapouite
+element_metal	element	Metal	#e6e2d3	lorc/metal-bar	Lorc
+element_wood	element	Wood	#6fbf5f	lorc/oak	Lorc
+element_water	element	Water	#4fa8ee	lorc/drop	Lorc
+element_fire	element	Fire	#ef5b3c	sbed/fire	Sbed
+element_earth	element	Earth	#c9a15a	lorc/rock	Lorc
+element_none	element	None	#8a8a8a	sbed/cancel	Sbed

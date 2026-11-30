@@ -13,6 +13,8 @@ obj/
 # Full-run output keyed on game text: untracked for the same reason
 /workspace/text/strings_run*.tsv
 # Pictures redrawn from the game's own art (tools/build_art.py makes them again)
-/workspace/art/
+/workspace/art/*
+# ... but not the badge icons: they are not the game's art (tools/build_badges.js, SOURCES.tsv)
+!/workspace/art/badges/
 # Packaged zips
 /release/dist/

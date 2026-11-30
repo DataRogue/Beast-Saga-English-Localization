@@ -436,7 +436,16 @@ First complete pass, for game version 1.16.
   time; my moves no longer go into that memory (`_gearLocked`). Seen on item, case file, manual
   (shop), equipment, martial art, stance and internal skill panels, pinned and beside the mouse.
   Not changed: a letter or case file page (its text list keeps the game's height).
-- Layout: 161 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Icons in the round badges (2026-11-30, on the owner's word: "make an Icon for all of these stats
+  with an associated color and just use that (with a tooltip of course)"): the badge for a martial
+  art's sect, kind and element shows a picture in its own colour instead of three letters, in the
+  lists, the detail panels and the shop; the full name still shows on hover. 26 pictures in
+  `art/badges` (8 sects, 12 kinds, 6 elements), made by `tools/build_badges.js` from the icons
+  and colours named in `workspace/art/badges/SOURCES.tsv`. The icons are from Game-icons.net
+  (CC BY 3.0; credited in THIRD_PARTY_NOTICES.txt). `Badge.cs` (feature "badge-icons"), rule
+  fields `icons` and `iconSize`. The box keeps its three letters, not drawn; a badge whose picture
+  is missing shows them again. Which icon and colour stands for what is the mod's choice.
+- Layout: 162 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).

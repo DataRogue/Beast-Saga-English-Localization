@@ -62,6 +62,8 @@ namespace BeastSagaEN
             public string put { get; set; }         // ... and what stands there instead
             public Dictionary<string, string> words { get; set; }   // whole texts on their way in and what stands there instead (a set of badges)
             public Dictionary<string, string> tips { get; set; }    // for the same texts: the whole name, shown while the mouse is on the box
+            public Dictionary<string, string> icons { get; set; }   // for the same texts: a picture of art/badges shown instead of the word
+            public float? iconSize { get; set; }                    // the picture's side, in the measure of the component the box lies in
             public float? parentHeight { get; set; } // the height of the panel the box lies in (a scroll area that shows too few lines)
             public float? listHeight { get; set; }  // the list around the box's item grows with its items, up to this height
             public string[] endBefore { get; set; } // while one of these boxes beside it shows, the box ends left of it
@@ -436,10 +438,10 @@ namespace BeastSagaEN
                     if (shown == null || !r.words.TryGetValue(shown, out var word))
                     {
                         // another text in a box that had a badge: its name no longer fits
-                        if (r.tips != null && Tip.Has(box) && shown != null && !r.words.ContainsValue(shown))
+                        if (r.tips != null && (Tip.Has(box) || Badge.Has(box)) && shown != null && !r.words.ContainsValue(shown))
                         {
                             if (path == null) path = Hooks.PathOf(box);
-                            if (path.EndsWith(r.path, StringComparison.Ordinal)) Tip.Mark(box, null);
+                            if (path.EndsWith(r.path, StringComparison.Ordinal)) { Tip.Mark(box, null); Badge.Clear(box); }
                         }
                         continue;
                     }
@@ -447,6 +449,7 @@ namespace BeastSagaEN
                     if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
                     other = word;
                     if (r.tips != null) Tip.Mark(box, r.tips.TryGetValue(shown, out var name) ? name : null);
+                    if (r.icons == null || !r.icons.TryGetValue(shown, out var icon) || !Badge.Set(box, icon, r.iconSize ?? 0f)) Badge.Clear(box);
                     return true;
                 }
                 if (r.breakOver.HasValue)

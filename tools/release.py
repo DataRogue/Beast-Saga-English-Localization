@@ -120,6 +120,9 @@ def sources():
     art = REPO / "workspace" / "art"
     for f in sorted(art.rglob("*.png")):
         want["art/" + f.relative_to(art).as_posix()] = f
+    sources = art / "badges" / "SOURCES.tsv"      # the icon and colour behind each badge picture
+    if sources.exists():
+        want["art/badges/SOURCES.tsv"] = sources
     return want
 
 
@@ -136,7 +139,7 @@ def plugin_files():
 def fingerprint(ship):
     """The same value the plugin writes into compat_report.txt as "files:": a SHA-256 over the name and
     SHA-256 of the DLL, layout.json, every text file, every picture and the font bundle it loads, sorted by name."""
-    names = sorted(rel for rel in ship if rel in ("BS_UI_EN.dll", "layout.json", "fonts/" + FONT) or rel.startswith("text/") or rel.startswith("art/"))
+    names = sorted(rel for rel in ship if rel in ("BS_UI_EN.dll", "layout.json", "fonts/" + FONT) or rel.startswith("text/") or (rel.startswith("art/") and rel.endswith(".png")))
     lines = "".join(f"{rel}:{sha256(ship[rel].read_bytes())}\n" for rel in names)
     return sha256(lines.encode("utf-8"))
 

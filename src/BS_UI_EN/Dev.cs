@@ -120,7 +120,7 @@ namespace BeastSagaEN
                 case "uitext": UiText(arg); return;
                 case "uishow": UiShow(arg); return;
                 case "baselines": Baselines(arg); return;
-                case "tips": Say("badges with a name: " + Tip.Count + "; shown " + Tip.Shown + " times; last: " + Tip.Last); return;
+                case "tips": Say("badges with a name: " + Tip.Count + "; shown " + Tip.Shown + " times; last: " + Tip.Last + "; badges with a picture: " + Badge.Count + " (" + Badge.Files + " files); last: " + Badge.Last); return;
                 case "sizes": Say(SizeMatch.Dump(arg != "all")); Say("line ends moved by word-wrap: " + Rewrap.Fixed); foreach (var w in Rewrap.Last) Say("  " + w); return;
                 case "probe": Say(Probe.Run(arg)); return;
                 case "uiset":

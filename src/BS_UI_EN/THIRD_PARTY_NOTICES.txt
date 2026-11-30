@@ -18,6 +18,19 @@ The pictures in art\ are the game's own pictures with their Chinese lettering dr
 (tutorial hint boxes, the hour dial, the tags on the martial arts page). The frames, boxes and button
 symbols in them are the game's art and belong to its makers. The English lettering is set in Alegreya.
 
+Badge icons
+-----------
+
+The pictures in art\badges\ (the round badges for a martial art's sect, kind and element) are icons from
+Game-icons.net (https://game-icons.net), used under the Creative Commons Attribution 3.0 licence
+(https://creativecommons.org/licenses/by/3.0/). Changes made: the black background is removed and each
+shape is filled with one colour. The icons, by author:
+
+  Lorc: broadsword, cloud-ring, crossed-sabres, curvy-knife, dove, drop, explosion-rays, feather,
+    fist, hand, lotus, meditation, metal-bar, oak, peaks, pointing, rock, waves, whip, wingfoot
+  Delapouite: bo, leg, pagoda, sound-on
+  Sbed: cancel, fire
+
 Mod loader
 ----------
 

@@ -185,6 +185,12 @@ last pass (list height needed and drawn, description height and room, how far th
 panel grew or, negative, shrank). To check a page change: pin an item, a case file and the item again; "grown by" must
 be the same both times.
 
+Badge icons (2026-11-30): a `words` rule may also carry "icons" (the same texts and the name of a picture in
+workspace/art/badges, without .png) and "iconSize". To change an icon or a colour, edit SOURCES.tsv in that folder and
+run `node tools/build_badges.js` (needs Node with playwright; it fetches the icon from the game-icons repository), then
+name any new author in src/BS_UI_EN/THIRD_PARTY_NOTICES.txt. `tips` in the dev file also counts the badges that show
+a picture.
+
 Signs on the maps (round 19): `python tools/build_signs.py` draws the English signs into `workspace/art/textures`
 (`--sheet staged/review/x.png` adds a before/after sheet, `--only a,b`, `--export a,b` fetches more of the game's
 pictures by texture name into `base_ref/art/signs`). Three tables in the tool: `SIGNS` (framed plaques: the panel

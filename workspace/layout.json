@@ -334,6 +334,7 @@
     {
       "path": "KFFive<Common/KFType> > title",
       "words": { "Metal": "Met", "Wood": "Woo", "Water": "Wat", "Fire": "Fir", "Earth": "Ear", "None": "Non" },
+      "icons": { "Metal": "element_metal", "Wood": "element_wood", "Water": "element_water", "Fire": "element_fire", "Earth": "element_earth", "None": "element_none" },
       "tips": { "Metal": "Five Elements: Metal", "Wood": "Five Elements: Wood", "Water": "Five Elements: Water", "Fire": "Five Elements: Fire", "Earth": "Five Elements: Earth", "None": "Five Elements: None" },
       "note": "Element badge of a manual: three letters like the sect and kind badges beside it, the full name on hover"
     },
@@ -415,24 +416,36 @@
     {
       "path": "KFS<Common/KFType> > title",
       "words": { "Wu": "Wuz", "Kun": "Kun", "Bi": "Req", "Break": "Pod", "Vault": "Qio", "Hundred": "Bai", "Sovereign": "Hua", "River": "Jia" },
+      "icons": { "Wu": "sect_wuzi", "Kun": "sect_kunlun", "Bi": "sect_requital", "Break": "sect_podao", "Vault": "sect_qiongkong", "Hundred": "sect_bailing", "Sovereign": "sect_huangyu", "River": "sect_jianghu" },
       "tips": { "Wu": "Wuzi Temple", "Kun": "Kunlun Divine Cult", "Bi": "Requital Manor", "Break": "Podao Heavenly Palace", "Vault": "Qiongkong Sect", "Hundred": "Bailingyu", "Sovereign": "Huangyu Valley", "River": "Jianghu" },
       "note": "Sect badge of a martial art. The game shows the first character of the sect's name; the run had translated each character by itself (River, Break, Vault, Hundred, Sovereign, Bi). Dmitri, 2026-11-30: the first three letters of each word, and the full name on hover. So the badge is the first three letters of the sect's English name (Wuzi, Kunlun, Requital, Podao, Qiongkong, Bailing, Huangyu, Jianghu), and tips holds the name shown while the mouse is on the ring"
     },
     {
+      "path": "<KungFu/NeiPanel> > KFS",
+      "words": { "Wu": "Wuz", "Kun": "Kun", "Bi": "Req", "Break": "Pod", "Vault": "Qio", "Hundred": "Bai", "Sovereign": "Hua", "River": "Jia" },
+      "icons": { "Wu": "sect_wuzi", "Kun": "sect_kunlun", "Bi": "sect_requital", "Break": "sect_podao", "Vault": "sect_qiongkong", "Hundred": "sect_bailing", "Sovereign": "sect_huangyu", "River": "sect_jianghu" },
+      "tips": { "Wu": "Wuzi Temple", "Kun": "Kunlun Divine Cult", "Bi": "Requital Manor", "Break": "Podao Heavenly Palace", "Vault": "Qiongkong Sect", "Hundred": "Bailingyu", "Sovereign": "Huangyu Valley", "River": "Jianghu" },
+      "iconSize": 32,
+      "note": "The sect ring beside the equipped internal skill is 46 px, the rings of the lists 40: a larger picture"
+    },
+    {
       "path": "KFS",
       "words": { "Wu": "Wuz", "Kun": "Kun", "Bi": "Req", "Break": "Pod", "Vault": "Qio", "Hundred": "Bai", "Sovereign": "Hua", "River": "Jia" },
+      "icons": { "Wu": "sect_wuzi", "Kun": "sect_kunlun", "Bi": "sect_requital", "Break": "sect_podao", "Vault": "sect_qiongkong", "Hundred": "sect_bailing", "Sovereign": "sect_huangyu", "River": "sect_jianghu" },
       "tips": { "Wu": "Wuzi Temple", "Kun": "Kunlun Divine Cult", "Bi": "Requital Manor", "Break": "Podao Heavenly Palace", "Vault": "Qiongkong Sect", "Hundred": "Bailingyu", "Sovereign": "Huangyu Valley", "River": "Jianghu" },
       "note": "The same badge in the martial arts lists"
     },
     {
       "path": "KFT<Common/KFType> > title",
       "words": { "Int.": "Int", "Qinggong": "Qin", "Ult.": "Ult", "Saber": "Sab", "Sword": "Swo", "Fist": "Fis", "Staff": "Sta", "Leg": "Leg", "Whip": "Whi", "Palm": "Pal", "Finger": "Fin", "Sound": "Sou" },
+      "icons": { "Int.": "kind_internal", "Qinggong": "kind_qinggong", "Ult.": "kind_ultimate", "Saber": "kind_saber", "Sword": "kind_sword", "Fist": "kind_fist", "Staff": "kind_staff", "Leg": "kind_leg", "Whip": "kind_whip", "Palm": "kind_palm", "Finger": "kind_finger", "Sound": "kind_sound" },
       "tips": { "Int.": "Internal Skill", "Qinggong": "Qinggong", "Ult.": "Ultimate Art", "Saber": "Saber Technique", "Sword": "Sword Technique", "Fist": "Fist Technique", "Staff": "Staff Technique", "Leg": "Leg Technique", "Whip": "Whip Technique", "Palm": "Palm Technique", "Finger": "Finger Technique", "Sound": "Demonic Sound" },
       "note": "Kind badge: three letters like the sect badges (no full stop), the full name on hover"
     },
     {
       "path": "KFT",
       "words": { "Int.": "Int", "Qinggong": "Qin", "Ult.": "Ult", "Saber": "Sab", "Sword": "Swo", "Fist": "Fis", "Staff": "Sta", "Leg": "Leg", "Whip": "Whi", "Palm": "Pal", "Finger": "Fin", "Sound": "Sou" },
+      "icons": { "Int.": "kind_internal", "Qinggong": "kind_qinggong", "Ult.": "kind_ultimate", "Saber": "kind_saber", "Sword": "kind_sword", "Fist": "kind_fist", "Staff": "kind_staff", "Leg": "kind_leg", "Whip": "kind_whip", "Palm": "kind_palm", "Finger": "kind_finger", "Sound": "kind_sound" },
       "tips": { "Int.": "Internal Skill", "Qinggong": "Qinggong", "Ult.": "Ultimate Art", "Saber": "Saber Technique", "Sword": "Sword Technique", "Fist": "Fist Technique", "Staff": "Staff Technique", "Leg": "Leg Technique", "Whip": "Whip Technique", "Palm": "Palm Technique", "Finger": "Finger Technique", "Sound": "Demonic Sound" }
     },
     {
