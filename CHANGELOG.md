@@ -165,6 +165,25 @@ First complete pass, for game version 1.16.
     ("Poison_Each stack ..."); a colon stands there now (layout rules can carry "find" and "put").
   - The three "Provides" figures of an internal skill share one text size, and the last one no
     longer stands on the panel's frame.
+- Round 18 (2026-11-29): shops, the storehouse and the quest log's list with their longest names.
+  - A manual's requirement in the detail panel was Chinese ("棍法60"), glued by the game from the
+    kind of art and a level: patterns for one, two or three of them ("Staff Technique 60").
+  - A martial art's name at the head of the detail panel ran under the three round tags (kind,
+    weapon, element): a layout rule can carry `endBefore` with the names of boxes beside its box,
+    and while one of them shows the box ends left of it. The game fills such a name piece by
+    piece, so the box is measured again at the end of the frame (`Layout.Revisit`, `LayoutTick`).
+  - A recipe in the detail panel: "Product" and "Ingredients" ran under the pictures beside them
+    (the Chinese labels are two characters one above the other). They read "Makes" and "Needs".
+  - The description at the foot of the detail panel showed four lines above an empty strip, and
+    the panel that shows on hover in a shop cannot be scrolled: the area holds six lines now
+    (rule field `parentHeight`).
+  - A long shop name (Stargazing Tower Qiyao Palace Jade Pendant Shop) came out at 13 px, and
+    "Pack" beside it with it: the name takes two lines at 22 px (rule field `valign` keeps a name
+    of one line where it stood).
+  - Storehouse rows: "All" and "Qty" ran out of their round buttons and were cut to "Al" and "Qt";
+    a long name takes two lines, as in a shop row.
+  - Quest log: a quest's name in the list takes two lines (the longest came out at 9 px, now 16).
+  - Dev commands `uikids <path end>` (the boxes inside a panel with place and size) and `ended`.
 - Layout: 105 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that

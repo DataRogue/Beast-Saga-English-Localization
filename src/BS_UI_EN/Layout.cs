@@ -12,13 +12,16 @@ namespace BeastSagaEN
     /// twice changes nothing. layout.json:
     ///   { "rules": [ { "path": "&lt;Options/LanguagePanel&gt; > n6", "x": -70, "note": "why" } ] }
     /// Fields: x, y, width, height, fontSize, autoSize (None|Both|Height|Shrink|Ellipsis),
-    /// singleLine, align (left|center|right), inset (a margin left and right inside the parent, for a
+    /// singleLine, align (left|center|right), valign (top|middle|bottom), inset (a margin left and right inside the parent, for a
     /// title box that was made as wide as its button and so runs over the button's frame).
     /// insetLeft (a margin at the left only, where a badge lies over the start of the box).
     /// "group": boxes whose rules carry the same word share one text size, wherever they sit (SizeMatch).
     /// A rule can also change the wording in its box: "text" replaces what would be shown, and with
     /// "whenText" only when that is exactly the text on its way in (one Chinese word, two English ones).
     /// "find" and "put" change one piece inside whatever text comes (a separator the game glues in itself).
+    /// "parentHeight": the height of the panel the box lies in (a scroll area around one text).
+    /// "endBefore": names of boxes beside this one; while one of them shows, the box (which needs a "width")
+    /// ends left of it (round tags that lie over the right end of a name).
     /// </summary>
     internal static class Layout
     {
@@ -35,10 +38,13 @@ namespace BeastSagaEN
             public string autoSize { get; set; }
             public bool? singleLine { get; set; }
             public string align { get; set; }
+            public string valign { get; set; }      // top | middle | bottom: where the lines stand in a box higher than they are
             public string whenText { get; set; }
             public string text { get; set; }
             public string find { get; set; }        // a piece of the text on its way in ...
             public string put { get; set; }         // ... and what stands there instead
+            public float? parentHeight { get; set; } // the height of the panel the box lies in (a scroll area that shows too few lines)
+            public string[] endBefore { get; set; } // while one of these boxes beside it shows, the box ends left of it
             public string group { get; set; }       // boxes whose rules carry the same word share one text size (SizeMatch)
             public string note { get; set; }
         }
@@ -48,6 +54,7 @@ namespace BeastSagaEN
         // rules by the name of the text box itself, the cheap first test
         static readonly Dictionary<string, List<Rule>> ByName = new Dictionary<string, List<Rule>>(StringComparer.Ordinal);
         static readonly Dictionary<string, List<Rule>> Grouped = new Dictionary<string, List<Rule>>(StringComparer.Ordinal);
+        static readonly Dictionary<string, List<Rule>> Ending = new Dictionary<string, List<Rule>>(StringComparer.Ordinal);
         public static int Count { get; private set; }
         static int Rewordings;
 
@@ -71,10 +78,64 @@ namespace BeastSagaEN
                     if (!Grouped.TryGetValue(name, out var gl)) Grouped[name] = gl = new List<Rule>();
                     gl.Add(r);
                 }
+                if (r.endBefore != null && r.endBefore.Length > 0)
+                {
+                    if (!Ending.TryGetValue(name, out var el)) Ending[name] = el = new List<Rule>();
+                    el.Add(r);
+                }
                 Count++;
                 if (r.text != null || r.find != null) Rewordings++;
             }
             Compat.Note($"layout rules: {Count}");
+        }
+
+        // Boxes with "endBefore": the game shows or hides the boxes beside them after it has set the text,
+        // so they are measured once more at the end of the frame.
+        static readonly Dictionary<IntPtr, KeyValuePair<GTextField, Rule>> Later = new Dictionary<IntPtr, KeyValuePair<GTextField, Rule>>();
+        public static int Ended { get; private set; }
+
+        internal static void Begin(Plugin plugin)
+        {
+            if (typeof(GObject).GetProperty("displayObject") == null) throw new MissingMemberException("GObject.displayObject");
+            plugin.AddComponent<LayoutTick>();
+        }
+
+        internal static void Flush()
+        {
+            if (Later.Count == 0) return;
+            var items = new List<KeyValuePair<GTextField, Rule>>(Later.Values);
+            Later.Clear();
+            foreach (var it in items)
+            {
+                try { if (it.Key != null && it.Key.parent != null) EndBefore(it.Key, it.Value); }
+                catch (Exception) { }
+            }
+        }
+
+        /// <summary>A value went into a text that is filled piece by piece (the game does not set the whole
+        /// text again then): a box with "endBefore" is measured once more at the end of the frame.</summary>
+        public static void Revisit(GTextField box)
+        {
+            if (Ending.Count == 0 || !Ending.TryGetValue(box.name ?? "", out var list)) return;
+            var path = Hooks.PathOf(box);
+            foreach (var r in list)
+                if (path.EndsWith(r.path, StringComparison.Ordinal)) { Later[box.Pointer] = new KeyValuePair<GTextField, Rule>(box, r); return; }
+        }
+
+        static void EndBefore(GTextField box, Rule r)
+        {
+            var parent = box.parent;
+            if (parent == null || !r.width.HasValue) return;
+            float limit = float.MaxValue;
+            foreach (var n in r.endBefore)
+            {
+                var k = parent.GetChild(n);
+                // A box hidden by the game (by itself or by a page of its panel) is not in the panel's display list.
+                if (k == null || !k.visible || k.displayObject == null || k.displayObject.parent == null) continue;
+                if (k.x > box.x) limit = Math.Min(limit, k.x - 6f);
+            }
+            float w = Math.Max(40f, Math.Min(r.width.Value, limit - box.x));
+            if (Math.Abs(w - box.width) > 0.5f) { box.SetSize(w, box.height); Ended++; }
         }
 
         public static void Apply(GTextField box)
@@ -147,6 +208,7 @@ namespace BeastSagaEN
                 if (r.align != null && Enum.TryParse<AlignType>(r.align, true, out var al) && fmt.align != al) { fmt.align = al; dirty = true; }
                 if (dirty) box.textFormat = fmt;
             }
+            if (r.valign != null && Enum.TryParse<VertAlignType>(r.valign, true, out var va) && box.verticalAlign != va) box.verticalAlign = va;
             if (r.inset.HasValue && box.parent != null)
             {
                 float iw = Math.Max(1f, box.parent.width - 2f * r.inset.Value);
@@ -163,7 +225,8 @@ namespace BeastSagaEN
             }
             if (r.width.HasValue || r.height.HasValue)
             {
-                float w = r.width ?? box.width, h = r.height ?? box.height;
+                bool ends = r.endBefore != null && r.endBefore.Length > 0;      // its width is set by EndBefore below
+                float w = ends ? box.width : (r.width ?? box.width), h = r.height ?? box.height;
                 if (Math.Abs(w - box.width) > 0.5f || Math.Abs(h - box.height) > 0.5f) box.SetSize(w, h);
             }
             if (r.x.HasValue || r.y.HasValue)
@@ -171,6 +234,19 @@ namespace BeastSagaEN
                 float x = r.x ?? box.x, y = r.y ?? box.y;
                 if (Math.Abs(x - box.x) > 0.5f || Math.Abs(y - box.y) > 0.5f) box.SetXY(x, y);
             }
+            if (r.parentHeight.HasValue && box.parent != null && Math.Abs(box.parent.height - r.parentHeight.Value) > 0.5f)
+                box.parent.SetSize(box.parent.width, r.parentHeight.Value);
+            if (r.endBefore != null && r.endBefore.Length > 0)
+            {
+                EndBefore(box, r);
+                Later[box.Pointer] = new KeyValuePair<GTextField, Rule>(box, r);
+            }
         }
+    }
+
+    public class LayoutTick : UnityEngine.MonoBehaviour
+    {
+        public LayoutTick(IntPtr ptr) : base(ptr) { }
+        void LateUpdate() { Layout.Flush(); }
     }
 }

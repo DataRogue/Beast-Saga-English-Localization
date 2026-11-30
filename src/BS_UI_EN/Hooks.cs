@@ -219,6 +219,7 @@ namespace BeastSagaEN
             try
             {
                 if (!_flagsRead) ReadFlags();
+                if (_layoutOn) Layout.Revisit(__instance);
                 var s = __1;
                 if (string.IsNullOrEmpty(s)) return;
                 if (TextStore.HasHan(s))

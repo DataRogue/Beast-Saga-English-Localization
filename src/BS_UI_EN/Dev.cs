@@ -90,6 +90,26 @@ namespace BeastSagaEN
                 case "lua": PixelCrushers.DialogueSystem.Lua.Run(arg); Say("ran"); return;
                 case "state": State(); return;
                 case "find": Find(arg); return;
+                case "uikids":
+                {
+                    // The boxes inside the first panel on screen whose path ends with the argument: name, kind, place, size.
+                    foreach (var o in OnScreen())
+                    {
+                        var c = o.TryCast<GComponent>();
+                        if (c == null || !Hooks.PathOf(o).EndsWith(arg.Trim(), StringComparison.Ordinal)) continue;
+                        Say(Hooks.PathOf(o) + " " + c.width + "x" + c.height);
+                        for (int i = 0; i < c.numChildren; i++)
+                        {
+                            var k = c.GetChildAt(i);
+                            bool shown = k.visible && k.displayObject != null && k.displayObject.parent != null;
+                            Say("  " + k.name + " " + k.GetIl2CppType().Name + " at " + k.x + "," + k.y + " " + k.width + "x" + k.height + (shown ? "" : " (hidden)"));
+                        }
+                        return;
+                    }
+                    Say("none");
+                    return;
+                }
+                case "ended": Say("layout rules with endBefore changed a width " + Layout.Ended + " times"); return;
                 case "talk": Say("talk-scroll moved the box " + TalkScroll.Followed + " times; " + TalkScroll.Last); return;
                 case "comps": Comps(arg); return;
                 case "get": Get(arg); return;

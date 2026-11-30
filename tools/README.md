@@ -158,6 +158,15 @@ x2 y2` in drive.ps1 scrolls a text. `uitext` prints a filled box as its template
 row by its path, not by its words. In patterns `{{1/}}` gives each character of group 1 by itself, joined with "/".
 A layout rule can carry "find" and "put" to change a piece inside whatever text comes.
 
+Shops, storehouse, quest log (round 18): a shop of each kind: `lua OpenShop('五子寺全武功轻功3')` (manuals with a
+requirement and three tags), `'牛大力的铁匠铺'` (recipes), `'喵金贵的典当铺'`, `'黑市鲨鱼3'`, `'观星塔七曜宫环佩商店'` (the longest
+shop name; paid in jade pendants). `hover 1300 228` in drive.ps1 shows the detail panel of the first row; Back is at
+(1057,959). The storehouse: `call OpenUIManager OpenWareHouse true false null`. The quest log: `call OpenUIManager
+OpenMission true false`; its list stays empty for quests switched on from code, so a long name is tried with
+`uiset <Mission/ChapterItem> > title = 皇羽谷-仙人抚顶，怜尔长生`. `uikids <path end>` lists the boxes inside a panel
+with place, size and whether they show. Layout rules: "endBefore" (names of boxes beside the box; while one shows,
+the box, which needs a "width", ends left of it), "parentHeight" (the scroll area around a text), "valign".
+
 Long lines in the talk box (round 16): `conv 守宫岛其他交互点 6` is the longest line of the game (699 letters, ten
 rows), `conv 无名山庄 1615` has eight rows. The dev command `talk` prints what the `talk-scroll` feature saw last
 (letters written, heights of the line, the list and the box, the row it moved to).

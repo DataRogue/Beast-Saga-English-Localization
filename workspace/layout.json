@@ -75,8 +75,48 @@
     },
     {
       "path": "<Shop/Panel> > title",
-      "autoSize": "Shrink",
-      "note": "Shop names such as Cang Bingbing's General Store were cut at 284 px"
+      "autoSize": "Shrink", "singleLine": false, "y": -62, "height": 62, "valign": "middle",
+      "note": "Shop names such as Cang Bingbing's General Store were cut at 284 px. On one line the longest names (Stargazing Tower Qiyao Palace Jade Pendant Shop) came out at 13 px, and Pack beside them with it; the box is as high as two lines now, and a name of one line stands in its middle, where it stood before"
+    },
+    {
+      "path": "<WareHouse/ListItem> > title",
+      "y": 9, "height": 52, "singleLine": false,
+      "note": "A row of the storehouse, like a shop row: a long name on one line would make every row small; two lines fit the 70 px row"
+    },
+    {
+      "path": "<WareHouse/ListItem> > n23",
+      "x": 363, "y": 12, "width": 26, "autoSize": "None", "fontSize": 12, "align": "Center",
+      "note": "All and Qty in the two round buttons of a storehouse row, as in a shop row: at 18 px they ran out of the buttons and were cut to Al and Qt at the edge of the list"
+    },
+    {
+      "path": "<WareHouse/ListItem> > n24",
+      "x": 363, "y": 37, "width": 26, "autoSize": "None", "fontSize": 12, "align": "Center",
+      "note": "See n23"
+    },
+    {
+      "path": "<Common/DetailItemBase> > Txt<Common/DescriptionTxt> > title",
+      "parentHeight": 194,
+      "note": "The description at the foot of the detail panel: its scroll area showed four lines (140 px) above an empty strip, and the panel that shows on hover in a shop cannot be scrolled, so a fifth and sixth English line were cut. The area runs down to the Value line now (six lines)"
+    },
+    {
+      "path": "<Common/DetailItemBase> > n47",
+      "text": "Makes", "fontSize": 22, "autoSize": "Shrink", "singleLine": true, "width": 62, "height": 39, "group": "detail-recipe",
+      "note": "A recipe in the detail panel: the Chinese label stands as two characters one above the other, left of the picture of what the recipe makes; Product on one line ran under that picture. A short word at 22 px ends before it"
+    },
+    {
+      "path": "<Common/DetailItemBase> > n50",
+      "text": "Needs", "fontSize": 22, "autoSize": "Shrink", "singleLine": true, "width": 62, "height": 39, "group": "detail-recipe",
+      "note": "As n47, for the label left of the pictures of what the recipe takes (Ingredients ran under them)"
+    },
+    {
+      "path": "<Common/DetailItemBase> > Num",
+      "group": "detail-own-req",
+      "note": "Owned: 0 and Required: Staff Technique 60 stand on one line of the detail panel; the second is the longer and shrinks, so both share its size"
+    },
+    {
+      "path": "<Common/DetailItemBase> > Condition",
+      "group": "detail-own-req",
+      "note": "See Num"
     },
     {
       "path": "<Smith/ExpPanel> > Txt",
@@ -407,6 +447,11 @@
       "note": "Quest log kinds (Main Quest ... Miscellaneous): the box was the whole 250 px button, the frame's inside is 128 between the arrows, so the words ran over the ornaments"
     },
     {
+      "path": "<Mission/ChapterItem> > title",
+      "y": -3, "height": 46, "singleLine": false, "valign": "middle",
+      "note": "A quest's name in the quest log's list: on one line the longest name (Huangyu Valley - The Immortal Strokes Your Head, Pitying Your Long Life) came out at 9 px, and rows share one size; two lines hold it at 16 px"
+    },
+    {
       "path": "<Mission/SBtn2> > title",
       "fontSize": 20, "singleLine": true,
       "note": "Incomplete / Completed: at the designed 24 they ran over the tab frames. A smaller size and not a narrower box, because the game moves and widens this box itself on the selected tab"
@@ -545,8 +590,8 @@
     },
     {
       "path": "<Common/DetailItemBase> > Name",
-      "y": 48, "height": 84,
-      "note": "The name at the head of an item's detail panel: the box held one line, so a long book title shrank to 13 px beside the picture; the box is as high as two lines now and still centred on the picture"
+      "y": 48, "height": 84, "width": 393, "endBefore": ["KFS", "KFT", "KFFive"],
+      "note": "The name at the head of an item's detail panel: the box held one line, so a long book title shrank to 13 px beside the picture; the box is as high as two lines now and still centred on the picture. For a martial art three round tags lie over the right end of the box (a Chinese name never reaches them): while they show, the name ends left of them"
     },
     {
       "path": "<Common/SkillExplainPanel> > title",
