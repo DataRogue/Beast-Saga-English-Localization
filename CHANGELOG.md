@@ -277,6 +277,12 @@ First complete pass, for game version 1.16.
   item is a "Recipe" (its recipe makes a dish under another name, so `fix_recipe_items.py` did not
   see it), "Orange Blueprint" (was "Tangerine", its product is "Orange"), "Dezhou Pumpkin" (was
   "Texas Pumpkin"; 德州 is Dezhou in the chicken's name). 54 lines.
+- Round 27 (2026-11-29): two different things with one English name. The dish 米饭 is "Steamed
+  Rice" (the grain 稻谷 is "Rice"; item, recipe item and its description), 凤舞环 "Phoenix Dance
+  Band" (凤舞戒指 is the Ring), 金刚琢 "Vajra Bangle" (金刚戒指 is the Ring), 诡异的香水 "Eerie
+  Perfume" (奇怪的香水 is "Strange Perfume"), the level 超高 "Ultra High" (极高 is "Extremely
+  High"). 11 lines. Character names were compared with the story lines too: each name with ten or
+  more lines is written one way.
 - Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
