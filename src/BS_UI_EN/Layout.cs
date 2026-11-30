@@ -19,6 +19,8 @@ namespace BeastSagaEN
     /// A rule can also change the wording in its box: "text" replaces what would be shown, and with
     /// "whenText" only when that is exactly the text on its way in (one Chinese word, two English ones).
     /// "find" and "put" change one piece inside whatever text comes (a separator the game glues in itself).
+    /// "words": { "River": "Jianghu", ... } replaces each of these whole texts by its own word (a set of badges);
+    /// like "text", such a rule may sit beside a layout rule for the same box.
     /// "parentHeight": the height of the panel the box lies in (a scroll area around one text).
     /// "listHeight": the list the box's item lies in may grow to this height when its items need more
     /// than the height it was made with (the quest tracker, whose English steps are longer).
@@ -28,6 +30,9 @@ namespace BeastSagaEN
     /// "wrapOver": a one-line box that is as wide as its text (a tooltip) is broken into lines of about equal
     /// length once its text is wider than this, and the component around it becomes as high as the lines.
     /// "parent": { x, y, width, height, scale } for the component the box lies in (a wider button, a larger badge).
+    /// "follower": the box beside this one (by name) is put where this text ends, "gap" px behind it. The design
+    /// gives a label and its number two fixed places, which fits two or three characters and no English word.
+    /// "also": [ { name, x, y, width, height, scale } ] for boxes beside the text (the ring around a badge's word).
     /// "endBefore": names of boxes beside this one; while one of them shows, the box (which needs a "width")
     /// ends left of it (round tags that lie over the right end of a name).
     /// </summary>
@@ -51,6 +56,7 @@ namespace BeastSagaEN
             public string text { get; set; }
             public string find { get; set; }        // a piece of the text on its way in ...
             public string put { get; set; }         // ... and what stands there instead
+            public Dictionary<string, string> words { get; set; }   // whole texts on their way in and what stands there instead (a set of badges)
             public float? parentHeight { get; set; } // the height of the panel the box lies in (a scroll area that shows too few lines)
             public float? listHeight { get; set; }  // the list around the box's item grows with its items, up to this height
             public string[] endBefore { get; set; } // while one of these boxes beside it shows, the box ends left of it
@@ -58,6 +64,9 @@ namespace BeastSagaEN
             public int? breakOver { get; set; }     // a name longer than this is broken in two near its middle
             public float? wrapOver { get; set; }    // a one-line tooltip wider than this is broken into lines
             public Edit parent { get; set; }        // the component the box lies in: its place, size or scale
+            public Edit[] also { get; set; }        // boxes beside the text (by "name"): a ring drawn for one character
+            public string follower { get; set; }    // the box beside this one that starts where this text ends (a number after its label)
+            public float? gap { get; set; }         // ... and how far behind it (6 when not given)
             public string note { get; set; }
         }
 
@@ -70,6 +79,7 @@ namespace BeastSagaEN
             public float? width { get; set; }
             public float? height { get; set; }
             public float? scale { get; set; }
+            public string name { get; set; }        // in "also": the box beside the text that is meant
         }
 
         static void Place(GObject o, Edit e)
@@ -122,7 +132,7 @@ namespace BeastSagaEN
                     el.Add(r);
                 }
                 Count++;
-                if (r.text != null || r.find != null || r.breakOver.HasValue) Rewordings++;
+                if (r.text != null || r.find != null || r.words != null || r.breakOver.HasValue) Rewordings++;
             }
             Compat.Note($"layout rules: {Count}");
         }
@@ -251,9 +261,38 @@ namespace BeastSagaEN
             if (Gone.Count > 0) { foreach (var k in Gone) Wraps.Remove(k); Gone.Clear(); }
         }
 
+        sealed class Trail { public GTextField Box; public Rule R; public int Left; }
+        static readonly Dictionary<IntPtr, Trail> Trails = new Dictionary<IntPtr, Trail>();
+
+        /// <summary>Puts each "follower" behind the end of its label. The label's size can still change for a few
+        /// frames (a shared text size), so each is looked at four times.</summary>
+        static void Follow()
+        {
+            List<IntPtr> done = null;
+            foreach (var kv in Trails)
+            {
+                var t = kv.Value;
+                try
+                {
+                    var box = t.Box;
+                    var k = box == null || box.isDisposed || box.parent == null ? null : box.parent.GetChild(t.R.follower);
+                    if (k == null) t.Left = 0;
+                    else
+                    {
+                        float x = (float)Math.Round(box.x + Math.Min(box.textWidth, box.width) + (t.R.gap ?? 6f));
+                        if (Math.Abs(k.x - x) > 0.5f) k.SetXY(x, k.y);
+                    }
+                }
+                catch (Exception) { t.Left = 0; }
+                if (--t.Left <= 0) (done ?? (done = new List<IntPtr>())).Add(kv.Key);
+            }
+            if (done != null) foreach (var d in done) Trails.Remove(d);
+        }
+
         internal static void Flush()
         {
             if (Wraps.Count > 0) SizeWraps();
+            if (Trails.Count > 0) Follow();
             if (Asking.Count > 0) FindLists();
             if (Growing.Count > 0) Grow();
             if (Later.Count == 0) return;
@@ -302,7 +341,7 @@ namespace BeastSagaEN
             {
                 if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
                 ApplyRule(box, r);
-                if (r.text == null) return;     // a rule that changes the wording may sit beside a layout rule
+                if (r.text == null && r.words == null) return;     // a rule that changes the wording may sit beside a layout rule
             }
         }
 
@@ -330,6 +369,14 @@ namespace BeastSagaEN
                     if (path == null) path = Hooks.PathOf(box);
                     if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
                     other = shown.Replace(r.find, r.put ?? "");
+                    return true;
+                }
+                if (r.words != null)
+                {
+                    if (shown == null || !r.words.TryGetValue(shown, out var word)) continue;
+                    if (path == null) path = Hooks.PathOf(box);
+                    if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
+                    other = word;
                     return true;
                 }
                 if (r.breakOver.HasValue)
@@ -363,6 +410,12 @@ namespace BeastSagaEN
         static void ApplyRule(GTextField box, Rule r)
         {
             if (r.parent != null && box.parent != null) Place(box.parent, r.parent);     // first: "inset" measures the parent
+            if (r.also != null && box.parent != null)
+                foreach (var e in r.also)
+                {
+                    var k = e == null || e.name == null ? null : box.parent.GetChild(e.name);
+                    if (k != null) Place(k, e);
+                }
             if (r.autoSize != null && Enum.TryParse<AutoSizeType>(r.autoSize, true, out var a) && box.autoSize != a) box.autoSize = a;
             if (r.singleLine.HasValue && box.singleLine != r.singleLine.Value) box.singleLine = r.singleLine.Value;
             if (r.fontSize.HasValue || r.align != null)
@@ -412,6 +465,7 @@ namespace BeastSagaEN
                 box.parent.SetSize(box.parent.width, r.parentHeight.Value);
             if (r.listHeight.HasValue) Asking[box.Pointer] = new Asked { box = box, most = r.listHeight.Value };
             if (r.wrapOver.HasValue) WrapOver(box, r.wrapOver.Value);
+            if (r.follower != null) Trails[box.Pointer] = new Trail { Box = box, R = r, Left = 4 };
             if (r.endBefore != null && r.endBefore.Length > 0)
             {
                 EndBefore(box, r);

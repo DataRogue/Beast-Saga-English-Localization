@@ -140,23 +140,25 @@
     },
     {
       "path": "<Common/CostGive> > Cost1",
-      "width": 112, "height": 36, "autoSize": "Shrink", "singleLine": true, "group": "kf-gives",
-      "note": "The three costs ran into each other; each keeps its own slot. One text size for the three (they came out 17, 13 and 13 px)"
+      "width": 136, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives",
+      "note": "The slots an internal skill provides, in its detail panel. Three names with their numbers in one 400 px row were 12 px (8 on a hover panel). Two stand in the row now and the third below the second, beside Five Elements, where a martial art has its cooldown and an internal skill has nothing: 20 px, one size for the three"
     },
     {
       "path": "<Common/CostGive> > Cost2",
-      "width": 135, "height": 36, "autoSize": "Shrink", "singleLine": true, "group": "kf-gives",
+      "x": 189, "width": 186, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives",
+      "also": [ { "name": "n7", "x": 168 } ],
       "note": "See Cost1"
     },
     {
       "path": "<Common/CostGive> > Cost3",
-      "width": 110, "height": 36, "autoSize": "Shrink", "singleLine": true, "group": "kf-gives",
-      "note": "See Cost1. 110 px, not 119: the last figure of Minor Circulation: 6 stood on the panel's frame"
+      "x": 189, "y": 36, "width": 186, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives",
+      "also": [ { "name": "n8", "x": 168, "y": 42 } ],
+      "note": "See Cost1"
     },
     {
       "path": "<Common/CostTake> > cost1",
-      "width": 80, "height": 36, "autoSize": "Shrink", "singleLine": true,
-      "note": "The cost's name ran under its number at x=104. Small: needs a short label"
+      "width": 130, "height": 36, "fontSize": 16, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "follower": "title", "gap": 8,
+      "note": "The slot a martial art uses, beside Uses: in its detail panel. The design gives the name 80 px and puts the number at a fixed place behind it; Minor Circulation was 10 px there (6 on a hover panel). The row is free up to Damage Type, so the name gets 130 px at one size for every slot name, and the number stands where the name ends"
     },
     {
       "path": "<Common/DetailKFBase> > Txt_five",
@@ -291,17 +293,17 @@
     },
     {
       "path": "<Common/DetailItemBase> > KFS<Common/KFType> > title",
-      "parent": { "x": 384, "y": 62, "scale": 1.3 },
-      "note": "The three round tags at the head of a manual's detail panel (sect, kind, element) were 40 px circles for one character; Staff, Water and Jianghu were 9 to 14. Each circle is 52 px now and its word a third larger; the name ends left of them (endBefore on Name)"
+      "fontSize": 11, "parent": { "x": 384, "y": 62, "scale": 1.3 },
+      "note": "The three round tags at the head of a manual's detail panel (sect, kind, element) were 40 px circles for one character; Staff, Water and Jianghu were 9 to 14. Each circle is 52 px now and its word a third larger; the name ends left of them (endBefore on Name). One size for every tag, 11 (14 on screen), which the longest words need: Po stood at 29 px beside Jianghu at 14 in the next panel"
     },
     {
       "path": "<Common/DetailItemBase> > KFT<Common/KFType> > title",
-      "parent": { "x": 440, "y": 62, "scale": 1.3 },
+      "fontSize": 11, "parent": { "x": 440, "y": 62, "scale": 1.3 },
       "note": "See KFS"
     },
     {
       "path": "<Common/DetailItemBase> > KFFive<Common/KFType> > title",
-      "parent": { "x": 496, "y": 62, "scale": 1.3 },
+      "fontSize": 11, "parent": { "x": 496, "y": 62, "scale": 1.3 },
       "note": "See KFS"
     },
     {
@@ -348,18 +350,64 @@
     },
     {
       "path": "KFS<Common/KFType> > title",
-      "whenText": "River", "text": "Jianghu",
-      "note": "Sect badge of a martial art: the character is short for jianghu (no sect), not a river"
+      "words": { "River": "Jianghu", "Bi": "Req.", "Break": "Po", "Vault": "Qiong", "Hundred": "Bai", "Sovereign": "Huang" },
+      "note": "Sect badge of a martial art. The game shows the first character of the sect's name; the run had translated each character by itself (River, Break, Vault, Hundred, Sovereign, Bi). The badge is the start of the sect's English name instead, as Wu and Kun already were: Podao, Qiongkong, Bailing, Huangyu, Requital; Jianghu (no sect) in full"
     },
     {
       "path": "KFS",
-      "whenText": "River", "text": "Jianghu",
+      "words": { "River": "Jianghu", "Bi": "Req.", "Break": "Po", "Vault": "Qiong", "Hundred": "Bai", "Sovereign": "Huang" },
       "note": "The same badge in the martial arts lists"
     },
     {
+      "path": "KFT<Common/KFType> > title",
+      "words": { "Qinggong": "Qing" },
+      "note": "Kind badge: Qinggong was 8 letters in a ring made for one character; its first syllable, like the sect badges"
+    },
+    {
+      "path": "KFT",
+      "words": { "Qinggong": "Qing" }
+    },
+    {
       "path": "<KungFu/NeiPanel> > KFS",
-      "x": 285, "width": 40, "autoSize": "Shrink", "singleLine": true,
-      "note": "Sect badge beside the internal skill: a 24 px box broke the word in two"
+      "x": 283, "width": 42, "fontSize": 11, "autoSize": "Shrink", "singleLine": true,
+      "also": [ { "name": "n5", "x": 281, "y": -4, "width": 46, "height": 46 } ],
+      "note": "Sect badge beside the internal skill: a 24 px box broke the word in two, and Jianghu was wider than its 33 px ring. The ring is 46 px and the word stands inside it"
+    },
+    {
+      "path": "<KungFu/KFBase> > KFS",
+      "x": 35, "width": 36, "fontSize": 10, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle",
+      "note": "The two rings in a row of the list of martial arts (sect, kind) are 40 px, their text boxes were 28: the words may use the ring's inside. One size for every row (the longest words, Sound and Huang, need 10), in the middle of the ring; before, a row with Jianghu had 9 and stood at the ring's upper left"
+    },
+    {
+      "path": "<KungFu/KFBase> > KFT",
+      "x": 84, "width": 36, "fontSize": 10, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle"
+    },
+    {
+      "path": "<Common/KFBase> > KFS",
+      "x": 30, "width": 36, "fontSize": 10, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle",
+      "note": "The same two rings in the rows of equipped martial arts: Jianghu stood at 9 px at the top of its ring while other rows had 13 px. One size for all rows, in the middle of the ring. The rings cannot grow: the rows already stand ring to ring"
+    },
+    {
+      "path": "<Common/KFBase> > KFT",
+      "x": 76, "width": 36, "fontSize": 10, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle"
+    },
+    {
+      "path": "<Common/DetailKFBase> > KFS<Common/KFType> > title",
+      "fontSize": 11, "parent": { "x": 454, "y": 57, "scale": 1.3 },
+      "note": "The two round tags at the head of a martial art's detail panel, 52 px like those of a manual; the name ends left of them and may take two lines"
+    },
+    {
+      "path": "<Common/DetailKFBase> > KFT<Common/KFType> > title",
+      "fontSize": 11, "parent": { "x": 510, "y": 57, "scale": 1.3 }
+    },
+    {
+      "path": "<Common/DetailKFBase> > KFN",
+      "y": 40, "height": 84, "width": 308
+    },
+    {
+      "path": "<MainBottom/MissionTypeLabel> > title",
+      "parent": { "x": 0, "y": -3, "scale": 1.3 },
+      "note": "The quest type dot in the tracker was 26 px for one character; Main was 10 px. 34 px now"
     },
     {
       "path": "<Smith/SmithPanel> > n28",
@@ -689,7 +737,7 @@
     },
     {
       "path": "<KungFu/KFBase> > Name",
-      "singleLine": false,
+      "singleLine": false, "breakOver": 22,
       "note": "A row of the list of martial arts: one long name (Drunken Eight Immortals Staff Technique) on one line made every row 11 px; the box is 65 px high and holds two lines"
     }
   ]

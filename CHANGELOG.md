@@ -353,7 +353,31 @@ First complete pass, for game version 1.16.
   - `tools/fgui_tree.py <Package> [<Component> ...]` prints the children of a FairyGUI component
     with place and size; dev command `detail` prints what the detail panel did last, and `sizes`
     prints what each box of a group needs.
-- Layout: 138 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Martial arts page and martial art panel (2026-11-30, second pass over the layouts):
+  - The detail panel of a martial art or an internal skill grows like the item panel
+    (`DetailKFBase` in `DetailPanel.cs`). A description that lacks room first takes the room the
+    effect list does not use, then the panel grows. Seen in the game with a twelve-line description,
+    beside the mouse and pinned.
+  - Its two round tags are 52 px circles like those of a manual, and its name may take two lines.
+    The round tags of every detail panel have one text size (11, shown as 14); before, "Po" stood
+    at 29 px in one panel and "Jianghu" at 14 in the next.
+  - The slots an internal skill provides were three names in one 400 px row at 12 px (8 px beside
+    the mouse). Two stand in the row and the third below the second: 20 px. The slot a martial art
+    uses ("Minor Circulation" at 10 px, 6 beside the mouse) has 130 px at 16 px, and its number
+    stands where the name ends (rule field `follower`).
+  - Sect badges follow the sects' English names. The game shows the first character of a sect's
+    name, and the run had translated each character by itself: River, Break, Vault, Hundred,
+    Sovereign, Bi. They are Jianghu, Po, Qiong, Bai, Huang and Req. now (Podao, Qiongkong, Bailing,
+    Huangyu, Requital), as Wu and Kun already were; the kind badge of Qinggong is Qing (rule field
+    `words`: a set of whole texts and what stands in their place in one kind of box).
+  - The rings in the rows of the martial arts page: one text size (10) in the middle of the ring.
+    Before, a row with Jianghu had 9 px at the ring's upper left and other rows 13. The ring beside
+    the internal skill is 46 px instead of 33 with the word inside it (rule field `also`: a place
+    or size for a box beside the text). A name over 22 letters in the list is broken at the space
+    nearest its middle; "Soul" / "-Ferrying Art" began a line with a hyphen.
+  - The quest type dot of the tracker is 34 px instead of 26 ("Main" was 10 px).
+  - "Ability Bonus" showed the grade above A in Chinese (Agility 特): it is S.
+- Layout: 148 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
@@ -385,11 +409,11 @@ Known gaps:
   beside the DLL (see `src/BS_UI_EN/Dev.cs`). Off unless set; it is for checking the mod.
 - Layout limits that are left (pictures in the plan document, sections "Layout limits" and "Layouts
   made for English"): the quest tracker scrolls beyond 540 px; the recipe screen's tab labels are
-  13 px; the detail panel of a martial art on the martial arts page (`DetailKFPanel`) does not grow
-  yet; a detail panel beside the mouse that grows lies over the Trade and Back buttons of a shop
+  13 px; a detail panel beside the mouse that grows lies over the Trade and Back buttons of a shop
   while it shows.
-- One-character badges that became words are still drawn small outside the detail panel (quest type
-  dot, the sect badge and the rings on the martial arts page, cost labels).
+- The rings in the rows of the martial arts page hold their words at 10 px: the rows stand ring to
+  ring, so the rings cannot grow. The slot a manual uses, under its name in the item panel, is
+  still small.
 - A group of like boxes is as small as its longest label needs: the side tabs of the character panel
   are about 16 px, the martial art kinds on the attributes page 13 px. Shorter wording for the
   longest label of a group makes the whole group larger.

@@ -38,6 +38,7 @@
 减少(\[color=#[0-9a-fA-F]{6,8}\][^\[\]]+\[/color\]) ?(\d+%?)	-$2 {{1}}
 # Ability bonus of a martial art: the attribute and its grade, best first (the run writes these ranks as letters).
 # No brackets round the grade: the game's text engine only wraps after a space, so "(C)" at a line end was cut after the bracket.
+(\S+)-特	{{1}} S
 (\S+)-甲	{{1}} A
 (\S+)-乙	{{1}} B
 (\S+)-丙	{{1}} C
@@ -57,8 +58,8 @@ LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
 (\S+) 加入队伍	{{1}} joined the party
 (\S+) 离开队伍	{{1}} left the party
 # A skill's ability bonus lists two or three abilities with their grades (seen 2026-11-29).
-(\S+-[甲乙丙丁戊])  (\S+-[甲乙丙丁戊])	{{1}}, {{2}}
-(\S+-[甲乙丙丁戊])  (\S+-[甲乙丙丁戊])  (\S+-[甲乙丙丁戊])	{{1}}, {{2}}, {{3}}
+(\S+-[特甲乙丙丁戊])  (\S+-[特甲乙丙丁戊])	{{1}}, {{2}}
+(\S+-[特甲乙丙丁戊])  (\S+-[特甲乙丙丁戊])  (\S+-[特甲乙丙丁戊])	{{1}}, {{2}}, {{3}}
 (\S+?)[:：](\d+)级	{{1}}: Lv. $2
 学会配方(.+)	Learned the recipe {{1}}
 (.+?)对你的印象更好了	{{1}}'s opinion of you has improved

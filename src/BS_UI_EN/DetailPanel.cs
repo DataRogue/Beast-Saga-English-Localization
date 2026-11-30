@@ -6,15 +6,17 @@ using UnityEngine;
 namespace BeastSagaEN
 {
     /// <summary>
-    /// The detail panel of an item or a manual (Common/DetailItemPanel around Common/DetailItemBase) and that of a
-    /// piece of equipment (DetailWeaponPanel around DetailWeaponBase), as shops, pack, storehouse, crafting and
-    /// battle show them, were drawn for Chinese: five effect rows, four lines of description, and one row that
+    /// The detail panel of an item or a manual (Common/DetailItemPanel around Common/DetailItemBase), that of a
+    /// piece of equipment (DetailWeaponPanel around DetailWeaponBase) and that of a martial art (DetailKFPanel
+    /// around DetailKFBase), as shops, pack, storehouse, crafting, battle and the character pages show them,
+    /// were drawn for Chinese: five effect rows, four lines of description, and one row that
     /// holds both "Owned" and "Required". English needs more of each, and the panel that shows while the mouse
     /// rests on a row cannot be scrolled, so the rest was cut. Here the panel follows what it holds:
     ///   - two or more requirements ("Perception 128, Fist Technique 60") get a row of their own under "Owned";
     ///   - the effect list is as high as its rows;
-    ///   - the description gets the room it needs, and the panel grows by what is missing (at most MostGrow, and
-    ///     never past an edge of the screen), with its frame, its Value line and its buttons;
+    ///   - the description gets the room it needs: first the room a short effect list leaves empty, then the
+    ///     panel grows by what is missing (at most MostGrow, and never past an edge of the screen), with its
+    ///     frame, its Value line and its buttons;
     ///   - a description that still does not fit (the game's longest) is written in smaller letters, down to 20.
     /// A panel whose text fits looks as the game made it. Every place is worked out from the places the game made
     /// (kept at first sight), so the same panel goes back to its own shape for the next thing it shows.
@@ -32,6 +34,7 @@ namespace BeastSagaEN
         sealed class Kind
         {
             public string[] Lower;        // what lies under the "Owned" row and moves down with a row added there
+            public string Sep = "n30";    // the line between the effect list and the description
             public string[] Foot;         // what lies under the description and moves down as the panel grows
             public float FootFree;        // where the description may end while no buttons show (the Value line is below)
             public float FootButtons;     // ... and while the buttons show
@@ -48,9 +51,14 @@ namespace BeastSagaEN
                 Lower = new[] { "n30", "Txt", "List" },
                 Foot = new[] { "CostValue" }, FootFree = 704f, FootButtons = 660f,
             },
+            ["DetailKFBase"] = new Kind
+            {
+                Lower = new[] { "n11", "Txt", "List", "ListShanhaidefault", "ListShanhai" }, Sep = "n11",
+                Foot = new string[0], FootFree = 896f, FootButtons = 820f,
+            },
         };
         // The text boxes whose values tell that a panel shows something new (the cheap first test).
-        static readonly HashSet<string> Tells = new HashSet<string>(StringComparer.Ordinal) { "Name", "Condition", "Num", "CostValue", "Txt_gongjibeilv" };
+        static readonly HashSet<string> Tells = new HashSet<string>(StringComparer.Ordinal) { "Name", "Condition", "Num", "CostValue", "Txt_gongjibeilv", "KFN", "Txt_3", "Txt_five" };
 
         sealed class Made { public float x, y, w, h; }
         sealed class State
@@ -305,7 +313,7 @@ namespace BeastSagaEN
             var panel = st.Was.ContainsKey("^") ? b.parent : null;
             var list = b.GetChild("List");
             var txt = b.GetChild("Txt");
-            var sep = b.GetChild("n30");
+            var sep = b.GetChild(st.Kind.Sep);
             GTextField tt = null;
             if (txt != null)
             {
@@ -319,7 +327,7 @@ namespace BeastSagaEN
                 }
             }
             if (!(Shown(list) && Shown(txt) && sep != null && st.Was.TryGetValue("List", out var ml)
-                && st.Was.TryGetValue("Txt", out var mt) && st.Was.TryGetValue("n30", out var ms)))
+                && st.Was.TryGetValue("Txt", out var mt) && st.Was.TryGetValue(st.Kind.Sep, out var ms)))
             {
                 Foot_(st, panel, dy);          // another kind of panel (a recipe, a letter): only the row moves it
                 if (panel != null) Place(st, panel, HeadRoom, dy > 0.5f);
@@ -327,12 +335,15 @@ namespace BeastSagaEN
             }
             float need = Content(list);
             float shift = need > ml.h ? need + 4f - ml.h : 0f;      // the list as high as its rows
-            Size(list, ml.w, ml.h + shift);
-            XY(sep, ms.x, ms.y + dy + shift);
             float top = mt.y + dy + shift;
-            XY(txt, mt.x, top);
             float foot = panel != null && Shown(panel.GetChild("BtnPanel")) ? st.Kind.FootButtons : st.Kind.FootFree;
             float desc = tt == null ? 0f : Math.Max(tt.height, tt._textField.textHeight) + 6f;
+            // A description that needs more room than it has first takes what a short effect list leaves empty.
+            float spare = ml.h - (need + 12f), lacks = top + desc - foot;
+            if (shift == 0f && lacks > 0.5f && spare > 0.5f) { shift = -Math.Min(lacks, spare); top = mt.y + dy + shift; }
+            Size(list, ml.w, ml.h + shift);
+            XY(sep, ms.x, ms.y + dy + shift);
+            XY(txt, mt.x, top);
             float grow = Fit(st, panel, txt, mt, top, foot, Math.Min(Math.Max(0f, top + desc - foot), MostGrow), HeadRoom);
             // Still too long for the room there is (the game's longest descriptions): somewhat smaller letters first,
             // then the panel may reach up to the edge of the screen, then the smallest letters.
