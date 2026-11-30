@@ -202,7 +202,24 @@ First complete pass, for game version 1.16.
     a curved kitchen plaque, and the painted scene with the gate of Linzhou.
   - Dev commands `sprites <part>` and `tiles <part>` (where on the map a picture of that texture name
     is shown), `goto x y`; `call` lists the signatures of a method when the arguments do not fit.
-- Layout: 105 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Round 20 (2026-11-29): one name for one thing, and the screen for forging, cooking and brewing.
+  - Names: a 药铺 is an "apothecary" in every line (three said "pharmacy"); the smithies of the
+    towns read "Anju Smithy" and so on (eight said "Blacksmith Shop"); the cooking material 蚌 is
+    "Clam", as the dish made from it and the pearl's description say (it was "Mussel"); one poison
+    had three names and is "Sinew-Softening Powder" everywhere.
+  - The item that teaches a recipe is a 图纸 for every craft. For the 53 dishes and medicines it now
+    reads "... Recipe" ("Sea Clam in Chicken Broth Recipe"), for weapons, armour, clothes and
+    devices it stays "... Blueprint". `tools/fix_recipe_items.py` reads the craft of each recipe
+    from the game's recipe data.
+  - Recipe screen (`OpenSmith`): a product's description of three lines stood on the heading
+    "Materials" and now starts higher; the skill's level left of the bar reads "Blacksmithing 51"
+    at 17 px on every tab (it was "Blacksmithing: Lv. 51" at 14 px beside "Cooking: Lv. 48" at
+    17); the recipe list is 14 px on every tab (one name that could not break took its tab to
+    13 px, the others stood at 15) and a one-line name stands beside its marker; the button under
+    a recipe (Forge, Craft, Weave, Brew, Cook, Make, Combine) is 26 px, "Combine" touched the
+    frame at 32; the hints "Please open this from a loom" and its like are in lower case as the
+    others were.
+- Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).

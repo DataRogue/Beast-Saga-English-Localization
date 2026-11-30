@@ -120,8 +120,18 @@
     },
     {
       "path": "<Smith/ExpPanel> > Txt",
-      "x": 12, "width": 130, "autoSize": "Shrink",
-      "note": "Blacksmithing: Lv. 6 was cut at 154 px; the box as designed runs under the bar, which starts at 144, and Lv. 28 stood on it"
+      "x": 12, "width": 130, "autoSize": "Shrink", "fontSize": 17,
+      "note": "Blacksmithing: Lv. 6 was cut at 154 px; the box as designed runs under the bar, which starts at 144, and Lv. 28 stood on it. Round 20: with the rule below every skill's label fits at 17 px (Blacksmithing: Lv. 51 was 14 px beside Cooking: Lv. 48 at 17)"
+    },
+    {
+      "path": "<Smith/ExpPanel> > Txt",
+      "find": ": Lv. ", "put": " ",
+      "note": "The level label left of the bar reads Blacksmithing 51, as the skill checks in the talk do (Check: Blacksmithing 10)"
+    },
+    {
+      "path": "<Smith/DescriptionTxt> > title",
+      "y": -42, "height": 114, "valign": "top",
+      "note": "A product's description of three lines stood on the heading Materials; the room between the picture and that heading holds three lines at full size and four when they shrink"
     },
     {
       "path": "<StateBase/SBtn2> > title",
@@ -423,8 +433,13 @@
     },
     {
       "path": "<Smith/LisItemPlan> > title",
-      "y": 0, "height": 44, "singleLine": false,
-      "note": "Recipe names such as Qiyao Palace Superior Weapon shrank to 13 px on one line; two lines fit in the row"
+      "y": 0, "height": 44, "width": 194, "fontSize": 14, "singleLine": false, "valign": "middle",
+      "note": "Recipe names such as Qiyao Palace Superior Weapon shrank to 13 px on one line; two lines fit in the row. Round 20: one name that could not break (Ten-Fragrance Sinew-Softening Powder) took its whole tab to 13 px while the other tabs stood at 15; at 14 px in a box that reaches the row's end every name fits on two lines, and a one-line name stands beside its marker"
+    },
+    {
+      "path": "Make<Common/EmptyBtn3> > title",
+      "inset": 7, "singleLine": true, "fontSize": 26,
+      "note": "The button under a recipe reads Forge, Craft, Weave, Brew, Cook, Make or Combine; at 32 px Combine touched the ornaments of the frame, at 26 all seven stand clear. The fields of the plain button's rule are repeated here: only the first rule that fits a box is applied"
     },
     {
       "path": "<SmithSkill/ListItem> > title",

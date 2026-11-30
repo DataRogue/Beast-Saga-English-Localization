@@ -178,6 +178,17 @@ and `goto x y` puts the Player there. A town builds its shops only when the Play
 signs are not listed from the landing spot. Places seen: gate of Anju City (539.9 -234.5), Wuzi Temple
 (-11.6 455.8), the stone of the Kunlun Divine Cult (141 -295), the inn tag in Guanglin City (673.9 185.6).
 
+Recipes (round 20): `call OpenUIManager OpenSmith true false null` opens the recipe screen anywhere; its tabs are
+at x 403 and y 240 (Blacksmithing), 318, 396, 474, 552 (Cooking), 630, 708 (Special), the first row of the list at
+(630,233). It is empty until recipes are learned: `lua AwardMake('56盘龙亮银枪配方'); AwardMake('12淡糟香螺片配方')`. A
+recipe's name is its level, the product and 配方; the 300 of them are the rows of the text tables whose Chinese
+starts with a number and ends in 配方, and each award shows a notice for about a second, so wait before looking.
+Long ones per tab: `70天龙圣甲配方`, `100千机变配方`, `70凤翎裤配方`, `22十香软筋散配方`, `50熊猫仙人的药膳大餐配方`,
+`5天命抛锅甲众筹配方` (the longest description), `3阴阳九转十二重天配方`. The craft of a recipe (1 blacksmithing, 2 crafts,
+3 weaving, 4 healing, 5 cooking, 6 spiritual qi, 7 special) stands in the game's `MakeDataSet` objects in
+`sharedassets0.assets`, after the two names and the level and rank. In `workspace/layout.json` only the first rule
+that fits a box is applied: a rule for one button must repeat the fields of the general rule for its kind.
+
 Long lines in the talk box (round 16): `conv 守宫岛其他交互点 6` is the longest line of the game (699 letters, ten
 rows), `conv 无名山庄 1615` has eight rows. The dev command `talk` prints what the `talk-scroll` feature saw last
 (letters written, heights of the line, the list and the box, the row it moved to).
