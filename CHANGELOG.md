@@ -229,6 +229,13 @@ First complete pass, for game version 1.16.
     "Nine-Bead Sword"), Great Immortal Wolf, Pillar of Central Heaven (not "Jun Heaven" or
     "Juntian"), Marriage Tree (not "Fated Match Tree"), Ice Cavern (not "Ice Melt Cave"), Tier N
     Spirit Essence (not "Grade N"), secret base.
+- Round 22 (2026-11-29): the gu screens with the longest names, and the gu's own name.
+  - The jar panel and the box that shows a gu on hover hold the longest names ("Silver-Gray Sun
+    Spider") at full size; nothing to fix there.
+  - 蛊虫 was "gu insect" in 60 lines and "gu worm" in 28 (the gu are spiders, cicadas, scorpions):
+    "gu insect" in all of them now. Six stray "bug jar" and "insect jar" read "worm jar" like the
+    31 other lines and the jars' own names.
+  - Three more names from the audit list: The Aquatic Tycoon, The Greatest Heroism, Evil Path.
 - Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
