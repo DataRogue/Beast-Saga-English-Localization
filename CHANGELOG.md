@@ -219,6 +219,16 @@ First complete pass, for game version 1.16.
     a recipe (Forge, Craft, Weave, Brew, Cook, Make, Combine) is 26 px, "Combine" touched the
     frame at 32; the hints "Please open this from a loom" and its like are in lower case as the
     others were.
+- Round 21 (2026-11-29): more things with two names.
+  - 灵气 reads "spiritual qi" in all 209 lines that have it (157 said "spiritual energy" or "spirit
+    energy"). The screens and statuses already said "Spiritual Qi", and 真气 is "True Qi". The owner
+    is asked whether he prefers "spiritual energy"; the old wording of every line is kept in
+    `staged/review/lingqi_changes.tsv`.
+  - `tools/audit_names.py` lists the names that longer lines write differently. From its list, 49
+    lines now use the name the others use: Lord Gleaner (not "Gleaner Lord"), Nine Pearl Sword (not
+    "Nine-Bead Sword"), Great Immortal Wolf, Pillar of Central Heaven (not "Jun Heaven" or
+    "Juntian"), Marriage Tree (not "Fated Match Tree"), Ice Cavern (not "Ice Melt Cave"), Tier N
+    Spirit Essence (not "Grade N"), secret base.
 - Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
