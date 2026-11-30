@@ -149,6 +149,13 @@ not appear in the quest log's list; `uiset <Mission/ChapterContent> > title =   
 through the same path as a step of the log. A text with `[var=...]` in the game's data reaches the screen with
 the number already in it, so its row never matches: it needs a line in `workspace/text/patterns_game.tsv`.
 
+Coverage without the game (round 14): `python3 tools/check_coverage.py [--list]` looks up every shown text of
+`base_ref/game_source.tsv` and every line and choice of `base_ref/scan/dialogue.jsonl` (the game's own form, with
+its CR LF line ends) the way the plugin does, and prints what would stay Chinese. `tools/translate/hole_chunks.py`
+makes chunks for such lines from the chunks that show them as context, with the English of the lines around. A book
+page is seen in the game by giving its item (`lua AwardItem('书_牛大力的日记', 1)`, `'书_未寄出的信件'`, `'泛黄的日记'`),
+`call OpenUIManager OpenItemBag true false` and a click on the item.
+
 Checking the tables without the game: `problems()` of `tools/translate/check_output.py` over every row of
 `workspace/text/strings*.tsv` (the only findings are the rows whose Chinese has a line break between two
 letters, and the padded "Rebind").

@@ -104,3 +104,5 @@ LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
 狼九思(-?[\d.]+|nil|)分	Wolf Jiusi, $1 points.
 # A step in the quest log carries a diamond in front of it.
 ◇([^◇\n]+)	◇{{1}}
+# A notice the game glues from "not enough items" and the name of the item (seen with coins in a story check).
+道具不足(.+)	Not enough items: {{1}}

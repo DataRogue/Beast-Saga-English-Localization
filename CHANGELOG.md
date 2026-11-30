@@ -120,13 +120,25 @@ First complete pass, for game version 1.16.
   of a quest in the tracker read 支, 杂 or 角 and reads Side, Misc or Char beside Main. A long quest
   name began under that badge ("aying the Bandit Chief"); the text now starts right of it (new
   rule field `insetLeft`).
+- Round 14 (2026-11-29): every text of the game was compared with the finished tables the way the
+  plugin looks a text up (new `tools/check_coverage.py`). Two holes came out of it. 108 of the 177
+  book pages (diaries, letters, case files) were Chinese in the game: their lines end in CR LF and
+  the tables hold them without the CR; the plugin now looks a text up without its carriage returns.
+  And 83 story lines had no English row at all: the run only ever showed them to the translators as
+  context of other lines. They went through the same three steps as the run (translate, review of
+  every line, referee) and load from `strings_run_6_holes.tsv`. The chapter banner, the two message
+  boxes and the notices opened from code were English and fit.
+  Also: a notice the game glues from "not enough items" and an item's name now reads
+  "Not enough items: Copper Coin" (pattern), and six lines that called Wangyou "Lord" say
+  "Lady Wangyou" like the rest of the story (she is a woman).
 - Layout: 105 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
 
 Known gaps:
-- 105 story lines (scenes s1316 to s1318) are still Chinese.
+- 106 story lines (scenes s1316 to s1318) are still Chinese; `tools/check_coverage.py` lists them and
+  nothing else.
 - Pictures with Chinese painted in that are not redrawn: the title logo, the trigram names on the
   martial arts page, and whatever the maps carry
   (about 15,000 textures are not reviewed). The opening film's subtitles.

@@ -164,6 +164,9 @@ namespace BeastSagaEN
             en = null;
             if (string.IsNullOrEmpty(src)) return false;
             if (BySource.TryGetValue(src, out en)) return true;
+            // Many book pages and some lines of the game end their lines with CR LF, or carry a stray CR.
+            // The tables hold every text without CR, so look it up that way.
+            if (src.IndexOf('\r') >= 0) return TryTranslate(src.Replace("\r", ""), out en);
             int a = 0, b = src.Length;
             while (a < b && char.IsWhiteSpace(src[a])) a++;
             while (b > a && char.IsWhiteSpace(src[b - 1])) b--;
