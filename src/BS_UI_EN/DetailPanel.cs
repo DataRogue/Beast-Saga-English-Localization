@@ -27,7 +27,7 @@ namespace BeastSagaEN
         const float MostGrow = 300f;      // the panel never grows by more than this
         const float Margin = 10f;         // kept free between the grown panel and the edge of the screen
         const float HeadRoom = 96f;       // first the panel stays below the row of icons at the top of the screen
-        const int MidText = 23;           // a description that does not fit goes down to this size first (the game made it 26)
+        const int MidText = 23;           // a description that does not fit goes down to this size first (the game made it 26; a rule makes it 22 since 2026-11-30)
         const int SmallestText = 20;      // ... and to this one when the panel already reaches from edge to edge
         const int Frames = 120;           // how long a panel is looked at again while it still moves or grows in (a transition)
 
@@ -364,7 +364,7 @@ namespace BeastSagaEN
                 tt = title == null ? null : title.TryCast<GTextField>();
                 if (tt != null)
                 {
-                    if (st.DescSize == 0) st.DescSize = tt.textFormat.size;
+                    if (st.DescSize == 0) st.DescSize = Layout.FontSizeOf(tt) ?? tt.textFormat.size;      // a rule may make the description smaller than the game did
                     SetSizeOf(tt, st.DescSize);
                 }
             }

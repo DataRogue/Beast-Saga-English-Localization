@@ -411,7 +411,17 @@ First complete pass, for game version 1.16.
     the places the game gave are asked again (`Page`, `Leave`).
   - "Value: Priceless" ran out of the frame of the item panel: the Value line ends at a fixed place
     and grows to the left.
-- Layout: 156 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Smaller description and effect text (2026-11-30, on the owner's word: "Description and ability
+  effect text is pretty massive"): the effect rows of every detail panel are 24 instead of 28
+  (`Common/SkillText`), the description at the foot 22 instead of 26 (`Common/DescriptionTxt`), a
+  book page, letter or case file 24 instead of 30 (`Common/LetterText`). Owned, Required, Uses,
+  Provides and Ability Bonus keep 26, the name its size. A panel beside the mouse shows them at
+  0.8 or 0.7 of that. `DetailPanel` takes the description's size from the rule
+  (`Layout.FontSizeOf`), so the panels grow less: the longest item description needs 199 px more
+  instead of 290 and no smaller letters. Seen on item, letter, equipment, martial art and internal
+  skill panels, pinned and beside the mouse. Not changed: the product description of the recipe
+  screen and the skill tooltip of a battle (not seen this time).
+- Layout: 161 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).

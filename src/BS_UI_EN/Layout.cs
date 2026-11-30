@@ -391,6 +391,20 @@ namespace BeastSagaEN
             }
         }
 
+        /// <summary>The text size a rule gives this box, or null.</summary>
+        public static int? FontSizeOf(GTextField box)
+        {
+            if (Count == 0 || box == null || !ByName.TryGetValue(box.name ?? "", out var list)) return null;
+            var path = Hooks.PathOf(box);
+            foreach (var r in list)
+                if (path.EndsWith(r.path, StringComparison.Ordinal))
+                {
+                    if (r.fontSize.HasValue) return (int)r.fontSize.Value;
+                    if (r.text == null && r.words == null) return null;
+                }
+            return null;
+        }
+
         /// <summary>The size group a rule puts this box in, or null.</summary>
         public static string GroupOf(GTextField box)
         {

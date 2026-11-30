@@ -95,7 +95,7 @@
     },
     {
       "path": "<Common/DetailItemBase> > Txt<Common/DescriptionTxt> > title",
-      "parentHeight": 194,
+      "parentHeight": 194, "fontSize": 22,
       "note": "The description at the foot of the detail panel: its scroll area showed four lines (140 px) above an empty strip, and the panel that shows on hover in a shop cannot be scrolled, so a fifth and sixth English line were cut. The area runs down to the Value line now (six lines)"
     },
     {
@@ -127,6 +127,30 @@
       "path": "<Smith/ExpPanel> > Txt",
       "find": ": Lv. ", "put": " ",
       "note": "The level label left of the bar reads Blacksmithing 51, as the skill checks in the talk do (Check: Blacksmithing 10)"
+    },
+    {
+      "path": "<Common/DescriptionTxt> > title",
+      "fontSize": 22,
+      "note": "The description at the foot of every detail panel (item, equipment, martial art): the game's 26 was drawn for Chinese characters and is large for Latin letters (the owner: 'Description and ability effect text is pretty massive'). 22, which is 18 in a panel beside the mouse"
+    },
+    {
+      "path": "<Common/SkillText> > title",
+      "fontSize": 24,
+      "note": "The effect rows of every detail panel: 28 in the game, 24 now (see DescriptionTxt)"
+    },
+    {
+      "path": "<Common/SkillText> > n3",
+      "fontSize": 24,
+      "note": "Empty Slot (Lv. 7) in the same rows"
+    },
+    {
+      "path": "<Common/SkillText> > T1",
+      "fontSize": 24, "autoSize": "Shrink"
+    },
+    {
+      "path": "<Common/LetterText> > title",
+      "fontSize": 24,
+      "note": "Book pages, letters and case files in the item panel: 30 in the game"
     },
     {
       "path": "<Smith/DescriptionTxt> > title",
