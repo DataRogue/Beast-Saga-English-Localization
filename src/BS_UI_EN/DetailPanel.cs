@@ -262,7 +262,7 @@ namespace BeastSagaEN
                 if (!Measure(st, out float top, out float k)) { st.K = k; return 0f; }
                 st.Top = top; st.K = k;
                 float bottom = top + st.Base.height * k;
-                float lo = Math.Min(headRoom, top), hi = GRoot.inst.height - Margin;
+                float lo = Math.Min(headRoom, top), hi = Math.Min(GRoot.inst.height, Floor(panel)) - Margin;
                 float move = 0f, over = 0f;
                 if (bottom > hi)
                 {
@@ -278,6 +278,34 @@ namespace BeastSagaEN
                 return over / k;
             }
             catch (Exception e) { Once(e); return 0f; }
+        }
+
+        /// <summary>The height on the screen a grown panel must end above: in a shop the row of buttons under the
+        /// two lists (Trade, Back), which the panel beside the mouse would lie on; elsewhere nothing but the
+        /// edge of the screen.</summary>
+        static float Floor(GComponent panel)
+        {
+            try
+            {
+                for (var p = panel.parent; p != null; p = p.parent)
+                {
+                    var pi = p.packageItem;
+                    if (pi == null || pi.owner == null || pi.owner.name != "Shop") continue;
+                    var c = p.TryCast<GComponent>();
+                    var btn = c == null ? null : c.GetChild("Btn1");
+                    if (btn == null && c != null)
+                    {
+                        // the panel beside the mouse hangs in the shop's outer component, the buttons in its main panel
+                        var mo = c.GetChild("MainPanel");
+                        var main = mo == null ? null : mo.TryCast<GComponent>();
+                        btn = main == null ? null : main.GetChild("Btn1");
+                    }
+                    if (btn == null) continue;
+                    return btn.LocalToRoot(new Vector2(0f, 0f), GRoot.inst).y;
+                }
+            }
+            catch (Exception e) { Once(e); }
+            return float.MaxValue;
         }
 
         /// <summary>Give the description the room down to the foot and grow the panel by <paramref name="want"/>, or by

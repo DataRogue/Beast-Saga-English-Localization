@@ -66,6 +66,11 @@ namespace BeastSagaEN
             public float? iconSize { get; set; }                    // the picture's side, in the measure of the component the box lies in
             public float? parentHeight { get; set; } // the height of the panel the box lies in (a scroll area that shows too few lines)
             public float? listHeight { get; set; }  // the list around the box's item grows with its items, up to this height
+            public int? listGap { get; set; }       // the room between two rows of that list
+            public float? listScale { get; set; }   // that list drawn larger or smaller (its frames and its text together)
+            public float? listX { get; set; }       // ... and where it then stands
+            public float? listY { get; set; }
+            public int? letterSpacing { get; set; } // the room between two letters (the game spaces some labels out for one Chinese word)
             public string[] endBefore { get; set; } // while one of these boxes beside it shows, the box ends left of it
             public string group { get; set; }       // boxes whose rules carry the same word share one text size (SizeMatch)
             public int? breakOver { get; set; }     // a name longer than this is broken in two near its middle
@@ -165,7 +170,7 @@ namespace BeastSagaEN
 
         // The game sets an item's text before it puts the item into its list, so the list is looked for at
         // the end of the frame, and for a few frames more.
-        sealed class Asked { public GTextField box; public float most; public int tries; }
+        sealed class Asked { public GTextField box; public Rule r; public int tries; }
         static readonly Dictionary<IntPtr, Asked> Asking = new Dictionary<IntPtr, Asked>();
 
         static void FindLists()
@@ -179,11 +184,21 @@ namespace BeastSagaEN
                     var item = a.box.parent;
                     if (item == null || item.parent == null) continue;
                     var list = item.parent.TryCast<GList>();
-                    if (list != null && !Growing.ContainsKey(list.Pointer))
+                    if (list != null && a.r.listHeight.HasValue && !Growing.ContainsKey(list.Pointer))
                     {
                         var panel = list.parent;
                         bool same = panel != null && Math.Abs(panel.height - list.height) < 1f;
-                        Growing[list.Pointer] = new Grown { list = list, panel = same ? panel : null, made = list.height, most = a.most };
+                        Growing[list.Pointer] = new Grown { list = list, panel = same ? panel : null, made = list.height, most = a.r.listHeight.Value };
+                    }
+                    if (list != null)
+                    {
+                        if (a.r.listGap.HasValue && list.lineGap != a.r.listGap.Value) list.lineGap = a.r.listGap.Value;
+                        if (a.r.listScale.HasValue && Math.Abs(list.scaleX - a.r.listScale.Value) > 0.001f) list.SetScale(a.r.listScale.Value, a.r.listScale.Value);
+                        if (a.r.listX.HasValue || a.r.listY.HasValue)
+                        {
+                            float lx = a.r.listX ?? list.x, ly = a.r.listY ?? list.y;
+                            if (Math.Abs(lx - list.x) > 0.5f || Math.Abs(ly - list.y) > 0.5f) list.SetXY(lx, ly);
+                        }
                     }
                     Gone.Add(kv.Key);
                 }
@@ -491,7 +506,7 @@ namespace BeastSagaEN
                 }
             if (r.autoSize != null && Enum.TryParse<AutoSizeType>(r.autoSize, true, out var a) && box.autoSize != a) box.autoSize = a;
             if (r.singleLine.HasValue && box.singleLine != r.singleLine.Value) box.singleLine = r.singleLine.Value;
-            if (r.fontSize.HasValue || r.align != null)
+            if (r.fontSize.HasValue || r.align != null || r.letterSpacing.HasValue)
             {
                 var fmt = box.textFormat;
                 bool dirty = false;
@@ -505,6 +520,7 @@ namespace BeastSagaEN
                         fmt.size = want; dirty = true;
                     }
                 }
+                if (r.letterSpacing.HasValue && fmt.letterSpacing != r.letterSpacing.Value) { fmt.letterSpacing = r.letterSpacing.Value; dirty = true; }
                 if (r.align != null && Enum.TryParse<AlignType>(r.align, true, out var al) && fmt.align != al) { fmt.align = al; dirty = true; }
                 if (dirty) box.textFormat = fmt;
             }
@@ -536,7 +552,8 @@ namespace BeastSagaEN
             }
             if (r.parentHeight.HasValue && box.parent != null && Math.Abs(box.parent.height - r.parentHeight.Value) > 0.5f)
                 box.parent.SetSize(box.parent.width, r.parentHeight.Value);
-            if (r.listHeight.HasValue) Asking[box.Pointer] = new Asked { box = box, most = r.listHeight.Value };
+            if (r.listHeight.HasValue || r.listGap.HasValue || r.listScale.HasValue || r.listX.HasValue || r.listY.HasValue)
+                Asking[box.Pointer] = new Asked { box = box, r = r };
             if (r.wrapOver.HasValue) WrapOver(box, r.wrapOver.Value);
             if (r.follower != null || r.baseline != null || r.baselineAt.HasValue)
             {

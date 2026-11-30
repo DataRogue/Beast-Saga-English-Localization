@@ -12,13 +12,19 @@ namespace BeastSagaEN
     /// met this. After a text is laid out, this looks at each line end; where one falls inside such a run, the
     /// line is ended earlier instead: at the space before the run, or after a hyphen, dash or slash inside it.
     /// Only boxes that wrap and do not shrink are handled; boxes that shrink are SizeMatch's.
+    /// A text the game fills piece by piece ("{t1=..} {t2=..}" with SetVar, like a quest in the tracker) is
+    /// handled through its pieces: the line end is moved inside the piece it falls in, and the same piece
+    /// set again gets the same line ends at once.
     /// </summary>
     internal static class Rewrap
     {
         sealed class Item { public GTextField Box; public string Text; }
+        sealed class Piece { public string Was, Now; public float Width; }
 
         static readonly Dictionary<IntPtr, Item> Queue = new Dictionary<IntPtr, Item>();
         static readonly HashSet<string> Said = new HashSet<string>();
+        static readonly Dictionary<IntPtr, Dictionary<string, Piece>> Pieces = new Dictionary<IntPtr, Dictionary<string, Piece>>();
+        const int MostPieceBoxes = 3000;
         static readonly string[] Ubb = { "b", "i", "u", "color", "size", "font", "url", "img", "align", "sup", "sub", "strike" };
         const string BreakAfter = "-–—/";
         const int MostBreaks = 6;
@@ -46,6 +52,26 @@ namespace BeastSagaEN
             Queue[box.Pointer] = new Item { Box = box, Text = text };
         }
 
+        /// <summary>A value goes into a text the game fills piece by piece. The value is kept, and the box is
+        /// looked at once it is laid out; a value that was given line ends before gets them again here.</summary>
+        public static void Var(GTextField box, string name, ref string value)
+        {
+            if (!_on || _writing || box == null || name == null || value == null) return;
+            if (box.singleLine) return;
+            var auto = box.autoSize;
+            if (auto == AutoSizeType.Shrink || auto == AutoSizeType.Both) return;
+            if (Pieces.Count > MostPieceBoxes) Pieces.Clear();
+            if (!Pieces.TryGetValue(box.Pointer, out var d)) Pieces[box.Pointer] = d = new Dictionary<string, Piece>(StringComparer.Ordinal);
+            if (d.TryGetValue(name, out var p) && p.Was == value && Math.Abs(p.Width - box.width) < 0.5f)
+            {
+                if (p.Now != null) value = p.Now;                              // else: looked at, nothing to move
+                return;
+            }
+            d[name] = new Piece { Was = value, Now = null, Width = box.width };
+            if (value.Length < 8 || value.IndexOf(' ') < 0) return;
+            if (!Queue.ContainsKey(box.Pointer)) Queue[box.Pointer] = new Item { Box = box, Text = null };
+        }
+
         internal static void Flush()
         {
             if (Queue.Count == 0) return;
@@ -65,7 +91,8 @@ namespace BeastSagaEN
             if (box.TryCast<GTextInput>() != null) return;            // what the player types is left alone
             var tf = box._textField;
             if (tf == null || !tf.wordWrap) return;
-            string src = it.Text;
+            string src = it.Text ?? box.text;
+            if (src == null) return;
             for (int round = 0; round < MostBreaks; round++)
             {
                 float w = tf.textWidth;                               // builds the lines if they are stale
@@ -91,13 +118,59 @@ namespace BeastSagaEN
                 }
                 if (at < 0) return;
                 int k = InSource(src, s, at);
-                if (k < 0) return;
+                if (k < 0)
+                {
+                    if (!InPieces(box, src, s, at, space)) return;
+                    Fixed++;
+                    continue;
+                }
                 src = space ? src.Substring(0, k) + "\n" + src.Substring(k + 1) : src.Substring(0, k + 1) + "\n" + src.Substring(k + 1);
                 _writing = true;
                 try { box.text = src; } finally { _writing = false; }
                 Fixed++;
                 if (Plugin.DevCommandsOn.Value && round == 0) { if (Last.Count >= 30) Last.RemoveAt(0); Last.Add(Hooks.PathOf(box) + " | " + src.Replace("\n", " / ")); }
             }
+        }
+
+        /// <summary>The same for a text with pieces: the text is put together from the pieces as they were set, the
+        /// place is looked up in it, and the piece it lies in is set again with the line end in it.</summary>
+        static bool InPieces(GTextField box, string src, string shown, int at, bool space)
+        {
+            if (src.IndexOf('{') < 0 || !Pieces.TryGetValue(box.Pointer, out var d) || d.Count == 0) return false;
+            var whole = new System.Text.StringBuilder(shown.Length + 16);
+            var who = new List<string>(shown.Length + 16);
+            var where = new List<int>(shown.Length + 16);
+            int i = 0;
+            while (i < src.Length)
+            {
+                char c = src[i];
+                int close = c == '{' ? src.IndexOf('}', i + 1) : -1;
+                if (close > i)
+                {
+                    string inner = src.Substring(i + 1, close - i - 1);
+                    int eq = inner.IndexOf('=');
+                    string name = eq >= 0 ? inner.Substring(0, eq) : inner;
+                    string val; bool mine = false;
+                    if (d.TryGetValue(name, out var p)) { val = p.Now ?? p.Was; mine = true; }
+                    else if (eq >= 0) val = inner.Substring(eq + 1);
+                    else val = src.Substring(i, close - i + 1);
+                    for (int q = 0; q < val.Length; q++) { whole.Append(val[q]); who.Add(mine ? name : null); where.Add(q); }
+                    i = close + 1;
+                    continue;
+                }
+                whole.Append(c); who.Add(null); where.Add(-1); i++;
+            }
+            int k = InSource(whole.ToString(), shown, at);
+            if (k < 0 || who[k] == null) return false;
+            var piece = d[who[k]];
+            string old = piece.Now ?? piece.Was;
+            int at2 = where[k];
+            piece.Now = space ? old.Substring(0, at2) + "\n" + old.Substring(at2 + 1) : old.Substring(0, at2 + 1) + "\n" + old.Substring(at2 + 1);
+            piece.Width = box.width;
+            _writing = true;
+            try { box.SetVar(who[k], piece.Now); box.FlushVars(); } finally { _writing = false; }
+            if (Plugin.DevCommandsOn.Value) { if (Last.Count >= 30) Last.RemoveAt(0); Last.Add(Hooks.PathOf(box) + " | {" + who[k] + "} " + piece.Now.Replace("\n", " / ")); }
+            return true;
         }
 
         /// <summary>Where the shown letter number <paramref name="at"/> stands in the text as it was set (which may hold

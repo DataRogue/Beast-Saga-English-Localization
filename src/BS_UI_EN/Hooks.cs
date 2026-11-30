@@ -232,6 +232,7 @@ namespace BeastSagaEN
                 // translated already (AutoLanguage): the dice table's Large is Big, like its plate. A layout
                 // rule with whenText names the wording, as for a whole text.
                 if (_layoutOn && Layout.Reword(__instance, s, out var other)) __1 = other;
+                Rewrap.Var(__instance, __0, ref __1);
                 DetailPanel.Var(__instance, __0, __1);
             }
             catch (Exception e) { Once("ui-var", e); }

@@ -269,6 +269,13 @@ taking the screen. A battle, for example:
     battle Battle_XCZAshouBBone+null+conversTitleSuccess+entryIdSuccess+null+conversTitleFail+entryIdFail
     call BattleManager SetAuto true
 
+List fields (2026-11-30): beside "listHeight", a rule may give "listGap" (the room between two rows), "listScale",
+"listX" and "listY" for the list its box's row lies in, and "letterSpacing" for the box itself. A rule with "find" and
+"put" does not let later rules apply, so its layout fields go into the same rule. Recipes for the recipe screen:
+`lua AwardMake('<level><name>配方')` (about one second per notice), then `call OpenUIManager OpenSmith true false null`
+and a click on a tab (the list is empty until then); the rows are in order of level. `sizes` in the dev file also lists
+the line ends word-wrap moved, with `{name}` before one it moved inside a piece of a template.
+
 The game only starts a battle whose setup object (`...BBone`) is switched on in the loaded map: `find Battle_`
 lists them, and `parent` and `move` bring one that is off to the player. A martial art needs an internal skill
 equipped before it can be slotted.

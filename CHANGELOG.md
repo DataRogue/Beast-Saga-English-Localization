@@ -445,7 +445,21 @@ First complete pass, for game version 1.16.
   (CC BY 3.0; credited in THIRD_PARTY_NOTICES.txt). `Badge.cs` (feature "badge-icons"), rule
   fields `icons` and `iconSize`. The box keeps its three letters, not drawn; a badge whose picture
   is missing shows them again. Which icon and colour stands for what is the mod's choice.
-- Layout: 162 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Four layout leftovers (2026-11-30, owner: "Fix these and show me the before and after"; pictures 16
+  to 19 in the plan document). Quest tracker: the quest name is 20 px instead of 24 and the step
+  17 instead of 20, and the list may grow to 760 px instead of 540: seven usual quests show without
+  scrolling, and the longest step in the game (404 letters) shows whole with five more quests.
+  Recipe screen: the tabs read at 18 px in a column drawn 1.1 times as large (about 20 px on the
+  screen, was 13); for that the first tab says Smithing and Spiritual Qi stands on two lines; the
+  recipe rows stand 8 px apart, so two two-line names do not run together. Character panel: the
+  side tabs are 20 px (were 16): the label box is as wide as the frame, without the game's letter
+  spacing. Shop: a panel beside the mouse ends above the Trade and Back buttons (`Floor` in
+  DetailPanel.cs). New rule fields `listGap`, `listScale`, `listX`, `listY` (the list a box's row
+  lies in) and `letterSpacing`.
+- Word-wrap also handles a text the game fills piece by piece ({t1=..} with SetVar), such as a quest
+  step in the tracker: a line end that fell before a comma ("True Lord Jile" / ", fooled you") is
+  moved inside the piece, and the same piece set again gets the same line ends (Rewrap.cs).
+- Layout: 164 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
@@ -472,16 +486,15 @@ Known gaps:
 - The game's text engine only wraps after a space. A word that follows a bracket or a hyphen is not
   a word to it and can be cut in two at a line end ("(" at the end of one line, "Self)" on the next).
   Shrinking boxes are guarded against it (SizeMatch), boxes that grow in height by the word-wrap
-  feature. Not covered: texts the game fills through a FairyGUI template ({name=value}).
+  feature, also in texts the game fills through a FairyGUI template ({name=value}).
 - Dev commands: with `[Dev] Commands = true` in the config the plugin reads commands from a file
   beside the DLL (see `src/BS_UI_EN/Dev.cs`). Off unless set; it is for checking the mod.
-- Layout limits that are left (pictures in the plan document, sections "Layout limits" and "Layouts
-  made for English"): the quest tracker scrolls beyond 540 px; the recipe screen's tab labels are
-  13 px; a detail panel beside the mouse that grows lies over the Trade and Back buttons of a shop
-  while it shows.
+- Layout limits that are left: the quest tracker scrolls beyond 760 px (more than about seven quests,
+  or the longest steps together with many quests), and it stays on the screen behind the character
+  panel, as in the game, where the name plate lies over its first lines.
 - The rings in the rows of the martial arts page hold their words at 10 px: the rows stand ring to
   ring, so the rings cannot grow. The slot a manual uses, under its name in the item panel, is
   still small.
-- A group of like boxes is as small as its longest label needs: the side tabs of the character panel
-  are about 16 px, the martial art kinds on the attributes page 13 px. Shorter wording for the
+- A group of like boxes is as small as its longest label needs: the martial art kinds on the
+  attributes page are 13 px. Shorter wording for the
   longest label of a group makes the whole group larger.

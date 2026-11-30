@@ -49,8 +49,8 @@
     },
     {
       "path": "<StateBase/SBtn1> > title",
-      "width": 104, "singleLine": true,
-      "note": "Attributes and Equipment ran off the right edge of the screen on unselected tabs"
+      "width": 104, "height": 56, "singleLine": false, "autoSize": "Shrink", "fontSize": 22, "letterSpacing": 0, "valign": "middle",
+      "note": "Attributes and Equipment ran off the right edge of the screen on unselected tabs. 2026-11-30, on the owner's word to fix the 16 px these tabs stood at: the box is as wide as the frame's inside (104 px), the game's letter spacing is off for it, and the five labels stand at 20 px on one line (Martial Arts sets the size)"
     },
     {
       "path": "<KungFu/NeiPanel> > n2",
@@ -587,9 +587,19 @@
       "note": "Level-up notice: Insight Points, Attribute Points and Trait Points sit in three containers and came out at 22, 20 and 26 px"
     },
     {
+      "path": "<Smith/ListItemTag> > title",
+      "words": { "Blacksmithing": "Smithing", "Spiritual Qi": "Spiritual\nQi" },
+      "note": "The tabs of the recipe screen stood at 13 px: the longest word sets the size for all seven, and the frame holds 87 px. 2026-11-30, on the owner's word to fix it: the tab reads Smithing (the bar beside it still says Blacksmithing with the level) and Spiritual Qi stands on two lines, so the longest line is nine letters and all seven stand at 18 px. Smithing is the mod's wording for this tab only"
+    },
+    {
+      "path": "<Smith/ListItemTag> > title",
+      "singleLine": false, "autoSize": "Shrink", "fontSize": 18, "valign": "middle", "listScale": 1.1, "listX": 308,
+      "note": "See the rule above. The whole column of tabs is also drawn 1.1 times as large; it grows to the left, up to the quest tracker"
+    },
+    {
       "path": "<Smith/LisItemPlan> > title",
-      "y": 0, "height": 44, "width": 194, "fontSize": 14, "singleLine": false, "valign": "middle",
-      "note": "Recipe names such as Qiyao Palace Superior Weapon shrank to 13 px on one line; two lines fit in the row. Round 20: one name that could not break (Ten-Fragrance Sinew-Softening Powder) took its whole tab to 13 px while the other tabs stood at 15; at 14 px in a box that reaches the row's end every name fits on two lines, and a one-line name stands beside its marker"
+      "y": 0, "height": 44, "width": 194, "fontSize": 14, "singleLine": false, "valign": "middle", "listGap": 8,
+      "note": "Recipe names such as Qiyao Palace Superior Weapon shrank to 13 px on one line; two lines fit in the row. Round 20: one name that could not break (Ten-Fragrance Sinew-Softening Powder) took its whole tab to 13 px while the other tabs stood at 15; at 14 px in a box that reaches the row's end every name fits on two lines, and a one-line name stands beside its marker. 2026-11-30: the rows stand 8 px apart (listGap), because two two-line names in a row read as one block of four lines"
     },
     {
       "path": "Make<Common/EmptyBtn3> > title",
@@ -783,8 +793,9 @@
     },
     {
       "path": "<MainBottom/MissionItem> > title",
-      "insetLeft": 30, "listHeight": 540,
-      "note": "A quest in the tracker at the left edge: the round badge (Main, Side, Misc, Char) lies over the first 26 px of the box, and an English quest name that fills a line began under it (\"Slaying the Bandit Chief ...\" read \"aying\"). The text starts right of the badge"
+      "find": "[size=20]", "put": "[size=17]",
+      "insetLeft": 30, "listHeight": 760, "fontSize": 20,
+      "note": "A quest in the tracker at the left edge: the round badge (Main, Side, Misc, Char) lies over the first 26 px of the box, and an English quest name that fills a line began under it (\"Slaying the Bandit Chief ...\" read \"aying\"). The text starts right of the badge. 2026-11-30, on the owner's word: the tracker held four quests and cut the fifth; the name is 20 px instead of 24 and the step under it 17 instead of 20 (find and put change the size written into the game's own text), and the list may grow to 760 px, which ends above the foot of the screen: about nine quests"
     },
     {
       "path": "<TipGather/TipSure> > title<Common/TextLabel> > title",
