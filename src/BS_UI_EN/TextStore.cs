@@ -178,7 +178,15 @@ namespace BeastSagaEN
                 en = src.Substring(0, a) + filled + src.Substring(b);
                 return true;
             }
-            return TryPattern(src, out en);
+            if (TryPattern(src, out en)) return true;
+            // The quest log puts three spaces before a step ("   击杀首领0/1"): the patterns are written
+            // for the text without them.
+            if ((a != 0 || b != src.Length) && TryPattern(src.Substring(a, b - a), out var inner))
+            {
+                en = src.Substring(0, a) + inner + src.Substring(b);
+                return true;
+            }
+            return false;
         }
 
         /// <summary>

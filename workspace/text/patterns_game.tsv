@@ -87,3 +87,20 @@ LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
 (.+?发起了攻击，造成了\d+伤害。(?:效果不一般。|效果不好。)?)造成了(.+?)。	{{1}} Inflicted {{2}}.
 使用了(蛊药|好蛊药)	Used {{1}}.
 (五行相克：\n木克土\n土克水\n水克火\n火克金\n金克木)\n(技能详解：)\n(.+?)\n(.+?)\n(.+)	{{1}}\n\n{{2}}\n{{3}}\n{{4}}\n{{5}}
+# A quest step or a line with a counter ([var=...] in the game's data): the game puts the number in before the text is shown.
+击杀首领(-?[\d.]+|nil|)/1	Kill the boss $1/1
+击杀沙虫虫后(-?[\d.]+|nil|)/1	Kill the Sand Worm Queen $1/1
+寻找线索(-?[\d.]+|nil|)/3	Look for clues $1/3
+收集三种妖兽之气(-?[\d.]+|nil|)/3	Collect three demon beast auras $1/3
+在木桩处劈好(-?[\d.]+|nil|)\D{1,2}4个木柴，并放到木柴堆上。	Split $1/4 pieces of firewood at the wood-chopping stump and put them on the woodpile.
+去打井水，给(-?[\d.]+|nil|)\D{1,2}4个菜园浇水。	Draw well water and water $1/4 vegetable plots.
+击杀强盗头子(-?[\d.]+|nil|)\D{1,2}1。	Kill the bandit chief $1/1.
+找到良人楼密所(-?[\d.]+|nil|)\D{1,2}1	Find the Goodfolk Tower hideout $1/1
+找到良人楼密所(-?[\d.]+|nil|)\D{1,2}1。	Find the Goodfolk Tower hideout $1/1.
+找回货物(-?[\d.]+|nil|)\D{1,2}1。	Recover the goods $1/1.
+你的点数是：(-?[\d.]+|nil|)	Your total is: $1
+你现在是(-?[\d.]+|nil|)分。	Your score is currently $1 points.
+当前善恶值：(-?[\d.]+|nil|)	Current Morality: $1
+狼九思(-?[\d.]+|nil|)分	Wolf Jiusi, $1 points.
+# A step in the quest log carries a diamond in front of it.
+◇([^◇\n]+)	◇{{1}}

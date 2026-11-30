@@ -14,6 +14,7 @@ namespace BeastSagaEN
     /// Fields: x, y, width, height, fontSize, autoSize (None|Both|Height|Shrink|Ellipsis),
     /// singleLine, align (left|center|right), inset (a margin left and right inside the parent, for a
     /// title box that was made as wide as its button and so runs over the button's frame).
+    /// insetLeft (a margin at the left only, where a badge lies over the start of the box).
     /// "group": boxes whose rules carry the same word share one text size, wherever they sit (SizeMatch).
     /// A rule can also change the wording in its box: "text" replaces what would be shown, and with
     /// "whenText" only when that is exactly the text on its way in (one Chinese word, two English ones).
@@ -28,6 +29,7 @@ namespace BeastSagaEN
             public float? width { get; set; }
             public float? height { get; set; }
             public float? inset { get; set; }       // x = inset, width = the parent's width less twice the inset
+            public float? insetLeft { get; set; }   // x = insetLeft, the right edge stays at the parent's (a badge lies over the left end)
             public int? fontSize { get; set; }
             public string autoSize { get; set; }
             public bool? singleLine { get; set; }
@@ -139,6 +141,14 @@ namespace BeastSagaEN
                 float iw = Math.Max(1f, box.parent.width - 2f * r.inset.Value);
                 if (Math.Abs(iw - box.width) > 0.5f) box.SetSize(iw, box.height);
                 if (Math.Abs(r.inset.Value - box.x) > 0.5f) box.SetXY(r.inset.Value, box.y);
+            }
+            if (r.insetLeft.HasValue && box.parent != null)
+            {
+                // Measured against the parent, not set as a number: a list makes its item wider after the text
+                // is set, and the box follows the item, so a fixed width would come out too wide.
+                float iw = Math.Max(1f, box.parent.width - r.insetLeft.Value);
+                if (Math.Abs(iw - box.width) > 0.5f) box.SetSize(iw, box.height);
+                if (Math.Abs(r.insetLeft.Value - box.x) > 0.5f) box.SetXY(r.insetLeft.Value, box.y);
             }
             if (r.width.HasValue || r.height.HasValue)
             {

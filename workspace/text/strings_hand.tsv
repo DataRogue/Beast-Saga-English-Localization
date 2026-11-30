@@ -240,3 +240,7 @@
 振作起来：恢复部分气血，清除身上的毒性(冷却{0})	Rally! Restore some Health and clear the poison from your gu (Cooldown {0})
 # Heading over a gu's trait in the beetle battle; the trait can be Bleed or Burn as well as Poison.
 \n[size=22]拥有毒性：	\n[size=22]Toxin:
+# The round badge of a quest in the tracker is the first character of its group (主线, 支线, 杂项, 角色).
+支	Side
+杂	Misc
+角	Char

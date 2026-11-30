@@ -527,6 +527,11 @@
       "path": "<AmbrosiaBeetleBattle/SureBtn> > title",
       "inset": 6, "fontSize": 16, "singleLine": true, "group": "beetle-actions",
       "note": "The six action buttons of the beetle battle (Attack, Now!, Dodge!, Rally!, the two medicines): a long name broke into two lines and each shrank by itself; one line and one text size for all, and 6 px kept free at each side for the frame's corners. 16 px is what Good Gu Medicine needs; given as the size so that Attack alone (before the skills are learned) is not larger than later"
+    },
+    {
+      "path": "<MainBottom/MissionItem> > title",
+      "insetLeft": 30,
+      "note": "A quest in the tracker at the left edge: the round badge (Main, Side, Misc, Char) lies over the first 26 px of the box, and an English quest name that fills a line began under it (\"Slaying the Bandit Chief ...\" read \"aying\"). The text starts right of the badge"
     }
   ]
 }

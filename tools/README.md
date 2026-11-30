@@ -142,6 +142,17 @@ start of the story: `uishow Btn1<AmbrosiaBeetleBattle/SureBtn>` to `Btn5` show t
 A long choice: `conv 熊追风 2011`, then `continue`, shows the longest choice of the game (306 letters) in the
 talk box. `base_ref/scan/dialogue.jsonl` gives a conversation's title and the entry that leads to a choice.
 
+Quests (round 13): `lua SetQuestState('<quest name>', 'active'); SetQuestEntryState('<quest name>', 3, 'active')`
+puts a quest and one of its steps into the tracker at the left edge (names and steps: the `item` rows of
+`base_ref/scan/dialogue.jsonl`; a group of each kind: `支线给老人送货`, `杂项强盗头子`, `猴千冲二阶段`). Such a quest does
+not appear in the quest log's list; `uiset <Mission/ChapterContent> > title =    <Chinese step>` sends a text
+through the same path as a step of the log. A text with `[var=...]` in the game's data reaches the screen with
+the number already in it, so its row never matches: it needs a line in `workspace/text/patterns_game.tsv`.
+
+Checking the tables without the game: `problems()` of `tools/translate/check_output.py` over every row of
+`workspace/text/strings*.tsv` (the only findings are the rows whose Chinese has a line break between two
+letters, and the padded "Rebind").
+
 Two cautions. `uiclick` matches the END of a path and can press a button of a panel that is hidden (the main
 screen keeps a hidden confirm box with the same button names): click by place when two could match. After a
 change to a row with a `{0}` slot, run `python3 tools/build_code_patterns.py`, or the game keeps the old wording.

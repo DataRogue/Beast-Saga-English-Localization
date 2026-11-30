@@ -110,7 +110,17 @@ First complete pass, for game version 1.16.
   buttons share one text size. A choice in a talk is numbered "1." where the game writes "1、".
   Five more maps were visited from code without an untranslated text. New dev command:
   `open beetle`. The wordings named here are the editor's.
-- Layout: 104 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Round 13 (2026-11-29): a check of all 102,109 text rows outside the game (tags, placeholders, line
+  breaks, leftover Chinese, spacing and punctuation) found the tables clean; four wordings were
+  tidied (a line of backwards speech now runs word by word like the others of its speaker). In the
+  game, a quest step with a counter was Chinese ("Split 0/4 pieces of firewood ..." now): the game
+  puts the number in before the text is shown, so the row with `[var=...]` never matched. Fourteen
+  patterns cover these steps and the score lines of four talks ("Current Morality: 0"), and a
+  pattern is now also tried without the spaces the quest log puts before a step. The round badge
+  of a quest in the tracker read 支, 杂 or 角 and reads Side, Misc or Char beside Main. A long quest
+  name began under that badge ("aying the Bandit Chief"); the text now starts right of it (new
+  rule field `insetLeft`).
+- Layout: 105 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
@@ -129,7 +139,8 @@ Known gaps:
   outside the game), a retreat carried out and the headings "Crushing Victory" and "Tactical
   Retreat" on a real result (their widths are measured), and most maps (ten are visited at the
   spot where the player lands; signs painted into the scenery are pictures). Round 12 played the
-  beetle battle; not seen there: the skill buttons unlocked by the story (they were shown with
+  beetle battle and round 13 the quest tracker with quests switched on from code (they do not
+  appear in the quest log's own list, whose steps were tried with `uiset`); not seen in the beetle battle: the skill buttons unlocked by the story (they were shown with
   `uishow`), a swap between two gu, and the last of the 2,021 choices beyond the longest one. Round 11
   played fishing, gu catching and the dice table from code; not seen there: gu insects on the
   catching screen and a cell with a caught one (none came in the forced run), the item button of
