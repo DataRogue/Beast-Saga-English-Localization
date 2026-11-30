@@ -22,6 +22,12 @@ namespace BeastSagaEN
     /// "parentHeight": the height of the panel the box lies in (a scroll area around one text).
     /// "listHeight": the list the box's item lies in may grow to this height when its items need more
     /// than the height it was made with (the quest tracker, whose English steps are longer).
+    /// "breakOver": a name longer than this many letters is broken into two lines at the space nearest its
+    /// middle, never before a number that ends it ("Tools" / "Sharpened 1"). The game's own line ends leave such
+    /// a number alone on the second line.
+    /// "wrapOver": a one-line box that is as wide as its text (a tooltip) is broken into lines of about equal
+    /// length once its text is wider than this, and the component around it becomes as high as the lines.
+    /// "parent": { x, y, width, height, scale } for the component the box lies in (a wider button, a larger badge).
     /// "endBefore": names of boxes beside this one; while one of them shows, the box (which needs a "width")
     /// ends left of it (round tags that lie over the right end of a name).
     /// </summary>
@@ -49,7 +55,36 @@ namespace BeastSagaEN
             public float? listHeight { get; set; }  // the list around the box's item grows with its items, up to this height
             public string[] endBefore { get; set; } // while one of these boxes beside it shows, the box ends left of it
             public string group { get; set; }       // boxes whose rules carry the same word share one text size (SizeMatch)
+            public int? breakOver { get; set; }     // a name longer than this is broken in two near its middle
+            public float? wrapOver { get; set; }    // a one-line tooltip wider than this is broken into lines
+            public Edit parent { get; set; }        // the component the box lies in: its place, size or scale
             public string note { get; set; }
+        }
+
+        /// <summary>A place, a size or a scale for the component a text box lies in: a button made wider for an
+        /// English word, a round badge drawn for one character made larger.</summary>
+        public sealed class Edit
+        {
+            public float? x { get; set; }
+            public float? y { get; set; }
+            public float? width { get; set; }
+            public float? height { get; set; }
+            public float? scale { get; set; }
+        }
+
+        static void Place(GObject o, Edit e)
+        {
+            if (e.scale.HasValue && (Math.Abs(o.scaleX - e.scale.Value) > 0.001f || Math.Abs(o.scaleY - e.scale.Value) > 0.001f)) o.SetScale(e.scale.Value, e.scale.Value);
+            if (e.width.HasValue || e.height.HasValue)
+            {
+                float w = e.width ?? o.width, h = e.height ?? o.height;
+                if (Math.Abs(w - o.width) > 0.5f || Math.Abs(h - o.height) > 0.5f) o.SetSize(w, h);
+            }
+            if (e.x.HasValue || e.y.HasValue)
+            {
+                float x = e.x ?? o.x, y = e.y ?? o.y;
+                if (Math.Abs(x - o.x) > 0.5f || Math.Abs(y - o.y) > 0.5f) o.SetXY(x, y);
+            }
         }
 
         sealed class RuleFile { public List<Rule> rules { get; set; } }
@@ -87,7 +122,7 @@ namespace BeastSagaEN
                     el.Add(r);
                 }
                 Count++;
-                if (r.text != null || r.find != null) Rewordings++;
+                if (r.text != null || r.find != null || r.breakOver.HasValue) Rewordings++;
             }
             Compat.Note($"layout rules: {Count}");
         }
@@ -162,8 +197,63 @@ namespace BeastSagaEN
             if (Gone.Count > 0) { foreach (var k in Gone) Growing.Remove(k); Gone.Clear(); }
         }
 
+        // Boxes with "wrapOver": the game sizes and places the component around the text after it has set the
+        // text, so the component's height is set at the end of the frame, and for a few frames more.
+        sealed class Wrap { public GTextField box; public float made; public bool on; public int frames; }
+        static readonly Dictionary<IntPtr, Wrap> Wraps = new Dictionary<IntPtr, Wrap>();
+        public static int Wrapped { get; private set; }
+
+        static void WrapOver(GTextField box, float most)
+        {
+            var p = box.parent;
+            if (p == null) return;
+            if (!Wraps.TryGetValue(box.Pointer, out var w))
+            {
+                if (Wraps.Count > 32) Wraps.Clear();
+                Wraps[box.Pointer] = w = new Wrap { box = box, made = p.height };
+            }
+            // As the game made it first: one line, as wide as its text. That is the measure.
+            if (!box.singleLine) box.singleLine = true;
+            if (box.autoSize != AutoSizeType.Both) box.autoSize = AutoSizeType.Both;
+            float one = box._textField.textWidth;
+            w.on = one > most;
+            if (w.on)
+            {
+                int lines = (int)Math.Ceiling(one / most);
+                float width = Math.Min(most, one / lines + 48f);      // lines of about the same length
+                box.singleLine = false;
+                box.autoSize = AutoSizeType.Height;
+                box.SetSize(width, box.height);
+                float h = box._textField.textHeight;                  // builds the lines, the box takes their height
+                Wrapped++;
+            }
+            w.frames = 4;
+        }
+
+        static void SizeWraps()
+        {
+            foreach (var kv in Wraps)
+            {
+                var w = kv.Value;
+                if (w.frames <= 0) continue;
+                w.frames--;
+                try
+                {
+                    if (w.box == null || w.box.isDisposed) { Gone.Add(kv.Key); continue; }
+                    var p = w.box.parent;
+                    if (p == null) continue;
+                    float width = w.on ? w.box.x * 2f + w.box.width : p.width;
+                    float height = w.on ? w.box.y * 2f + w.box.height : w.made;
+                    if (Math.Abs(p.width - width) > 0.5f || Math.Abs(p.height - height) > 0.5f) p.SetSize(width, height);
+                }
+                catch (Exception) { Gone.Add(kv.Key); }
+            }
+            if (Gone.Count > 0) { foreach (var k in Gone) Wraps.Remove(k); Gone.Clear(); }
+        }
+
         internal static void Flush()
         {
+            if (Wraps.Count > 0) SizeWraps();
             if (Asking.Count > 0) FindLists();
             if (Growing.Count > 0) Grow();
             if (Later.Count == 0) return;
@@ -199,7 +289,7 @@ namespace BeastSagaEN
                 if (k.x > box.x) limit = Math.Min(limit, k.x - 6f);
             }
             float w = Math.Max(40f, Math.Min(r.width.Value, limit - box.x));
-            if (Math.Abs(w - box.width) > 0.5f) { box.SetSize(w, box.height); Ended++; }
+            if (Math.Abs(w - box.width) > 0.5f) { box.SetSize(w, box.height); Ended++; SizeMatch.Again(box); }
         }
 
         public static void Apply(GTextField box)
@@ -242,6 +332,25 @@ namespace BeastSagaEN
                     other = shown.Replace(r.find, r.put ?? "");
                     return true;
                 }
+                if (r.breakOver.HasValue)
+                {
+                    if (shown == null || shown.Length <= r.breakOver.Value || shown.IndexOf('\n') >= 0) continue;
+                    int best = -1, bestLen = int.MaxValue;
+                    for (int i = 1; i < shown.Length - 1; i++)
+                    {
+                        if (shown[i] != ' ') continue;
+                        bool number = shown.Length - i <= 4;            // "... 2": the number stays with its word
+                        for (int j = i + 1; number && j < shown.Length; j++) if (!char.IsDigit(shown[j])) number = false;
+                        if (number) continue;
+                        int len = Math.Max(i, shown.Length - i - 1);
+                        if (len < bestLen) { bestLen = len; best = i; }
+                    }
+                    if (best < 0) continue;
+                    if (path == null) path = Hooks.PathOf(box);
+                    if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
+                    other = shown.Substring(0, best) + "\n" + shown.Substring(best + 1);
+                    return true;
+                }
                 if (r.text == null || (r.whenText != null && !string.Equals(r.whenText, shown, StringComparison.Ordinal))) continue;
                 if (path == null) path = Hooks.PathOf(box);
                 if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
@@ -253,6 +362,7 @@ namespace BeastSagaEN
 
         static void ApplyRule(GTextField box, Rule r)
         {
+            if (r.parent != null && box.parent != null) Place(box.parent, r.parent);     // first: "inset" measures the parent
             if (r.autoSize != null && Enum.TryParse<AutoSizeType>(r.autoSize, true, out var a) && box.autoSize != a) box.autoSize = a;
             if (r.singleLine.HasValue && box.singleLine != r.singleLine.Value) box.singleLine = r.singleLine.Value;
             if (r.fontSize.HasValue || r.align != null)
@@ -301,6 +411,7 @@ namespace BeastSagaEN
             if (r.parentHeight.HasValue && box.parent != null && Math.Abs(box.parent.height - r.parentHeight.Value) > 0.5f)
                 box.parent.SetSize(box.parent.width, r.parentHeight.Value);
             if (r.listHeight.HasValue) Asking[box.Pointer] = new Asked { box = box, most = r.listHeight.Value };
+            if (r.wrapOver.HasValue) WrapOver(box, r.wrapOver.Value);
             if (r.endBefore != null && r.endBefore.Length > 0)
             {
                 EndBefore(box, r);

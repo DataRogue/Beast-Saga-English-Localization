@@ -280,7 +280,33 @@
       "note": "Trait names on the trait tree ran into each other (Sturdy Physique over Rough Fellow): smaller, and long names take two lines"
     },
     {
+      "path": "<Common/ButtonLabelItem> > Btn_2<Common/EmptyBtn3> > title",
+      "inset": 7, "singleLine": true, "parent": { "x": 0, "width": 156 },
+      "note": "The buttons under an item's detail panel were 112 px wide for two or three characters; Equipment 1 and Equipment 2 came out at 17. The row is 500 px wide and holds two buttons, so each is 156 px now (the owner: panels may grow for English)"
+    },
+    {
+      "path": "<Common/ButtonLabelItem> > Btn_1<Common/EmptyBtn3> > title",
+      "inset": 7, "singleLine": true, "parent": { "x": 344, "width": 156 },
+      "note": "See Btn_2; the right button keeps its right edge"
+    },
+    {
+      "path": "<Common/DetailItemBase> > KFS<Common/KFType> > title",
+      "parent": { "x": 384, "y": 62, "scale": 1.3 },
+      "note": "The three round tags at the head of a manual's detail panel (sect, kind, element) were 40 px circles for one character; Staff, Water and Jianghu were 9 to 14. Each circle is 52 px now and its word a third larger; the name ends left of them (endBefore on Name)"
+    },
+    {
+      "path": "<Common/DetailItemBase> > KFT<Common/KFType> > title",
+      "parent": { "x": 440, "y": 62, "scale": 1.3 },
+      "note": "See KFS"
+    },
+    {
+      "path": "<Common/DetailItemBase> > KFFive<Common/KFType> > title",
+      "parent": { "x": 496, "y": 62, "scale": 1.3 },
+      "note": "See KFS"
+    },
+    {
       "path": "<Common/ButtonLabelItem> > Btn_3<Common/EmptyBtn3> > title",
+      "parent": { "x": 344, "width": 156 },
       "whenText": "Equipment", "text": "Equip",
       "note": "The button that puts an item on: the same Chinese word as the Equipment tab, here a verb"
     },
@@ -447,9 +473,47 @@
       "note": "Blacksmithing was cut in two in a 73 px box; the room to its left is empty"
     },
     {
+      "path": "<Common/ExpValuePanel> > title",
+      "wrapOver": 640,
+      "note": "The tooltip of an attribute was one line across two thirds of the screen: two or three lines of about equal length, the frame as high as they are"
+    },
+    {
       "path": "<SmithSkill/ListItemSkill> > title",
-      "x": -3, "width": 106, "height": 38,
-      "note": "Life skill tree: two lines fit between the nodes, so the names need not shrink to 10 px"
+      "x": -3, "y": 23, "width": 106, "height": 44, "fontSize": 14, "singleLine": false, "valign": "middle", "breakOver": 15,
+      "note": "Life skill tree: the names were 10 px on one line. Two lines fit between a node and the one below it, so the names are 14 px and the long ones are broken near their middle"
+    },
+    {
+      "path": "<StateBag/Label4> > T0<StateBag/BtnTxt> > title",
+      "inset": 0, "parent": {"x": 31, "width": 126},
+      "note": "Life skills on the attributes page: eight names in four columns that used 70 px each of the 90 there are (the game shows them at 0.7), which made Blacksmithing 10 px"
+    },
+    {
+      "path": "<StateBag/Label4> > T1<StateBag/BtnTxt> > title",
+      "inset": 0, "parent": {"x": 121.5, "width": 126}
+    },
+    {
+      "path": "<StateBag/Label4> > T2<StateBag/BtnTxt> > title",
+      "inset": 0, "parent": {"x": 212, "width": 126}
+    },
+    {
+      "path": "<StateBag/Label4> > T3<StateBag/BtnTxt> > title",
+      "inset": 0, "parent": {"x": 302.5, "width": 126}
+    },
+    {
+      "path": "<StateBag/Label4> > T4<StateBag/BtnTxt> > title",
+      "inset": 0, "parent": {"x": 31, "width": 126}
+    },
+    {
+      "path": "<StateBag/Label4> > T5<StateBag/BtnTxt> > title",
+      "inset": 0, "parent": {"x": 121.5, "width": 126}
+    },
+    {
+      "path": "<StateBag/Label4> > T6<StateBag/BtnTxt> > title",
+      "inset": 0, "parent": {"x": 212, "width": 126}
+    },
+    {
+      "path": "<StateBag/Label4> > T7<StateBag/BtnTxt> > title",
+      "inset": 0, "parent": {"x": 302.5, "width": 126}
     },
     {
       "path": "<Shop/ListItem> > title",

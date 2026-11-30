@@ -110,6 +110,7 @@ namespace BeastSagaEN
                     return;
                 }
                 case "ended": Say("layout rules with endBefore changed a width " + Layout.Ended + " times"); return;
+                case "detail": Say("detail-panel grew a panel " + DetailPanel.Grown + " times; " + DetailPanel.Last); return;
                 case "talk": Say("talk-scroll moved the box " + TalkScroll.Followed + " times; " + TalkScroll.Last); return;
                 case "comps": Comps(arg); return;
                 case "get": Get(arg); return;

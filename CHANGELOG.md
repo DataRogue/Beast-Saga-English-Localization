@@ -324,7 +324,36 @@ First complete pass, for game version 1.16.
   piece by piece (`SetVar`) is now measured again with its value in it, and boxes tied by a rule's
   `group` are measured together, so both lines share one size and grow back for the next manual
   (`SizeMatch.Refill`). `drive.ps1` has a `wheel` step.
-- Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Layouts made for English (2026-11-30, asked for after the layout limits were shown: smaller text
+  where needed, larger panels):
+  - The detail panel of an item, a manual or a piece of equipment follows what it holds
+    (`src/BS_UI_EN/DetailPanel.cs`, feature `detail-panel`). The effect list is as high as its rows,
+    the description gets the room it needs, and the panel grows downwards by what is missing, by up
+    to 300 px, with its frame, its Value line and its buttons. A panel that would leave the screen
+    is moved up, at first only as far as the row of icons at the top; a description that still does
+    not fit goes to 23 px, then the panel may reach the upper edge, then the text goes to 20 px.
+    Two or more requirements get a row of their own under "Owned". A panel whose text fits looks
+    as the game made it, and the same panel goes back to its own shape for the next thing it
+    shows. The game shows these panels at 1, 0.8 and 0.7 of their size, scaled about their middle,
+    and grows the pinned one in from nothing: the panel's upper edge is held where the game put it
+    at every scale. Seen in the game: shop (long effect list, two requirements, the longest item
+    description), pack, equipment page beside the mouse and pinned, a recipe (unchanged).
+  - The three round tags at the head of a manual are 52 px circles instead of 40; the name beside
+    them is measured again when the tags appear (`SizeMatch.Again`), or a long word was cut in two.
+    "Equipment 1" and "Equipment 2" are 156 px buttons instead of 112.
+  - The tooltip of an attribute is broken into lines of about equal length once it is wider than
+    640 px, and its frame is as high as the lines (rule field `wrapOver`).
+  - Life skill tree: the names are 14 px on up to two lines instead of 10 px on one. A name over 15
+    letters is broken at the space nearest its middle, never before the number that ends it (rule
+    field `breakOver`; the game's own line ends leave such a number alone on the second line, and
+    a no-break space does not hold it).
+  - Life skills on the attributes page: four columns of 88 px instead of 70, which takes
+    "Blacksmithing 1" from 10 to 13 px (rule field `parent`: a place, a size or a scale for the
+    component a text box lies in).
+  - `tools/fgui_tree.py <Package> [<Component> ...]` prints the children of a FairyGUI component
+    with place and size; dev command `detail` prints what the detail panel did last, and `sizes`
+    prints what each box of a group needs.
+- Layout: 138 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
@@ -354,12 +383,13 @@ Known gaps:
   feature. Not covered: texts the game fills through a FairyGUI template ({name=value}).
 - Dev commands: with `[Dev] Commands = true` in the config the plugin reads commands from a file
   beside the DLL (see `src/BS_UI_EN/Dev.cs`). Off unless set; it is for checking the mod.
-- Layout limits, with pictures in the plan document (section "Layout limits"): in a shop's hover panel a
-  description over six lines and an effect list over five rows are cut (a hover panel cannot be
-  scrolled; the same panel on the equipment page scrolls with the wheel); a manual with two
-  requirements shows "Owned" and "Required" at 17 instead of 28; the quest tracker scrolls beyond
-  540 px; the recipe screen's tab labels are 13 px; the tooltip of an attribute is one long line.
-- One-character badges that became words (quest type dot, martial art tags, cost labels) are drawn small.
+- Layout limits that are left (pictures in the plan document, sections "Layout limits" and "Layouts
+  made for English"): the quest tracker scrolls beyond 540 px; the recipe screen's tab labels are
+  13 px; the detail panel of a martial art on the martial arts page (`DetailKFPanel`) does not grow
+  yet; a detail panel beside the mouse that grows lies over the Trade and Back buttons of a shop
+  while it shows.
+- One-character badges that became words are still drawn small outside the detail panel (quest type
+  dot, the sect badge and the rings on the martial arts page, cost labels).
 - A group of like boxes is as small as its longest label needs: the side tabs of the character panel
-  are about 16 px, the life skill cells 10 px, the sect and type badges 9 px. Shorter wording for the
+  are about 16 px, the martial art kinds on the attributes page 13 px. Shorter wording for the
   longest label of a group makes the whole group larger.

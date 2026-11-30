@@ -222,7 +222,7 @@ namespace BeastSagaEN
                 if (_layoutOn) Layout.Revisit(__instance);
                 SizeMatch.Refill(__instance, __0, __1);
                 var s = __1;
-                if (string.IsNullOrEmpty(s)) return;
+                if (string.IsNullOrEmpty(s)) { DetailPanel.Var(__instance, __0, s); return; }
                 if (TextStore.HasHan(s))
                 {
                     if (TextStore.TryTranslate(s, out var en)) __1 = s = en;
@@ -232,6 +232,7 @@ namespace BeastSagaEN
                 // translated already (AutoLanguage): the dice table's Large is Big, like its plate. A layout
                 // rule with whenText names the wording, as for a whole text.
                 if (_layoutOn && Layout.Reword(__instance, s, out var other)) __1 = other;
+                DetailPanel.Var(__instance, __0, __1);
             }
             catch (Exception e) { Once("ui-var", e); }
         }

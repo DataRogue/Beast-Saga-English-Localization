@@ -105,6 +105,14 @@ namespace BeastSagaEN
             }
         }
 
+        /// <summary>The box's width changed after its text was measured (a rule's "endBefore" found the tags beside a
+        /// name): measure it again, or a word that no longer fits is cut in two ("Demon-Subduin" / "g").</summary>
+        public static void Again(GTextField box)
+        {
+            if (!_on || box == null || !Known.TryGetValue(box.Pointer, out var m)) return;
+            if (Queued.Add(box.Pointer)) Queue.Add(m);
+        }
+
         static string KeyOf(Member m)
         {
             var box = m.Box;
@@ -352,7 +360,7 @@ namespace BeastSagaEN
                     catch { continue; }
                     if (onScreenOnly && !on) continue;
                     part.Append("    ").Append(on ? "on  " : "off ").Append("design ").Append(x.Design).Append(" now ").Append(now).Append(" x").Append(k.ToString("0.00"))
-                        .Append(" box ").Append((int)x.Box.width).Append('x').Append((int)x.Box.height).Append(" sp ").Append(x.Spacing).Append("  ")
+                        .Append(" box ").Append((int)x.Box.width).Append('x').Append((int)x.Box.height).Append(" sp ").Append(x.Spacing).Append(" need ").Append(x.Need >= float.MaxValue / 2 ? "-" : x.Need.ToString("0.0")).Append("  ")
                         .Append((t ?? "").Replace("\n", "/")).Append("  | ").Append(Hooks.PathOf(x.Box)).Append('\n');
                 }
                 if (part.Length == 0) continue;
