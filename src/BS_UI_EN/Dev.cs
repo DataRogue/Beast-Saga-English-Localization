@@ -90,6 +90,7 @@ namespace BeastSagaEN
                 case "lua": PixelCrushers.DialogueSystem.Lua.Run(arg); Say("ran"); return;
                 case "state": State(); return;
                 case "find": Find(arg); return;
+                case "talk": Say("talk-scroll moved the box " + TalkScroll.Followed + " times; " + TalkScroll.Last); return;
                 case "comps": Comps(arg); return;
                 case "get": Get(arg); return;
                 case "call": Call(arg); return;

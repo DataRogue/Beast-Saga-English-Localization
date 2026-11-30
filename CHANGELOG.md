@@ -140,6 +140,13 @@ First complete pass, for game version 1.16.
   give your Staff Technique some pointers?", now "Would you like some pointers on your Staff
   Technique?" (the trainer offers them). Not run: `Achievements(...)`, it would unlock a real Steam
   achievement, and the commands that save the game.
+- Round 16 (2026-11-29): the longest story lines (up to 699 letters) were shown in the talk box. The
+  box holds seven rows and the game keeps its list at the lower end, so an English line of eight to
+  ten rows began above the visible part and the reader saw only its end being written (some 8 to
+  30 lines of the game are that long). New feature `talk-scroll` (`src/BS_UI_EN/TalkScroll.cs`): while
+  such a line is written the box starts at the top of the line and follows the row being written;
+  a complete line is left alone and scrolls as before. Shorter lines and the list of earlier lines
+  are untouched.
 - Layout: 105 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that

@@ -149,6 +149,10 @@ not appear in the quest log's list; `uiset <Mission/ChapterContent> > title =   
 through the same path as a step of the log. A text with `[var=...]` in the game's data reaches the screen with
 the number already in it, so its row never matches: it needs a line in `workspace/text/patterns_game.tsv`.
 
+Long lines in the talk box (round 16): `conv 守宫岛其他交互点 6` is the longest line of the game (699 letters, ten
+rows), `conv 无名山庄 1615` has eight rows. The dev command `talk` prints what the `talk-scroll` feature saw last
+(letters written, heights of the line, the list and the box, the row it moved to).
+
 Notices of story commands (round 15): the Lua functions the talks call (`AwardItem`, `AwardEquip`, `AwardExp`,
 `AwardKongFu`, `AwardInKongFu`, `AwardKongFuSkill`, the `AwardFriend...` forms, `AddFriendLoveNum`, `AwardPro`,
 `AwardLifeExp`, `AwardWuXueExp`, `AwardChong`, `AwardChongPot`, `AwardMake`, `AwardBox`, `FriendAdd`, `FriendLeave`)
