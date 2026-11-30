@@ -29,6 +29,8 @@ namespace BeastSagaEN
         const float HeadRoom = 96f;       // first the panel stays below the row of icons at the top of the screen
         const int MidText = 23;           // a description that does not fit goes down to this size first (the game made it 26; a rule makes it 22 since 2026-11-30)
         const int SmallestText = 20;      // ... and to this one when the panel already reaches from edge to edge
+        const int RowGap = 2;             // between two effect rows (the game: 5, drawn for rows of 28 px text; they are 24 now)
+        const float MostShrink = 0.45f;   // a free panel is never shorter than this part of what the game drew
         const int Frames = 120;           // how long a panel is looked at again while it still moves or grows in (a transition)
 
         sealed class Kind
@@ -38,6 +40,8 @@ namespace BeastSagaEN
             public string[] Foot;         // what lies under the description and moves down as the panel grows
             public float FootFree;        // where the description may end while no buttons show (the Value line is below)
             public float FootButtons;     // ... and while the buttons show
+            public string[] Between;      // rows the game may show between the head and the effect list ...
+            public float Pull;            // ... and how far the list moves up while none of them shows
         }
         static readonly Dictionary<string, Kind> Kinds = new Dictionary<string, Kind>(StringComparer.Ordinal)
         {
@@ -45,6 +49,7 @@ namespace BeastSagaEN
             {
                 Lower = new[] { "n30", "Txt", "List", "text_1", "ListShanhai", "ListLetter", "Txt_2", "Txt_3", "n47", "ListTu1", "n50", "ListTu2" },
                 Foot = new[] { "CostValue", "Learned" }, FootFree = 704f, FootButtons = 660f,
+                Between = new[] { "Txt_2", "Txt_3", "text_1" }, Pull = 26f,
             },
             ["DetailWeaponBase"] = new Kind
             {
@@ -55,6 +60,7 @@ namespace BeastSagaEN
             {
                 Lower = new[] { "n11", "Txt", "List", "ListShanhaidefault", "ListShanhai" }, Sep = "n11",
                 Foot = new string[0], FootFree = 896f, FootButtons = 820f,
+                Between = new[] { "Txt_3" }, Pull = 30f,
             },
         };
         // The text boxes whose values tell that a panel shows something new (the cheap first test).
@@ -80,6 +86,7 @@ namespace BeastSagaEN
 
         static readonly Dictionary<IntPtr, State> Known = new Dictionary<IntPtr, State>();
         static readonly List<State> Due = new List<State>();
+        static readonly List<KeyValuePair<GObject, GComponent>> Veiled = new List<KeyValuePair<GObject, GComponent>>();
         static readonly HashSet<string> Said = new HashSet<string>();
         static bool _on;
         public static int Grown { get; private set; }
@@ -156,14 +163,23 @@ namespace BeastSagaEN
             return o != null && o.visible && o.displayObject != null && o.displayObject.parent != null;
         }
 
+        // A box that the game places per page of its panel (a gear) remembers a place it is moved to as that
+        // page's place, and would come back to mine, not the game's, when the page shows again (an item after a
+        // letter: each time 46 px higher). So my moves are kept out of that memory.
         static void XY(GObject o, float x, float y)
         {
-            if (Math.Abs(o.x - x) > 0.5f || Math.Abs(o.y - y) > 0.5f) o.SetXY(x, y);
+            if (Math.Abs(o.x - x) <= 0.5f && Math.Abs(o.y - y) <= 0.5f) return;
+            bool was = o._gearLocked;
+            o._gearLocked = true;
+            try { o.SetXY(x, y); } finally { o._gearLocked = was; }
         }
 
         static void Size(GObject o, float w, float h)
         {
-            if (Math.Abs(o.width - w) > 0.5f || Math.Abs(o.height - h) > 0.5f) o.SetSize(w, h);
+            if (Math.Abs(o.width - w) <= 0.5f && Math.Abs(o.height - h) <= 0.5f) return;
+            bool was = o._gearLocked;
+            o._gearLocked = true;
+            try { o.SetSize(w, h); } finally { o._gearLocked = was; }
         }
 
         static void PlaceCondition(State st, GTextField box, bool own)
@@ -375,18 +391,29 @@ namespace BeastSagaEN
                 if (panel != null) Place(st, panel, HeadRoom, dy > 0.5f);
                 return;
             }
+            // Since the text is smaller than the game's (2026-11-30) the blocks follow each other instead of
+            // standing where the game drew room for five large rows: the rows of the list closer, no empty row
+            // above the list, the line right under its last row, the description under the line, and a panel
+            // that is free to (a pinned one, the one in a shop) as high as what it holds.
+            var gl = list.TryCast<GList>();
+            if (gl != null && gl.lineGap > RowGap) gl.lineGap = RowGap;
             float need = Content(list);
-            float shift = need > ml.h ? need + 4f - ml.h : 0f;      // the list as high as its rows
-            float top = mt.y + dy + shift;
+            float pull = 0f;
+            if (!own && st.Kind.Between != null)
+            {
+                pull = st.Kind.Pull;
+                foreach (var n in st.Kind.Between) if (Shown(b.GetChild(n))) { pull = 0f; break; }
+            }
+            float shift = need + 4f - ml.h;                         // the list as high as its rows, fewer or more than five
+            float top = mt.y + dy - pull + shift;
             float foot = panel != null && Shown(panel.GetChild("BtnPanel")) ? st.Kind.FootButtons : st.Kind.FootFree;
             float desc = tt == null ? 0f : Math.Max(tt.height, tt._textField.textHeight) + 6f;
-            // A description that needs more room than it has first takes what a short effect list leaves empty.
-            float spare = ml.h - (need + 12f), lacks = top + desc - foot;
-            if (shift == 0f && lacks > 0.5f && spare > 0.5f) { shift = -Math.Min(lacks, spare); top = mt.y + dy + shift; }
-            Size(list, ml.w, ml.h + shift);
-            XY(sep, ms.x, ms.y + dy + shift);
+            XY(list, ml.x, ml.y + dy - pull);
+            Size(list, ml.w, Math.Max(1f, ml.h + shift));
+            XY(sep, ms.x, ms.y + dy - pull + shift);
             XY(txt, mt.x, top);
-            float grow = Fit(st, panel, txt, mt, top, foot, Math.Min(Math.Max(0f, top + desc - foot), MostGrow), HeadRoom);
+            float least = Free(st, panel) && st.Was.TryGetValue(".", out var mb0) ? -(1f - MostShrink) * mb0.h : 0f;
+            float grow = Fit(st, panel, txt, mt, top, foot, Math.Min(Math.Max(least, top + desc - foot), MostGrow), HeadRoom);
             // Still too long for the room there is (the game's longest descriptions): somewhat smaller letters first,
             // then the panel may reach up to the edge of the screen, then the smallest letters.
             float room = foot + grow - top;
@@ -396,13 +423,66 @@ namespace BeastSagaEN
                 desc = Shrink(tt, ref size, Math.Min(MidText, size), room, desc);
                 if (desc > room + 0.5f)
                 {
-                    grow = Fit(st, panel, txt, mt, top, foot, Math.Min(Math.Max(0f, top + desc - foot), MostGrow), Margin);
+                    grow = Fit(st, panel, txt, mt, top, foot, Math.Min(Math.Max(least, top + desc - foot), MostGrow), Margin);
                     room = foot + grow - top;
                     desc = Shrink(tt, ref size, Math.Min(SmallestText, size), room, desc);
                 }
             }
-            if (grow > 0.5f || shift > 0.5f || own)
-                Last = $"list {need:0} of {ml.h:0}, description {desc:0} in {room:0} at size {size}, own row {own}, grown by {grow:0}, top at {st.Top:0}, scale {st.K:0.00}, moved {st.Nudge:0}";
+            Veil(panel, grow);
+            Last = $"list {need:0} of {ml.h:0}, description {desc:0} in {room:0} at size {size}, own row {own}, pulled up {pull:0}, grown by {grow:0}, top at {st.Top:0}, scale {st.K:0.00}, moved {st.Nudge:0}";
+        }
+
+        /// <summary>May this panel be shorter than the game drew it? A pinned one (DetailItem, DetailKF) and the
+        /// one beside the mouse in a shop float over the screen. The one beside the mouse on the character pages
+        /// (DetailItemRoll, DetailKFRoll, DetailFixItem; shown at 0.65 to 0.8) lies in a frame drawn for it,
+        /// which would show below a shorter panel.</summary>
+        static bool Free(State st, GComponent panel)
+        {
+            if (panel == null) return false;
+            try
+            {
+                var n = panel.name ?? "";
+                if (!n.EndsWith("Roll", StringComparison.Ordinal) && n != "DetailFixItem") return true;
+                for (var p = panel.parent; p != null; p = p.parent)
+                {
+                    var pi = p.packageItem;
+                    if (pi != null && pi.owner != null && pi.owner.name == "Shop") return true;
+                }
+            }
+            catch (Exception e) { Once(e); }
+            return false;
+        }
+
+        /// <summary>The martial arts page draws the frame of the panel beside the mouse (n48) right behind the
+        /// pinned panel. The game's pinned panel covers it but for a strip at the right; a shorter one would show
+        /// its upper and lower edge as a second frame. So the frame is hidden while a shorter pinned panel shows.</summary>
+        static void Veil(GComponent panel, float grow)
+        {
+            if (panel == null || grow > -0.5f || panel.name != "DetailKF") return;
+            try
+            {
+                var page = panel.parent;
+                var mo = page == null ? null : page.GetChild("MainPanel");
+                var main = mo == null ? null : mo.TryCast<GComponent>();
+                var frame = main == null ? null : main.GetChild("n48");
+                if (frame == null || !frame.visible) return;
+                frame.visible = false;
+                Veiled.Add(new KeyValuePair<GObject, GComponent>(frame, panel));
+            }
+            catch (Exception e) { Once(e); }
+        }
+
+        static void Unveil()
+        {
+            for (int i = Veiled.Count - 1; i >= 0; i--)
+            {
+                var f = Veiled[i].Key; var p = Veiled[i].Value;
+                bool gone;
+                try { gone = p == null || p.isDisposed || !Shown(p); } catch { gone = true; }
+                if (!gone) continue;
+                try { if (f != null && !f.isDisposed) f.visible = true; } catch { }
+                Veiled.RemoveAt(i);
+            }
         }
 
         /// <summary>The foot of the panel (Value, Learned, the buttons) and its frame, lower by what the panel grew.</summary>
@@ -437,7 +517,7 @@ namespace BeastSagaEN
             // grows in) is scaled about its middle, so its upper edge on the screen moves with its height: the
             // panel is lifted by that much, and the edge stays where the game put it.
             float sc = panel.scaleY, pv = panel.pivotY;
-            if (grow > 0.5f && pv > 0.001f)
+            if (Math.Abs(grow) > 0.5f && pv > 0.001f)
                 Shift(st, panel, panel.pivotAsAnchor ? pv * grow * sc : -pv * grow * (1f - sc));
             var btn = panel.GetChild("BtnPanel");
             if (btn != null && st.Was.TryGetValue("^BtnPanel", out var mk)) XY(btn, mk.x, mk.y + grow);
@@ -445,7 +525,9 @@ namespace BeastSagaEN
 
         internal static void Flush()
         {
-            if (!_on || Due.Count == 0) return;
+            if (!_on) return;
+            if (Veiled.Count > 0) Unveil();
+            if (Due.Count == 0) return;
             for (int i = Due.Count - 1; i >= 0; i--)
             {
                 var st = Due[i];

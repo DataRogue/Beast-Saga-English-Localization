@@ -179,6 +179,12 @@ panel, for a text inside a sub-component). `baselines` lists texts on one row wh
 martial arts page, `uiset <Common/CostTake> > cost1 = Minor Circulation` puts a long slot name beside "Uses:".
 A letter panel to check the pages of the item panel: `lua AwardItem('失踪案件卷宗', 1)` (its Value is "Priceless").
 
+Spacing in the detail panels (2026-11-30): `DetailPanel` places list, line and description one after the other and
+makes a free panel (pinned, or beside the mouse in a shop) as high as its content; `detail` in the dev file prints the
+last pass (list height needed and drawn, description height and room, how far the list was pulled up, how much the
+panel grew or, negative, shrank). To check a page change: pin an item, a case file and the item again; "grown by" must
+be the same both times.
+
 Signs on the maps (round 19): `python tools/build_signs.py` draws the English signs into `workspace/art/textures`
 (`--sheet staged/review/x.png` adds a before/after sheet, `--only a,b`, `--export a,b` fetches more of the game's
 pictures by texture name into `base_ref/art/signs`). Three tables in the tool: `SIGNS` (framed plaques: the panel

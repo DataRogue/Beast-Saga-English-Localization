@@ -421,6 +421,21 @@ First complete pass, for game version 1.16.
   instead of 290 and no smaller letters. Seen on item, letter, equipment, martial art and internal
   skill panels, pinned and beside the mouse. Not changed: the product description of the recipe
   screen and the skill tooltip of a battle (not seen this time).
+- Spacing in the detail panels after the smaller text (2026-11-30, on the owner's word: "we should
+  also adjust spacing"): the blocks of a panel follow each other instead of standing where the
+  game drew room for five large rows. Effect rows are 2 px apart instead of 5 (`RowGap`), the
+  empty row above the effect list is gone when none of the rows between head and list shows
+  (`Kind.Between`, `Kind.Pull`), the line stands right under the last effect row and the
+  description under the line. A pinned panel and the panel beside the mouse in a shop are as high
+  as what they hold, down to 0.45 of the game's height (`MostShrink`, `Free`); a pinned panel
+  stays in the middle of the screen. The panel beside the mouse on the character pages keeps the
+  game's height, because it lies in a frame drawn for it (the room left is at its foot). On the
+  martial arts page that frame stands right behind the pinned panel and is hidden while a shorter
+  pinned panel shows (`Veil`). Found on the way: a box the game places per page of its panel
+  remembered my place as the page's own, so an item opened after a letter stood 46 px higher each
+  time; my moves no longer go into that memory (`_gearLocked`). Seen on item, case file, manual
+  (shop), equipment, martial art, stance and internal skill panels, pinned and beside the mouse.
+  Not changed: a letter or case file page (its text list keeps the game's height).
 - Layout: 161 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
