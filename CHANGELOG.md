@@ -131,6 +131,15 @@ First complete pass, for game version 1.16.
   Also: a notice the game glues from "not enough items" and an item's name now reads
   "Not enough items: Copper Coin" (pattern), and six lines that called Wangyou "Lord" say
   "Lady Wangyou" like the rest of the story (she is a woman).
+- Round 15 (2026-11-29): every story command that gives or takes something was run in the game (41
+  calls: items, coins, gear, experience, martial arts and skills for the hero and for companions,
+  favour, attributes, life skills, gu, jars, recipes, chests, status effects, weather, companions
+  joining and leaving). All notices came out English. Two fixes: the message box with one Confirm
+  button cut its text at 180 px (the level-up message lost its last line under the button), it is
+  26 px now and a longer text shrinks to fit; and the trainer's question read "Would you like to
+  give your Staff Technique some pointers?", now "Would you like some pointers on your Staff
+  Technique?" (the trainer offers them). Not run: `Achievements(...)`, it would unlock a real Steam
+  achievement, and the commands that save the game.
 - Layout: 105 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that

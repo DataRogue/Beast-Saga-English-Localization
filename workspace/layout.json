@@ -532,6 +532,11 @@
       "path": "<MainBottom/MissionItem> > title",
       "insetLeft": 30,
       "note": "A quest in the tracker at the left edge: the round badge (Main, Side, Misc, Char) lies over the first 26 px of the box, and an English quest name that fills a line began under it (\"Slaying the Bandit Chief ...\" read \"aying\"). The text starts right of the badge"
+    },
+    {
+      "path": "<TipGather/TipSure> > title<Common/TextLabel> > title",
+      "height": 180, "fontSize": 26, "autoSize": "Shrink", "singleLine": false,
+      "note": "The message box with one Confirm button: its text grew downwards without limit and the 180 px high frame cut it. The level-up message (three lines in Chinese, five in English at 32 px) lost its last line under the button. 26 px, the size of the button's word, holds five lines; a longer text shrinks to fit"
     }
   ]
 }

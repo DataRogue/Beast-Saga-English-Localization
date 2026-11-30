@@ -12,7 +12,7 @@
 (.+?) 武学等级需要大于等于 (.+)	{{1}} martial arts level must be at least {{2}}
 体魄 (.+?)\n力道 (.+?)\n速度 (.+)	Physique {{1}}\nStrength {{2}}\nSpeed {{3}}
 (.+?):选择后永远掷出六	{{1}}: Always rolls a six once chosen
-要指点一下你的(.+?)吗？	Would you like to give your {{1}} some pointers?
+要指点一下你的(.+?)吗？	Would you like some pointers on your {{1}}?
 (.+?)受到中毒伤害(.+)	{{1}} took {{2}} Poison damage
 (.+?)受到着火伤害(.+)	{{1}} took {{2}} Burn damage
 体魄需大于：(.+)	Physique must be greater than: {{1}}

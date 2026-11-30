@@ -149,6 +149,12 @@ not appear in the quest log's list; `uiset <Mission/ChapterContent> > title =   
 through the same path as a step of the log. A text with `[var=...]` in the game's data reaches the screen with
 the number already in it, so its row never matches: it needs a line in `workspace/text/patterns_game.tsv`.
 
+Notices of story commands (round 15): the Lua functions the talks call (`AwardItem`, `AwardEquip`, `AwardExp`,
+`AwardKongFu`, `AwardInKongFu`, `AwardKongFuSkill`, the `AwardFriend...` forms, `AddFriendLoveNum`, `AwardPro`,
+`AwardLifeExp`, `AwardWuXueExp`, `AwardChong`, `AwardChongPot`, `AwardMake`, `AwardBox`, `FriendAdd`, `FriendLeave`)
+can be run with `lua ...` and the game's Chinese names; the notices they show are then in `logs/seen.tsv`.
+Never run `Achievements(...)` (it unlocks a real Steam achievement) and do not run `SaveData()` without need.
+
 Coverage without the game (round 14): `python3 tools/check_coverage.py [--list]` looks up every shown text of
 `base_ref/game_source.tsv` and every line and choice of `base_ref/scan/dialogue.jsonl` (the game's own form, with
 its CR LF line ends) the way the plugin does, and prints what would stay Chinese. `tools/translate/hole_chunks.py`
