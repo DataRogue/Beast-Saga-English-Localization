@@ -267,6 +267,16 @@ First complete pass, for game version 1.16.
   - "Jianghu" with a capital, as the glossary says, in the 380 lines that wrote "jianghu".
   - Small ones: seven plants "grow" (not "yield"), "X must be greater than: N" for all eight
     requirements, "Truly Take X's Qi" for all five, one sentence for the nine basic arts.
+- Round 26 (2026-11-29): status and stat names in effect lines follow their own labels: 断筋
+  "Sinew Sever" (lines said "Severed Tendons", "Tendon Sever", "Hamstring"), 滞息 "Stagnation"
+  (not "Stagnant Breath"), 中蛊 "Gu Infestation" (not "Gu control"), 脚程 "Pace" (not "Movement",
+  "Mobility", "Stride"), 闪避 "Dodge" (not "Evasion"), 弱点 "Weak Point". The 11 effect lines
+  with a duration end "increased by N for T turns" / "reduced by ...", and the 32 lines that
+  start "While this skill is equipped" all start that way (four said "While equipped"); the 12
+  about a school's or element's martial arts share one sentence. Single names: the Grand Hotpot
+  item is a "Recipe" (its recipe makes a dish under another name, so `fix_recipe_items.py` did not
+  see it), "Orange Blueprint" (was "Tangerine", its product is "Orange"), "Dezhou Pumpkin" (was
+  "Texas Pumpkin"; 德州 is Dezhou in the chicken's name). 54 lines.
 - Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
