@@ -276,6 +276,15 @@ List fields (2026-11-30): beside "listHeight", a rule may give "listGap" (the ro
 and a click on a tab (the list is empty until then); the rows are in order of level. `sizes` in the dev file also lists
 the line ends word-wrap moved, with `{name}` before one it moved inside a piece of a template.
 
+Head rows of the detail panels (2026-11-30): the owner wants no auto-sizing text. The rows between the name and
+the effect list get their size from rules (22 px, autoSize Both, one line) and their place from the table `Head` of
+their kind of panel in DetailPanel.cs (a row lists its boxes with a start x or the box they follow); a new fact
+needs a rule for its size and a cell in that table. A button's word (Preview) gets its size there too, because the
+game writes a button's title size after the rules have run. A label whose size a rule changes keeps its old box
+until its text changes: use the width of the letters (`WidthOf`). Text boxes in these panels turn about their middle
+(pivot), so a box that sizes itself moves when its text changes: place it after the text is written. Dev `detail`
+shows "head rows N".
+
 The game only starts a battle whose setup object (`...BBone`) is switched on in the loaded map: `find Battle_`
 lists them, and `parent` and `move` bring one that is off to the player. A martial art needs an internal skill
 equipped before it can be slotted.

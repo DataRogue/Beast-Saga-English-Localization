@@ -12,7 +12,10 @@ namespace BeastSagaEN
     /// were drawn for Chinese: five effect rows, four lines of description, and one row that
     /// holds both "Owned" and "Required". English needs more of each, and the panel that shows while the mouse
     /// rests on a row cannot be scrolled, so the rest was cut. Here the panel follows what it holds:
-    ///   - two or more requirements ("Perception 128, Fist Technique 60") get a row of their own under "Owned";
+    ///   - the head rows (Owned, Required, Ability Bonus, Damage Type, the slots, Cooldown ...) stand in one
+    ///     text size, each fact in a place that holds its longest text, one row under the other; a row whose
+    ///     boxes do not show takes no room (the owner, 2026-11-30: "Let's avoid using auto-sizing text and
+    ///     instead try to find a consistent size and layout that reads well");
     ///   - the effect list is as high as its rows;
     ///   - the description gets the room it needs: first the room a short effect list leaves empty, then the
     ///     panel grows by what is missing (at most MostGrow, and never past an edge of the screen), with its
@@ -23,7 +26,9 @@ namespace BeastSagaEN
     /// </summary>
     internal static class DetailPanel
     {
-        const float RowStep = 36f;        // one more row under "Owned"
+        const float HeadStep = 32f;       // from one head row to the next (22 px text)
+        const int HeadSize = 22;          // the text size of the head rows (layout rules give it to the boxes)
+        const float HeadGap = 10f;        // between the last head row and what follows
         const float MostGrow = 300f;      // the panel never grows by more than this
         const float Margin = 10f;         // kept free between the grown panel and the edge of the screen
         const float HeadRoom = 96f;       // first the panel stays below the row of icons at the top of the screen
@@ -40,27 +45,62 @@ namespace BeastSagaEN
             public string[] Foot;         // what lies under the description and moves down as the panel grows
             public float FootFree;        // where the description may end while no buttons show (the Value line is below)
             public float FootButtons;     // ... and while the buttons show
-            public string[] Between;      // rows the game may show between the head and the effect list ...
-            public float Pull;            // ... and how far the list moves up while none of them shows
+            public Row[] Head;            // the rows of facts between the name and the effect list, in my order
+            public float HeadY;           // where the first of them stands
+            public int OtherRows = 1;     // how many head rows the game drew room for above what is not the effect list
+        }
+        // One box of a head row: where it starts, or the box it follows; DY for a thing that is not a text line.
+        sealed class Cell
+        {
+            public string Name, After; public float X, Gap = 8f, DY;
+            public Cell(string name, float x) { Name = name; X = x; }
+            public Cell(string name, string after, float gap = 8f, float dy = 0f) { Name = name; After = after; Gap = gap; DY = dy; }
+        }
+        sealed class Row
+        {
+            public Cell[] Cells; public int Span = 1;
+            public Row(params Cell[] cells) { Cells = cells; }
         }
         static readonly Dictionary<string, Kind> Kinds = new Dictionary<string, Kind>(StringComparer.Ordinal)
         {
             ["DetailItemBase"] = new Kind
             {
-                Lower = new[] { "n30", "Txt", "List", "text_1", "ListShanhai", "ListLetter", "Txt_2", "Txt_3", "n47", "ListTu1", "n50", "ListTu2" },
+                Lower = new[] { "n30", "Txt", "List", "text_1", "ListShanhai", "ListLetter", "n47", "ListTu1", "n50", "ListTu2" },
                 Foot = new[] { "CostValue", "Learned" }, FootFree = 704f, FootButtons = 660f,
-                Between = new[] { "Txt_2", "Txt_3", "text_1" }, Pull = 26f,
+                HeadY = 158f, OtherRows = 1,
+                Head = new[]
+                {
+                    new Row(new Cell("Num", 45f), new Cell("Cost2", 268f)),        // Owned: 0 | the slot a manual's art uses
+                    new Row(new Cell("Condition", 45f)),                            // Required: Perception 18, Fist Technique 10
+                    new Row(new Cell("Txt_3", 45f)),                                // Ability Bonus: Perception B, Physique C
+                    new Row(new Cell("Txt_2", 45f)),                                // Damage Type: External (Single)
+                    new Row(new Cell("Cost", 45f)) { Span = 2 },                    // the slots an internal skill provides
+                },
             },
             ["DetailWeaponBase"] = new Kind
             {
                 Lower = new[] { "n30", "Txt", "List" },
                 Foot = new[] { "CostValue" }, FootFree = 704f, FootButtons = 660f,
+                HeadY = 166f, OtherRows = 1,
+                Head = new[]
+                {
+                    new Row(new Cell("Txt_gongjibeilv", 45f)),                      // Attack Multiplier: 1.25
+                    new Row(new Cell("Txt_2", 45f)),                                // the martial arts it is for
+                },
             },
             ["DetailKFBase"] = new Kind
             {
                 Lower = new[] { "n11", "Txt", "List", "ListShanhaidefault", "ListShanhai" }, Sep = "n11",
                 Foot = new string[0], FootFree = 896f, FootButtons = 820f,
-                Between = new[] { "Txt_3" }, Pull = 30f,
+                HeadY = 146f, OtherRows = 2,
+                Head = new[]
+                {
+                    new Row(new Cell("n40", 40f), new Cell("Cost2", "n40", 10f), new Cell("Txt_cool", 345f)),               // Uses: slot | Cooldown: 3
+                    new Row(new Cell("n39", 40f), new Cell("Cost", "n39", 10f)) { Span = 2 },                                // Provides: three slots on two rows
+                    new Row(new Cell("Txt_2", 40f), new Cell("n28", 345f), new Cell("Preview", "n28", 6f, -6f)),            // Damage Type | Attack Range: Preview
+                    new Row(new Cell("Txt_five", 40f)),                             // Five Elements: Water
+                    new Row(new Cell("Txt_3", 40f)),                                // Ability Bonus: Strength C, Physique D
+                },
             },
         };
         // The text boxes whose values tell that a panel shows something new (the cheap first test).
@@ -76,7 +116,6 @@ namespace BeastSagaEN
             public string Page;        // which of those boxes showed at the last pass: the panel's page (an item, a letter, a recipe ...)
             public AlignType CondAlign;
             public int DescSize;       // the size the game gave the description
-            public bool Own;
             public int Passes;
             public int Budget;         // frames left in which a pass may ask for another one
             public float Off, LeftY;       // how far I moved the panel from where the game put it, and where that left it
@@ -119,11 +158,6 @@ namespace BeastSagaEN
                     st = new State { Base = p, Kind = kind };
                     Snapshot(st);
                     Known[p.Pointer] = st;
-                }
-                if (n == "Condition")
-                {
-                    st.Own = value != null && value.IndexOf(", ", StringComparison.Ordinal) >= 0;
-                    PlaceCondition(st, box, st.Own);       // now, so that the size groups measure the box as it will stand
                 }
                 if (st.Passes == 0) Due.Add(st);
                 st.Passes = 3;                              // the list's rows and the text heights settle over the next frames
@@ -182,22 +216,73 @@ namespace BeastSagaEN
             try { o.SetSize(w, h); } finally { o._gearLocked = was; }
         }
 
-        static void PlaceCondition(State st, GTextField box, bool own)
+        /// <summary>Puts the head rows one under the other, each box at its place in its row, and says how many
+        /// rows there are. The boxes get their size (one for all) from layout rules; here they only get a place.</summary>
+        static int Head(State st)
         {
-            if (!st.Was.TryGetValue("Condition", out var m)) return;
-            if (own && st.Was.TryGetValue("Num", out var num))
+            var k = st.Kind;
+            if (k.Head == null) return 0;
+            var b = st.Base;
+            int rows = 0;
+            foreach (var row in k.Head)
             {
-                float right = m.x + m.w;                       // the row's right end as the game made it
-                Size(box, right - num.x, m.h);
-                XY(box, num.x, m.y + RowStep);
-                if (box.align != AlignType.Left) box.align = AlignType.Left;
+                bool any = false;
+                foreach (var c in row.Cells) if (Shown(b.GetChild(c.Name))) { any = true; break; }
+                if (!any) continue;
+                float y = k.HeadY + rows * HeadStep;
+                foreach (var c in row.Cells)
+                {
+                    var o = b.GetChild(c.Name);
+                    if (!Shown(o)) continue;
+                    float x = c.X;
+                    if (c.After != null)
+                    {
+                        var before = b.GetChild(c.After);
+                        if (before == null || !Shown(before)) continue;
+                        x = before.x + WidthOf(before) + c.Gap;
+                    }
+                    XY(o, x, y + c.DY);
+                    // the slot boxes are drawn at 0.9 in the item panel: their text is to be as large as the rows'
+                    if (o.TryCast<GTextField>() == null && (Math.Abs(o.scaleX - 1f) > 0.001f || Math.Abs(o.scaleY - 1f) > 0.001f)) o.SetScale(1f, 1f);
+                    if (c.Name == "Cost") Slots(o);
+                    if (c.Name == "Preview")
+                    {
+                        // a button's word: the game writes its size (26) after the layout rules have run
+                        var pc = o.TryCast<GComponent>();
+                        var pt = pc == null ? null : pc.GetChild("title");
+                        var ptf = pt == null ? null : pt.TryCast<GTextField>();
+                        if (ptf != null) SetSizeOf(ptf, HeadSize);
+                    }
+                }
+                rows += row.Span;
             }
-            else
-            {
-                Size(box, m.w, m.h);
-                XY(box, m.x, m.y);
-                if (box.align != st.CondAlign) box.align = st.CondAlign;
-            }
+            return rows;
+        }
+
+        // A label whose size a rule changed after its text was written keeps the box of the old size until
+        // its text changes: the width of the letters is what counts.
+        static float WidthOf(GObject o)
+        {
+            var t = o.TryCast<GTextField>();
+            var tf = t == null ? null : t._textField;
+            return tf == null ? o.width : Math.Min(o.width, tf.textWidth + 4f);
+        }
+
+        /// <summary>The three slots an internal skill provides (Common/CostGive): the first two in a row, the third
+        /// under the second, each after its mark, by the widths the texts have (the boxes turn about their
+        /// middle, so a place given before the number is written does not hold).</summary>
+        static void Slots(GObject cost)
+        {
+            var c = cost.TryCast<GComponent>();
+            if (c == null) return;
+            GObject t1 = c.GetChild("Cost1"), t2 = c.GetChild("Cost2"), t3 = c.GetChild("Cost3"), m2 = c.GetChild("n7"), m3 = c.GetChild("n8");
+            if (t1 == null || t2 == null || t3 == null) return;
+            XY(t1, 22f, 0f);
+            float x2 = 22f + WidthOf(t1) + 16f;
+            if (m2 != null) XY(m2, x2, 6f);
+            XY(t2, x2 + 21f, 0f);
+            if (m3 != null) XY(m3, x2, HeadStep + 6f);
+            XY(t3, x2 + 21f, HeadStep);
         }
 
         static float Content(GObject list)
@@ -386,11 +471,8 @@ namespace BeastSagaEN
         {
             var b = st.Base;
             Page(st);
-            var cond = b.GetChild("Condition");
-            bool own = st.Own && Shown(cond);
-            var ct = cond == null ? null : cond.TryCast<GTextField>();
-            if (ct != null) PlaceCondition(st, ct, own);
-            float dy = own ? RowStep : 0f;
+            int rows = Head(st);
+            float dy = st.Kind.Head == null ? 0f : (rows - st.Kind.OtherRows) * HeadStep;
             foreach (var n in st.Kind.Lower)
             {
                 var o = b.GetChild(n);
@@ -426,12 +508,8 @@ namespace BeastSagaEN
             var gl = list.TryCast<GList>();
             if (gl != null && gl.lineGap > RowGap) gl.lineGap = RowGap;
             float need = Content(list);
-            float pull = 0f;
-            if (!own && st.Kind.Between != null)
-            {
-                pull = st.Kind.Pull;
-                foreach (var n in st.Kind.Between) if (Shown(b.GetChild(n))) { pull = 0f; break; }
-            }
+            // the effect list starts right under the last head row, wherever the game drew it
+            float pull = st.Kind.Head == null ? 0f : ml.y + dy - (st.Kind.HeadY + rows * HeadStep + HeadGap);
             float shift = need + 4f - ml.h;                         // the list as high as its rows, fewer or more than five
             float top = mt.y + dy - pull + shift;
             float foot = panel != null && Shown(panel.GetChild("BtnPanel")) ? st.Kind.FootButtons : st.Kind.FootFree;
@@ -457,7 +535,7 @@ namespace BeastSagaEN
                 }
             }
             Veil(panel, grow);
-            Last = $"list {need:0} of {ml.h:0}, description {desc:0} in {room:0} at size {size}, own row {own}, pulled up {pull:0}, grown by {grow:0}, top at {st.Top:0}, scale {st.K:0.00}, moved {st.Nudge:0}";
+            Last = $"list {need:0} of {ml.h:0}, description {desc:0} in {room:0} at size {size}, head rows {rows}, pulled up {pull:0}, grown by {grow:0}, top at {st.Top:0}, scale {st.K:0.00}, moved {st.Nudge:0}";
         }
 
         /// <summary>May this panel be shorter than the game drew it? A pinned one (DetailItem, DetailKF) and the

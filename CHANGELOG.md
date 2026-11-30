@@ -459,7 +459,18 @@ First complete pass, for game version 1.16.
 - Word-wrap also handles a text the game fills piece by piece ({t1=..} with SetVar), such as a quest
   step in the tracker: a line end that fell before a comma ("True Lord Jile" / ", fooled you") is
   moved inside the piece, and the same piece set again gets the same line ends (Rewrap.cs).
-- Layout: 164 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- One text size in the detail panels (2026-11-30, owner: "Why is required line so big? Why is Owned
+  so Big? Why is Ability Bonus so small? Let's avoid using auto-sizing text and instead try to find
+  a consistent size and layout that reads well"; picture 20 in the plan document). Each head row of
+  the item, equipment and martial art panels had shrunk to its own box (28 px where the box was
+  wide, 12 where it was narrow). Now the name is 28 px on up to three lines beside the picture, and
+  every other line is 22 px: Owned, Required, Ability Bonus, Damage Type, the slots, Cooldown,
+  Attack Range and Preview, Five Elements, Attack Multiplier, Applicable Arts, the effect rows (were
+  24), book and letter pages (were 24), the description and the Value. No box of these shrinks any
+  more. The head rows stand one under the other, each fact at a place that holds its longest text,
+  and a row that does not show takes no room (`Head` in DetailPanel.cs, a table of rows per kind
+  of panel); the effect list starts under the last row and the panel grows as before.
+- Layout: 170 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).

@@ -100,23 +100,23 @@
     },
     {
       "path": "<Common/DetailItemBase> > n47",
-      "text": "Makes", "fontSize": 22, "autoSize": "Shrink", "singleLine": true, "width": 62, "height": 39, "group": "detail-recipe",
-      "note": "A recipe in the detail panel: the Chinese label stands as two characters one above the other, left of the picture of what the recipe makes; Product on one line ran under that picture. A short word at 22 px ends before it"
+      "text": "Makes", "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "A recipe in the detail panel: the Chinese label stands as two characters one above the other, left of the picture of what the recipe makes; Product on one line ran under that picture. A short word at 22 px ends before it. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailItemBase> > n50",
-      "text": "Needs", "fontSize": 22, "autoSize": "Shrink", "singleLine": true, "width": 62, "height": 39, "group": "detail-recipe",
-      "note": "As n47, for the label left of the pictures of what the recipe takes (Ingredients ran under them)"
+      "text": "Needs", "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "As n47, for the label left of the pictures of what the recipe takes (Ingredients ran under them). 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailItemBase> > Num",
-      "group": "detail-own-req",
-      "note": "Owned: 0 and Required: Staff Technique 60 stand on one line of the detail panel; the second is the longer and shrinks, so both share its size"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "Owned: 0 and Required: Staff Technique 60 stand on one line of the detail panel; the second is the longer and shrinks, so both share its size. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailItemBase> > Condition",
-      "group": "detail-own-req",
-      "note": "See Num"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true, "align": "left",
+      "note": "See Num. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Smith/ExpPanel> > Txt",
@@ -135,22 +135,22 @@
     },
     {
       "path": "<Common/SkillText> > title",
-      "fontSize": 24,
-      "note": "The effect rows of every detail panel: 28 in the game, 24 now (see DescriptionTxt)"
+      "fontSize": 22,
+      "note": "The effect rows of every detail panel: 28 in the game, 24 now (see DescriptionTxt). 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/SkillText> > n3",
-      "fontSize": 24,
-      "note": "Empty Slot (Lv. 7) in the same rows"
+      "fontSize": 22,
+      "note": "Empty Slot (Lv. 7) in the same rows. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/SkillText> > T1",
-      "fontSize": 24, "autoSize": "Shrink"
+      "fontSize": 22, "autoSize": "Shrink"
     },
     {
       "path": "<Common/LetterText> > title",
-      "fontSize": 24,
-      "note": "Book pages, letters and case files in the item panel: 30 in the game"
+      "fontSize": 22,
+      "note": "Book pages, letters and case files in the item panel: 30 in the game, 24 until the owner asked for one size (2026-11-30): 22 like every other line of the detail panels"
     },
     {
       "path": "<Smith/DescriptionTxt> > title",
@@ -164,46 +164,43 @@
     },
     {
       "path": "<Common/CostGive> > Cost1",
-      "width": 136, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives", "baselineAt": 27,
-      "note": "The slots an internal skill provides, in its detail panel. Three names with their numbers in one 400 px row were 12 px (8 on a hover panel). Two stand in the row now and the third below the second, beside Five Elements, where a martial art has its cooldown and an internal skill has nothing: 20 px, one size for the three"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "The slots an internal skill provides, in its detail panel. Three names with their numbers in one 400 px row were 12 px (8 on a hover panel). Two stand in the row now and the third below the second, beside Five Elements, where a martial art has its cooldown and an internal skill has nothing: 20 px, one size for the three. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/CostGive> > Cost2",
-      "x": 189, "width": 186, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives", "baselineAt": 27,
-      "also": [ { "name": "n7", "x": 168 } ],
-      "note": "See Cost1"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "See Cost1. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/CostGive> > Cost3",
-      "x": 189, "y": 36, "width": 186, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives", "baselineAt": 63,
-      "also": [ { "name": "n8", "x": 168, "y": 42 } ],
-      "note": "See Cost1"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "See Cost1. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/CostTake> > cost1",
-      "width": 130, "height": 36, "fontSize": 16, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "follower": "title", "gap": 8, "baselineAt": 27,
-      "note": "The slot a martial art uses, beside Uses: in its detail panel. The design gives the name 80 px and puts the number at a fixed place behind it; Minor Circulation was 10 px there (6 on a hover panel). The row is free up to Damage Type, so the name gets 130 px at one size for every slot name, and the number stands where the name ends"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true, "follower": "title", "gap": 6,
+      "note": "The slot a martial art uses, beside Uses: in its detail panel. The design gives the name 80 px and puts the number at a fixed place behind it; Minor Circulation was 10 px there (6 on a hover panel). The row is free up to Damage Type, so the name gets 130 px at one size for every slot name, and the number stands where the name ends. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/CostTake> > title",
-      "baselineAt": 27,
-      "note": "The number of slots a martial art uses: on the baseline of Uses:, like the slot name before it"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "The number of slots a martial art uses: on the baseline of Uses:, like the slot name before it. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailKFBase> > Txt_five",
-      "width": 141, "singleLine": true, "baseline": "n28",
-      "note": "Five Elements, Cooldown and Attack Range share one 379 px row"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "Five Elements, Cooldown and Attack Range share one 379 px row. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailKFBase> > Txt_cool",
-      "x": 189, "width": 109, "singleLine": true, "baseline": "n28",
-      "note": "See Txt_five"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "See Txt_five. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailKFBase> > n28",
-      "width": 111, "height": 36, "autoSize": "Shrink", "singleLine": true,
-      "also": [ { "name": "Preview", "y": 173 } ],
-      "note": "Attack Range: ran under the Preview button at x=419. The button stood 4 px low: its word is on the row's baseline now"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "Attack Range: ran under the Preview button at x=419. The button stood 4 px low: its word is on the row's baseline now. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailKFSimpleBase> > Txt_cool",
@@ -212,8 +209,8 @@
     },
     {
       "path": "<Common/DetailItemBase> > text_1",
-      "width": 290, "singleLine": true,
-      "note": "Shanhai Record: shrank to 15 px in a 100 px box with free room beside it"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "Shanhai Record: shrank to 15 px in a 100 px box with free room beside it. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/HPBar> > n5",
@@ -381,37 +378,67 @@
       "note": "Skill panel: as n40, the label has 115 px before the slot icons"
     },
     {
+      "path": "<Common/DetailKFBase> > n40",
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "Uses: in the head rows of the martial art panel: 22 px like the rest of them (was 26). The rule above only rewords"
+    },
+    {
+      "path": "<Common/DetailKFBase> > n39",
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "Provides: as n40"
+    },
+    {
+      "path": "<Common/DetailKFBase> > Txt_3",
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "Ability Bonus in the martial art panel: it stood at 26 px in a box as wide as the panel while the rows above it had shrunk to 15. 22 px like every head row"
+    },
+    {
+      "path": "<Common/DetailWeaponBase> > Name",
+      "y": 58, "height": 76, "fontSize": 28, "autoSize": "None", "singleLine": false, "valign": "middle",
+      "note": "The name in the equipment panel: one size (28, as in the item and martial art panels) on up to two lines above the line that says what kind of thing it is"
+    },
+    {
+      "path": "<Common/DetailWeaponBase> > Txt_3",
+      "y": 134, "fontSize": 22, "autoSize": "None", "singleLine": true,
+      "note": "The line under the name of a piece of equipment: 22 px like the head rows"
+    },
+    {
+      "path": "Preview<Common/EmptyBtn3> > title",
+      "x": 0, "width": 78, "fontSize": 22, "autoSize": "None", "singleLine": true, "align": "center",
+      "note": "Preview, the green word behind Attack Range: in the martial art panel: 22 px like the label before it (it had shrunk to 18 in a 64 px box; the button is 78 wide)"
+    },
+    {
       "path": "<Common/DetailKFBase> > Txt_2",
-      "width": 250, "height": 36, "fontSize": 19, "autoSize": "Shrink", "singleLine": true, "baseline": "n40",
-      "note": "Damage Type: External (Group) grew past the panel's right edge (the box starts at 306 of 591 px)"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "Damage Type: External (Group) grew past the panel's right edge (the box starts at 306 of 591 px). 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailItemBase> > CostValue",
-      "x": 336, "width": 220, "height": 32, "autoSize": "Shrink", "singleLine": true, "align": "right",
-      "note": "Value: Priceless ran out of the frame: the box began at 451 and grew to the right. It ends at 556 now, where a four-digit value ended, and grows to the left"
+      "x": 336, "width": 220, "height": 32, "fontSize": 22, "autoSize": "None", "singleLine": true, "align": "right",
+      "note": "Value: Priceless ran out of the frame: the box began at 451 and grew to the right. It ends at 556 now, where a four-digit value ended, and grows to the left. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailWeaponBase> > CostValue",
-      "x": 336, "width": 220, "height": 32, "autoSize": "Shrink", "singleLine": true, "align": "right",
-      "note": "See DetailItemBase"
+      "x": 336, "width": 220, "height": 32, "fontSize": 22, "autoSize": "None", "singleLine": true, "align": "right",
+      "note": "See DetailItemBase. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailItemBase> > Txt_2",
-      "group": "manual-row", "baseline": "Txt_3",
-      "note": "A manual's panel: Damage Type stands on one row with Ability Bonus. Each was shrunk by itself (15 beside 19) and stood by its middle; they share one size and one baseline now"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "A manual's panel: Damage Type stands on one row with Ability Bonus. Each was shrunk by itself (15 beside 19) and stood by its middle; they share one size and one baseline now. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailItemBase> > Txt_3",
-      "group": "manual-row"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true
     },
     {
       "path": "<Common/DetailWeaponBase> > Txt_gongjibeilv",
-      "group": "gear-row", "baseline": "Txt_2",
-      "note": "Equipment panel: Attack Multiplier and Applicable Arts are one row; one size, one baseline"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true,
+      "note": "Equipment panel: Attack Multiplier and Applicable Arts are one row; one size, one baseline. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/DetailWeaponBase> > Txt_2",
-      "group": "gear-row"
+      "fontSize": 22, "autoSize": "Both", "singleLine": true
     },
     {
       "path": "KFS<Common/KFType> > title",
@@ -483,7 +510,7 @@
     },
     {
       "path": "<Common/DetailKFBase> > KFN",
-      "y": 40, "height": 84, "width": 308
+      "y": 22, "height": 116, "width": 308, "fontSize": 28, "autoSize": "None", "singleLine": false, "valign": "middle"
     },
     {
       "path": "<MainBottom/MissionTypeLabel> > title",
@@ -809,8 +836,8 @@
     },
     {
       "path": "<Common/DetailItemBase> > Name",
-      "y": 48, "height": 84, "width": 393, "endBefore": ["KFS", "KFT", "KFFive"],
-      "note": "The name at the head of an item's detail panel: the box held one line, so a long book title shrank to 13 px beside the picture; the box is as high as two lines now and still centred on the picture. For a martial art three round tags lie over the right end of the box (a Chinese name never reaches them): while they show, the name ends left of them"
+      "y": 40, "height": 116, "width": 393, "fontSize": 28, "autoSize": "None", "singleLine": false, "valign": "middle", "endBefore": ["KFS", "KFT", "KFFive"],
+      "note": "The name at the head of an item's detail panel: the box held one line, so a long book title shrank to 13 px beside the picture; the box is as high as two lines now and still centred on the picture. For a martial art three round tags lie over the right end of the box (a Chinese name never reaches them): while they show, the name ends left of them. 2026-11-30, on the owner's word (no auto-sizing; one size and a layout that holds the text): 22 px like every head row, effect row and description of the detail panels; DetailPanel.cs gives the box its place in the head rows"
     },
     {
       "path": "<Common/SkillExplainPanel> > title",
