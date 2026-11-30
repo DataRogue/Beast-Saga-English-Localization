@@ -18,6 +18,7 @@ namespace BeastSagaEN
     /// "group": boxes whose rules carry the same word share one text size, wherever they sit (SizeMatch).
     /// A rule can also change the wording in its box: "text" replaces what would be shown, and with
     /// "whenText" only when that is exactly the text on its way in (one Chinese word, two English ones).
+    /// "find" and "put" change one piece inside whatever text comes (a separator the game glues in itself).
     /// </summary>
     internal static class Layout
     {
@@ -36,6 +37,8 @@ namespace BeastSagaEN
             public string align { get; set; }
             public string whenText { get; set; }
             public string text { get; set; }
+            public string find { get; set; }        // a piece of the text on its way in ...
+            public string put { get; set; }         // ... and what stands there instead
             public string group { get; set; }       // boxes whose rules carry the same word share one text size (SizeMatch)
             public string note { get; set; }
         }
@@ -69,7 +72,7 @@ namespace BeastSagaEN
                     gl.Add(r);
                 }
                 Count++;
-                if (r.text != null) Rewordings++;
+                if (r.text != null || r.find != null) Rewordings++;
             }
             Compat.Note($"layout rules: {Count}");
         }
@@ -106,6 +109,14 @@ namespace BeastSagaEN
             string path = null;
             foreach (var r in list)
             {
+                if (r.find != null)
+                {
+                    if (shown == null || shown.IndexOf(r.find, StringComparison.Ordinal) < 0) continue;
+                    if (path == null) path = Hooks.PathOf(box);
+                    if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
+                    other = shown.Replace(r.find, r.put ?? "");
+                    return true;
+                }
                 if (r.text == null || (r.whenText != null && !string.Equals(r.whenText, shown, StringComparison.Ordinal))) continue;
                 if (path == null) path = Hooks.PathOf(box);
                 if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;

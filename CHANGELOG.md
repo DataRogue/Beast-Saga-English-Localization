@@ -147,6 +147,24 @@ First complete pass, for game version 1.16.
   such a line is written the box starts at the top of the line and follows the row being written;
   a complete line is left alone and scrolls as before. Shorter lines and the list of earlier lines
   are untouched.
+- Round 17 (2026-11-29): the longest texts of their kind were shown in the game (a book page of
+  7,099 letters, a case file, the longest item, gear and martial art descriptions). They scroll and
+  read well. What came out of it:
+  - The element lines of a martial art were Chinese ("使敌人的着火条增加 100+150/等级..."): the game
+    puts a formula that grows by level where the row has a number slot. The plugin takes such a
+    formula for one number, finds the row and writes it back as "100+150/Level"
+    (`TextStore.TryPerLevel`).
+  - A pair of gloves showed the art kinds it fits in Chinese ("拳掌指"), glued by the game from
+    one-character words: a pattern part `{{1/}}` gives each character by itself, joined with a
+    slash ("Fist/Palm/Finger").
+  - Lists of items, gear and martial arts: one long name on one line made every row tiny (11 px);
+    the rows hold two lines now (15 to 19 px with the same names). The name at the head of an
+    item's detail panel also takes two lines.
+  - "Hold Z to Melt Down" lay over the heart that marks a favourite; it now ends left of it.
+  - The small box that explains a coloured word glued word and explanation with an underscore
+    ("Poison_Each stack ..."); a colon stands there now (layout rules can carry "find" and "put").
+  - The three "Provides" figures of an internal skill share one text size, and the last one no
+    longer stands on the panel's frame.
 - Layout: 105 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that

@@ -21,7 +21,7 @@ namespace BeastSagaEN
         static readonly Dictionary<string, string> BySource = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly Dictionary<string, string> ByKey = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly List<KeyValuePair<Regex, string>> Patterns = new List<KeyValuePair<Regex, string>>();
-        static readonly Regex GroupToken = new Regex(@"\{\{(\d+)\}\}", RegexOptions.CultureInvariant);
+        static readonly Regex GroupToken = new Regex(@"\{\{(\d+)(/?)\}\}", RegexOptions.CultureInvariant);
         static readonly Dictionary<string, string> PatternCache = new Dictionary<string, string>(StringComparer.Ordinal);
         public static int PatternCount => Patterns.Count;
 
@@ -181,12 +181,51 @@ namespace BeastSagaEN
                 en = src.Substring(0, a) + filled + src.Substring(b);
                 return true;
             }
+            if (src.IndexOf("/等级", StringComparison.Ordinal) >= 0 && TryPerLevel(src, out en)) return true;
             if (TryPattern(src, out en)) return true;
             // The quest log puts three spaces before a step ("   击杀首领0/1"): the patterns are written
             // for the text without them.
             if ((a != 0 || b != src.Length) && TryPattern(src.Substring(a, b - a), out var inner))
             {
                 en = src.Substring(0, a) + inner + src.Substring(b);
+                return true;
+            }
+            return false;
+        }
+
+        static readonly Regex PerLevel = new Regex(@"(\d+(?:\.\d+)?)(%?)(?:\+\d+(?:\.\d+)?%?)?/等级", RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// A number slot the game fills with a formula that grows by level: "使敌人的着火条增加 100+150/等级，..."
+        /// for the row "... 增加 N，...". The formula is taken for one number, the row is found with it, and
+        /// the formula goes back into the English as "100+150/Level".
+        /// </summary>
+        static bool TryPerLevel(string src, out string en)
+        {
+            en = null;
+            var found = new List<string>();
+            for (int pass = 0; pass < 2; pass++)
+            {
+                bool keepPercent = pass == 1;
+                found.Clear();
+                bool anyPercent = false;
+                string plain = PerLevel.Replace(src, m =>
+                {
+                    found.Add(m.Value.Replace("/等级", "/Level"));
+                    string n = (7654300 + found.Count).ToString();
+                    if (m.Groups[2].Length > 0) { anyPercent = true; if (keepPercent) return n + "%"; }
+                    return n;
+                });
+                if (found.Count == 0) return false;
+                if (keepPercent && !anyPercent) return false;
+                if (!TryTranslate(plain, out var e)) continue;
+                for (int i = 0; i < found.Count; i++)
+                {
+                    string n = (7654301 + i).ToString();
+                    if (keepPercent && found[i].IndexOf('%') >= 0 && e.IndexOf(n + "%", StringComparison.Ordinal) >= 0) e = e.Replace(n + "%", found[i]);
+                    else e = e.Replace(n, found[i]);
+                }
+                en = e;
                 return true;
             }
             return false;
@@ -256,6 +295,17 @@ namespace BeastSagaEN
                     tpl = GroupToken.Replace(tpl, t =>
                     {
                         var g = m.Groups[int.Parse(t.Groups[1].Value)].Value;
+                        if (t.Groups[2].Length > 0)
+                        {
+                            // {{n/}}: one-character words the game glued without a separator ("拳掌指"), each by itself
+                            var each = new List<string>();
+                            foreach (char ch in g)
+                            {
+                                if (!TryTranslate(ch.ToString(), out var ce)) { whole = false; (missing ??= new List<string>()).Add(g); return g.Replace("$", "$$"); }
+                                each.Add(ce);
+                            }
+                            return string.Join("/", each).Replace("$", "$$");
+                        }
                         if (TryTranslate(g, out var ge)) return ge.Replace("$", "$$");
                                 // A part we have no English for: this pattern does not give the text.
                         if (HasHan(g)) { whole = false; (missing ??= new List<string>()).Add(g); }

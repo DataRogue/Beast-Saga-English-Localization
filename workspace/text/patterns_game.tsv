@@ -106,3 +106,5 @@ LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
 ◇([^◇\n]+)	◇{{1}}
 # A notice the game glues from "not enough items" and the name of the item (seen with coins in a story check).
 道具不足(.+)	Not enough items: {{1}}
+# The art kinds a weapon fits, glued by the game from one-character words ("拳掌指" on a pair of gloves): each by itself.
+([刀剑棍拳掌指鞭腿音]{2,9})	{{1/}}

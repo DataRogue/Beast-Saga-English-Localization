@@ -90,18 +90,18 @@
     },
     {
       "path": "<Common/CostGive> > Cost1",
-      "width": 112, "height": 36, "autoSize": "Shrink", "singleLine": true,
-      "note": "The three costs ran into each other; each keeps its own slot"
+      "width": 112, "height": 36, "autoSize": "Shrink", "singleLine": true, "group": "kf-gives",
+      "note": "The three costs ran into each other; each keeps its own slot. One text size for the three (they came out 17, 13 and 13 px)"
     },
     {
       "path": "<Common/CostGive> > Cost2",
-      "width": 135, "height": 36, "autoSize": "Shrink", "singleLine": true,
+      "width": 135, "height": 36, "autoSize": "Shrink", "singleLine": true, "group": "kf-gives",
       "note": "See Cost1"
     },
     {
       "path": "<Common/CostGive> > Cost3",
-      "width": 119, "height": 36, "autoSize": "Shrink", "singleLine": true,
-      "note": "See Cost1"
+      "width": 110, "height": 36, "autoSize": "Shrink", "singleLine": true, "group": "kf-gives",
+      "note": "See Cost1. 110 px, not 119: the last figure of Minor Circulation: 6 stood on the panel's frame"
     },
     {
       "path": "<Common/CostTake> > cost1",
@@ -537,6 +537,36 @@
       "path": "<TipGather/TipSure> > title<Common/TextLabel> > title",
       "height": 180, "fontSize": 26, "autoSize": "Shrink", "singleLine": false,
       "note": "The message box with one Confirm button: its text grew downwards without limit and the 180 px high frame cut it. The level-up message (three lines in Chinese, five in English at 32 px) lost its last line under the button. 26 px, the size of the button's word, holds five lines; a longer text shrinks to fit"
+    },
+    {
+      "path": "<ItemBag/BagListItem> > title",
+      "y": 3, "height": 44, "singleLine": false,
+      "note": "A row of the item list: one long name on one line made every row tiny (11 px with a 61-letter book title, and some titles have over 100 letters); two lines fit the 50 px row"
+    },
+    {
+      "path": "<Common/DetailItemBase> > Name",
+      "y": 48, "height": 84,
+      "note": "The name at the head of an item's detail panel: the box held one line, so a long book title shrank to 13 px beside the picture; the box is as high as two lines now and still centred on the picture"
+    },
+    {
+      "path": "<Common/SkillExplainPanel> > title",
+      "find": "[/color]_", "put": "[/color]: ",
+      "note": "The small box that explains a coloured word (Poison, Parry): the game glues the word and its explanation with an underscore (\"Poison_Each stack ...\"); a colon and a space read as English"
+    },
+    {
+      "path": "<Weapon/BagListItem> > title",
+      "singleLine": false,
+      "note": "A row of the equipment list, like the item list: a long name on one line makes every row small; two lines fit the 60 px row"
+    },
+    {
+      "path": "<Common/Dissolve> > KeyZ",
+      "x": -111, "width": 246, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "note": "Hold Z to Melt Down at the head of a weapon's detail panel: the box grew to the right, over the heart that marks a favourite. It ends where the Chinese ended (135 px into its 150 px frame) and grows to the left, where the panel is empty above the name"
+    },
+    {
+      "path": "<KungFu/KFBase> > Name",
+      "singleLine": false,
+      "note": "A row of the list of martial arts: one long name (Drunken Eight Immortals Staff Technique) on one line made every row 11 px; the box is 65 px high and holds two lines"
     }
   ]
 }

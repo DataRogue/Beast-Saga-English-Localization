@@ -149,6 +149,15 @@ not appear in the quest log's list; `uiset <Mission/ChapterContent> > title =   
 through the same path as a step of the log. A text with `[var=...]` in the game's data reaches the screen with
 the number already in it, so its row never matches: it needs a line in `workspace/text/patterns_game.tsv`.
 
+Longest texts (round 17): `lua AwardItem('书_小说第三章真', 1)` (a book page of 7,099 letters), `'失踪案件卷宗'` (case
+file), `'6瘅熄映红'` (longest item description), `lua AwardEquip('7无限拳套', 1)` (gloves that fit three art kinds),
+`lua AwardKongFu('5催破')` (longest art description, three element lines with a per-level formula),
+`'4醉八仙棍法'` (a long art name). The pages: `call OpenUIManager OpenItemBag true false`, then the side tabs at
+(1844,611) Equipment and (1844,715) Martial Arts; rows of a list start at (1027,250) and are 52 px apart; `drag x1 y1
+x2 y2` in drive.ps1 scrolls a text. `uitext` prints a filled box as its template (`{t2=...}`), so look for a list
+row by its path, not by its words. In patterns `{{1/}}` gives each character of group 1 by itself, joined with "/".
+A layout rule can carry "find" and "put" to change a piece inside whatever text comes.
+
 Long lines in the talk box (round 16): `conv 守宫岛其他交互点 6` is the longest line of the game (699 letters, ten
 rows), `conv 无名山庄 1615` has eight rows. The dev command `talk` prints what the `talk-scroll` feature saw last
 (letters written, heights of the line, the list and the box, the row it moved to).
