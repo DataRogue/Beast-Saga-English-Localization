@@ -306,9 +306,9 @@ OTHER = {
     # "soft" (letters only a little darker than the ground).
     "klsjmenlian5": [("Side", (20, 10, 82, 60), False, "soft")],
     "klsjmenlian4": [("Room", (20, 10, 82, 60), False, "soft")],
-    "menlian3_2": [("Place", (8, 14, 104, 130), True, "", (56, 34, 104, 130))],
+    "menlian3_2": [("Place", (8, 14, 104, 135), True, "", (56, 34, 104, 130))],
     "menlian3_1": [("Bets", (6, 8, 106, 131), True, "", (8, 30, 60, 128))],
-    "menlian2_2": [("Win", (8, 14, 104, 130), True, "", (58, 34, 104, 130))],
+    "menlian2_2": [("Win", (8, 14, 106, 135), True, "", (58, 34, 104, 130))],
     "menlian2_1": [("Big", (6, 8, 108, 131), True, "", (8, 30, 56, 126))],
     # the four direction stones of the maze
     "dongnanxibeii_bei": [("N", (8, 7, 43, 41), False, "disc")],
