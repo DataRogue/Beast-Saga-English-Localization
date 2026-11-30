@@ -290,14 +290,21 @@ First complete pass, for game version 1.16.
   Lynx Lingli's behalf]", "[Hand over Tianshan Snow Lotus]"). Left in title case on purpose: the
   names of orders, poem lines and chapter titles offered as choices, the lists of sects, and the
   system choices (Quick Save, Load Save, Retry Battle).
+- Filter retry (2026-11-30): the 106 story lines of scenes s1316 to s1318 that an output filter of the
+  translation service had stopped twice were run again in nine pieces of 11 or 12 lines, once, as the
+  owner chose. Eight pieces passed (94 lines); one more piece held two lines that had only ever been
+  context. Every line was reviewed (7 real fixes). 95 rows are in `strings_run_7_filter_retry.tsv`;
+  one line was already in the stage 6 file and keeps that English. The ninth piece (11 lines, the
+  end of s1318) was stopped again and stays Chinese; no line was reworded to get it through.
 - Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
 
 Known gaps:
-- 106 story lines (scenes s1316 to s1318) are still Chinese; `tools/check_coverage.py` lists them and
-  nothing else.
+- 11 story lines (the end of scene s1318: four lines of the perfume inquiry at the pawnshop and
+  seven leftover test lines of the developers) are still Chinese; `tools/check_coverage.py` lists
+  them and nothing else.
 - Pictures with Chinese painted in that are not redrawn: the title logo, the trigram names on the
   martial arts page, and on the maps the emblems, couplets and calligraphy named under round 19
   (the maps' signs were found by texture name; a sign with an unusual name can have been missed).
