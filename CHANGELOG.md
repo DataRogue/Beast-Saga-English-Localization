@@ -243,6 +243,12 @@ First complete pass, for game version 1.16.
     up to 540 px and shrinks again when a quest ends; beyond that it scrolls as before. New rule
     field `listHeight` in `workspace/layout.json` (the list around the box's item may grow to this
     height).
+- Round 24 (2026-11-29): a check for leftovers over all 102,195 rows (`tools/lint_text.py`): Chinese
+  characters or full-width punctuation left in the English, tags, number slots and ♂ marks that
+  differ from the Chinese side, doubled words, stray spaces, lines much shorter than their Chinese,
+  lines that end in the middle of a sentence. Nothing to fix: the 54 hits are sounds ("Boo hoo
+  hoo"), a name (Qian Qian), four lines of speech written backwards on purpose, and sentences that
+  go on in the next line.
 - Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
