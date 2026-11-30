@@ -66,6 +66,8 @@ namespace BeastSagaEN
             public GComponent Base;
             public Kind Kind;
             public readonly Dictionary<string, Made> Was = new Dictionary<string, Made>(StringComparer.Ordinal);
+            public readonly Dictionary<string, Made> Left = new Dictionary<string, Made>(StringComparer.Ordinal);   // where my last pass left what lies under the "Owned" row
+            public string Page;        // which of those boxes showed at the last pass: the panel's page (an item, a letter, a recipe ...)
             public AlignType CondAlign;
             public int DescSize;       // the size the game gave the description
             public bool Own;
@@ -297,9 +299,49 @@ namespace BeastSagaEN
             t.textFormat = fmt;
         }
 
+        /// <summary>The panel has pages (an item with effects, a letter or book page, a recipe, a Shanhai record)
+        /// and the game puts the line and the description elsewhere on some of them (below a letter's list, which is higher
+        /// than an effect list). So "where the game made it" is asked again whenever the page changes: a
+        /// box the game has moved or sized since my last pass is taken as it stands now; one that still stands
+        /// as I left it was not touched by the game, so its known place holds.</summary>
+        static void Page(State st)
+        {
+            var b = st.Base;
+            var sb = new System.Text.StringBuilder();
+            foreach (var n in st.Kind.Lower) sb.Append(Shown(b.GetChild(n)) ? '1' : '0');
+            var page = sb.ToString();
+            if (page == st.Page) return;
+            st.Page = page;
+            foreach (var n in st.Kind.Lower)
+            {
+                var o = b.GetChild(n);
+                if (o == null) continue;
+                st.Left.TryGetValue(n, out var l);
+                st.Was.TryGetValue(n, out var w);
+                var m = new Made { x = o.x, y = o.y, w = o.width, h = o.height };
+                if (l != null && w != null)
+                {
+                    if (Math.Abs(o.x - l.x) < 0.5f && Math.Abs(o.y - l.y) < 0.5f) { m.x = w.x; m.y = w.y; }
+                    if (Math.Abs(o.width - l.w) < 0.5f && Math.Abs(o.height - l.h) < 0.5f) { m.w = w.w; m.h = w.h; }
+                }
+                st.Was[n] = m;
+            }
+        }
+
+        static void Leave(State st)
+        {
+            var b = st.Base;
+            foreach (var n in st.Kind.Lower)
+            {
+                var o = b.GetChild(n);
+                if (o != null) st.Left[n] = new Made { x = o.x, y = o.y, w = o.width, h = o.height };
+            }
+        }
+
         static void Relayout(State st)
         {
             var b = st.Base;
+            Page(st);
             var cond = b.GetChild("Condition");
             bool own = st.Own && Shown(cond);
             var ct = cond == null ? null : cond.TryCast<GTextField>();
@@ -413,6 +455,7 @@ namespace BeastSagaEN
                     else
                     {
                         Relayout(st);
+                        Leave(st);
                         st.Passes--;
                         // While the panel still moves or grows in, what was measured is not yet where it will stand.
                         if (st.Budget-- > 0 && (Math.Abs(st.Top - st.PrevTop) > 0.5f || Math.Abs(st.K - st.PrevK) > 0.002f) && st.Passes < 2) st.Passes = 2;

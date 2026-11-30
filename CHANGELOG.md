@@ -369,7 +369,8 @@ First complete pass, for game version 1.16.
     name, and the run had translated each character by itself: River, Break, Vault, Hundred,
     Sovereign, Bi. They are Jianghu, Po, Qiong, Bai, Huang and Req. now (Podao, Qiongkong, Bailing,
     Huangyu, Requital), as Wu and Kun already were; the kind badge of Qinggong is Qing (rule field
-    `words`: a set of whole texts and what stands in their place in one kind of box).
+    `words`: a set of whole texts and what stands in their place in one kind of box). Replaced
+    the same day by three letters and a hover name, see the next entry.
   - The rings in the rows of the martial arts page: one text size (10) in the middle of the ring.
     Before, a row with Jianghu had 9 px at the ring's upper left and other rows 13. The ring beside
     the internal skill is 46 px instead of 33 with the word inside it (rule field `also`: a place
@@ -377,7 +378,40 @@ First complete pass, for game version 1.16.
     nearest its middle; "Soul" / "-Ferrying Art" began a line with a hyphen.
   - The quest type dot of the tracker is 34 px instead of 26 ("Main" was 10 px).
   - "Ability Bonus" showed the grade above A in Chinese (Agility 特): it is S.
-- Layout: 148 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
+- Badges of three letters with their full name on hover, and rows on one baseline (2026-11-30,
+  third pass over the layouts, on the owner's word):
+  - Every word in a round badge is its first three letters: sects Wuz, Kun, Req, Pod, Qio, Bai, Hua,
+    Jia; kinds of martial art Int, Qin, Ult, Sab, Swo, Fis, Sta, Leg, Whi, Pal, Fin, Sou; elements
+    Met, Woo, Wat, Fir, Ear, Non. This replaces Po, Qiong, Huang, Req. and Qing of the second pass
+    ("What does Po mean?"). One text size, 14, in every badge: list rows, the ring beside the
+    internal skill (16 in its 46 px ring), the 52 px tags of the detail panels.
+  - While the mouse is on a badge, a small box under it gives the full name: "Podao Heavenly
+    Palace", "Staff Technique", "Five Elements: Wood" (`Tip.cs`, feature "badge-tips"; rule field
+    `tips` beside `words`: the name to show for each word of the game). Seen on the rows of the
+    martial arts page, the sect ring, the tags of a panel beside the mouse and of a pinned one.
+  - Text of different sizes on one row stood by its middle, so the smaller text looked lifted. Rule
+    field `baseline` (the name of a text in the same panel) puts a text on that text's baseline,
+    `baselineAt` on a height given in the panel. In the martial art panel: the slot name and its
+    number beside "Uses:", the slot names beside "Provides:", "Damage Type" (was 7 px high), "Five
+    Elements" and "Cooldown" beside "Attack Range:" (3 px), the Preview button (4 px low). In a
+    manual's panel "Ability Bonus" and "Damage Type" share one size and one baseline (were 19 and
+    15), as do "Attack Multiplier" and "Applicable Arts" in the equipment panel, and the names of
+    the seven attributes stand on the baseline of their numbers.
+  - Dev command `baselines` lists the one-line texts of a panel that share a row and whose
+    baselines differ by 1 to 9 px; with a part of a path it prints each text's baseline. Looked at
+    with it: martial arts, attributes, traits, items, equipment, a shop, storehouse, quest log, map,
+    save and recipe screens. Left as they are: words inside rings (they stand in the middle of the
+    ring), tabs of different sizes, and the rows of shop lists, where a one-line name stands 3 px
+    above the price's baseline because names of two lines share the list and stand by their middle.
+  - A text that stands in the middle of its box: FairyGUI keeps that shift in the line's own `y`,
+    so the baseline is `line.y + line.baseline`; with `_yOffset` added the text came out 6 px high.
+  - Fault of the first pass, found here: the panel of a letter, book page or case file has its line
+    and description lower than an item's, and `DetailPanel` put them back to the item's places, so
+    the text ran over the description. The panel's page is now watched: whenever other boxes show,
+    the places the game gave are asked again (`Page`, `Leave`).
+  - "Value: Priceless" ran out of the frame of the item panel: the Value line ends at a fixed place
+    and grows to the left.
+- Layout: 156 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).

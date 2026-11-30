@@ -29,7 +29,7 @@
     },
     {
       "path": "<StateBag/Point> > title",
-      "width": 130, "autoSize": "Shrink", "singleLine": true,
+      "width": 130, "autoSize": "Shrink", "singleLine": true, "baseline": "Txt",
       "note": "Stat names (Strength:, Comprehension:) were cut after five letters in a 70 px box"
     },
     {
@@ -140,40 +140,46 @@
     },
     {
       "path": "<Common/CostGive> > Cost1",
-      "width": 136, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives",
+      "width": 136, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives", "baselineAt": 27,
       "note": "The slots an internal skill provides, in its detail panel. Three names with their numbers in one 400 px row were 12 px (8 on a hover panel). Two stand in the row now and the third below the second, beside Five Elements, where a martial art has its cooldown and an internal skill has nothing: 20 px, one size for the three"
     },
     {
       "path": "<Common/CostGive> > Cost2",
-      "x": 189, "width": 186, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives",
+      "x": 189, "width": 186, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives", "baselineAt": 27,
       "also": [ { "name": "n7", "x": 168 } ],
       "note": "See Cost1"
     },
     {
       "path": "<Common/CostGive> > Cost3",
-      "x": 189, "y": 36, "width": 186, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives",
+      "x": 189, "y": 36, "width": 186, "height": 36, "fontSize": 20, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "group": "kf-gives", "baselineAt": 63,
       "also": [ { "name": "n8", "x": 168, "y": 42 } ],
       "note": "See Cost1"
     },
     {
       "path": "<Common/CostTake> > cost1",
-      "width": 130, "height": 36, "fontSize": 16, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "follower": "title", "gap": 8,
+      "width": 130, "height": 36, "fontSize": 16, "autoSize": "Shrink", "singleLine": true, "valign": "middle", "follower": "title", "gap": 8, "baselineAt": 27,
       "note": "The slot a martial art uses, beside Uses: in its detail panel. The design gives the name 80 px and puts the number at a fixed place behind it; Minor Circulation was 10 px there (6 on a hover panel). The row is free up to Damage Type, so the name gets 130 px at one size for every slot name, and the number stands where the name ends"
     },
     {
+      "path": "<Common/CostTake> > title",
+      "baselineAt": 27,
+      "note": "The number of slots a martial art uses: on the baseline of Uses:, like the slot name before it"
+    },
+    {
       "path": "<Common/DetailKFBase> > Txt_five",
-      "width": 141, "singleLine": true,
+      "width": 141, "singleLine": true, "baseline": "n28",
       "note": "Five Elements, Cooldown and Attack Range share one 379 px row"
     },
     {
       "path": "<Common/DetailKFBase> > Txt_cool",
-      "x": 189, "width": 109, "singleLine": true,
+      "x": 189, "width": 109, "singleLine": true, "baseline": "n28",
       "note": "See Txt_five"
     },
     {
       "path": "<Common/DetailKFBase> > n28",
       "width": 111, "height": 36, "autoSize": "Shrink", "singleLine": true,
-      "note": "Attack Range: ran under the Preview button at x=419"
+      "also": [ { "name": "Preview", "y": 173 } ],
+      "note": "Attack Range: ran under the Preview button at x=419. The button stood 4 px low: its word is on the row's baseline now"
     },
     {
       "path": "<Common/DetailKFSimpleBase> > Txt_cool",
@@ -293,17 +299,23 @@
     },
     {
       "path": "<Common/DetailItemBase> > KFS<Common/KFType> > title",
-      "fontSize": 11, "parent": { "x": 384, "y": 62, "scale": 1.3 },
-      "note": "The three round tags at the head of a manual's detail panel (sect, kind, element) were 40 px circles for one character; Staff, Water and Jianghu were 9 to 14. Each circle is 52 px now and its word a third larger; the name ends left of them (endBefore on Name). One size for every tag, 11 (14 on screen), which the longest words need: Po stood at 29 px beside Jianghu at 14 in the next panel"
+      "fontSize": 14, "parent": { "x": 384, "y": 62, "scale": 1.3 },
+      "note": "The three round tags at the head of a manual's detail panel (sect, kind, element) were 40 px circles for one character; Staff, Water and Jianghu were 9 to 14. Each circle is 52 px now and its word a third larger; the name ends left of them (endBefore on Name). One size for every tag: 16 (21 on screen) since the badges are three letters (2026-11-30); with whole words it was 11"
     },
     {
       "path": "<Common/DetailItemBase> > KFT<Common/KFType> > title",
-      "fontSize": 11, "parent": { "x": 440, "y": 62, "scale": 1.3 },
+      "fontSize": 14, "parent": { "x": 440, "y": 62, "scale": 1.3 },
       "note": "See KFS"
     },
     {
+      "path": "KFFive<Common/KFType> > title",
+      "words": { "Metal": "Met", "Wood": "Woo", "Water": "Wat", "Fire": "Fir", "Earth": "Ear", "None": "Non" },
+      "tips": { "Metal": "Five Elements: Metal", "Wood": "Five Elements: Wood", "Water": "Five Elements: Water", "Fire": "Five Elements: Fire", "Earth": "Five Elements: Earth", "None": "Five Elements: None" },
+      "note": "Element badge of a manual: three letters like the sect and kind badges beside it, the full name on hover"
+    },
+    {
       "path": "<Common/DetailItemBase> > KFFive<Common/KFType> > title",
-      "fontSize": 11, "parent": { "x": 496, "y": 62, "scale": 1.3 },
+      "fontSize": 14, "parent": { "x": 496, "y": 62, "scale": 1.3 },
       "note": "See KFS"
     },
     {
@@ -345,60 +357,92 @@
     },
     {
       "path": "<Common/DetailKFBase> > Txt_2",
-      "width": 250, "height": 36, "autoSize": "Shrink", "singleLine": true,
+      "width": 250, "height": 36, "fontSize": 19, "autoSize": "Shrink", "singleLine": true, "baseline": "n40",
       "note": "Damage Type: External (Group) grew past the panel's right edge (the box starts at 306 of 591 px)"
     },
     {
+      "path": "<Common/DetailItemBase> > CostValue",
+      "x": 336, "width": 220, "height": 32, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "note": "Value: Priceless ran out of the frame: the box began at 451 and grew to the right. It ends at 556 now, where a four-digit value ended, and grows to the left"
+    },
+    {
+      "path": "<Common/DetailWeaponBase> > CostValue",
+      "x": 336, "width": 220, "height": 32, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "note": "See DetailItemBase"
+    },
+    {
+      "path": "<Common/DetailItemBase> > Txt_2",
+      "group": "manual-row", "baseline": "Txt_3",
+      "note": "A manual's panel: Damage Type stands on one row with Ability Bonus. Each was shrunk by itself (15 beside 19) and stood by its middle; they share one size and one baseline now"
+    },
+    {
+      "path": "<Common/DetailItemBase> > Txt_3",
+      "group": "manual-row"
+    },
+    {
+      "path": "<Common/DetailWeaponBase> > Txt_gongjibeilv",
+      "group": "gear-row", "baseline": "Txt_2",
+      "note": "Equipment panel: Attack Multiplier and Applicable Arts are one row; one size, one baseline"
+    },
+    {
+      "path": "<Common/DetailWeaponBase> > Txt_2",
+      "group": "gear-row"
+    },
+    {
       "path": "KFS<Common/KFType> > title",
-      "words": { "River": "Jianghu", "Bi": "Req.", "Break": "Po", "Vault": "Qiong", "Hundred": "Bai", "Sovereign": "Huang" },
-      "note": "Sect badge of a martial art. The game shows the first character of the sect's name; the run had translated each character by itself (River, Break, Vault, Hundred, Sovereign, Bi). The badge is the start of the sect's English name instead, as Wu and Kun already were: Podao, Qiongkong, Bailing, Huangyu, Requital; Jianghu (no sect) in full"
+      "words": { "Wu": "Wuz", "Kun": "Kun", "Bi": "Req", "Break": "Pod", "Vault": "Qio", "Hundred": "Bai", "Sovereign": "Hua", "River": "Jia" },
+      "tips": { "Wu": "Wuzi Temple", "Kun": "Kunlun Divine Cult", "Bi": "Requital Manor", "Break": "Podao Heavenly Palace", "Vault": "Qiongkong Sect", "Hundred": "Bailingyu", "Sovereign": "Huangyu Valley", "River": "Jianghu" },
+      "note": "Sect badge of a martial art. The game shows the first character of the sect's name; the run had translated each character by itself (River, Break, Vault, Hundred, Sovereign, Bi). Dmitri, 2026-11-30: the first three letters of each word, and the full name on hover. So the badge is the first three letters of the sect's English name (Wuzi, Kunlun, Requital, Podao, Qiongkong, Bailing, Huangyu, Jianghu), and tips holds the name shown while the mouse is on the ring"
     },
     {
       "path": "KFS",
-      "words": { "River": "Jianghu", "Bi": "Req.", "Break": "Po", "Vault": "Qiong", "Hundred": "Bai", "Sovereign": "Huang" },
+      "words": { "Wu": "Wuz", "Kun": "Kun", "Bi": "Req", "Break": "Pod", "Vault": "Qio", "Hundred": "Bai", "Sovereign": "Hua", "River": "Jia" },
+      "tips": { "Wu": "Wuzi Temple", "Kun": "Kunlun Divine Cult", "Bi": "Requital Manor", "Break": "Podao Heavenly Palace", "Vault": "Qiongkong Sect", "Hundred": "Bailingyu", "Sovereign": "Huangyu Valley", "River": "Jianghu" },
       "note": "The same badge in the martial arts lists"
     },
     {
       "path": "KFT<Common/KFType> > title",
-      "words": { "Qinggong": "Qing" },
-      "note": "Kind badge: Qinggong was 8 letters in a ring made for one character; its first syllable, like the sect badges"
+      "words": { "Int.": "Int", "Qinggong": "Qin", "Ult.": "Ult", "Saber": "Sab", "Sword": "Swo", "Fist": "Fis", "Staff": "Sta", "Leg": "Leg", "Whip": "Whi", "Palm": "Pal", "Finger": "Fin", "Sound": "Sou" },
+      "tips": { "Int.": "Internal Skill", "Qinggong": "Qinggong", "Ult.": "Ultimate Art", "Saber": "Saber Technique", "Sword": "Sword Technique", "Fist": "Fist Technique", "Staff": "Staff Technique", "Leg": "Leg Technique", "Whip": "Whip Technique", "Palm": "Palm Technique", "Finger": "Finger Technique", "Sound": "Demonic Sound" },
+      "note": "Kind badge: three letters like the sect badges (no full stop), the full name on hover"
     },
     {
       "path": "KFT",
-      "words": { "Qinggong": "Qing" }
+      "words": { "Int.": "Int", "Qinggong": "Qin", "Ult.": "Ult", "Saber": "Sab", "Sword": "Swo", "Fist": "Fis", "Staff": "Sta", "Leg": "Leg", "Whip": "Whi", "Palm": "Pal", "Finger": "Fin", "Sound": "Sou" },
+      "tips": { "Int.": "Internal Skill", "Qinggong": "Qinggong", "Ult.": "Ultimate Art", "Saber": "Saber Technique", "Sword": "Sword Technique", "Fist": "Fist Technique", "Staff": "Staff Technique", "Leg": "Leg Technique", "Whip": "Whip Technique", "Palm": "Palm Technique", "Finger": "Finger Technique", "Sound": "Demonic Sound" }
     },
     {
       "path": "<KungFu/NeiPanel> > KFS",
-      "x": 283, "width": 42, "fontSize": 11, "autoSize": "Shrink", "singleLine": true,
+      "x": 283, "width": 42, "fontSize": 16, "autoSize": "Shrink", "singleLine": true,
       "also": [ { "name": "n5", "x": 281, "y": -4, "width": 46, "height": 46 } ],
       "note": "Sect badge beside the internal skill: a 24 px box broke the word in two, and Jianghu was wider than its 33 px ring. The ring is 46 px and the word stands inside it"
     },
     {
       "path": "<KungFu/KFBase> > KFS",
-      "x": 35, "width": 36, "fontSize": 10, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle",
-      "note": "The two rings in a row of the list of martial arts (sect, kind) are 40 px, their text boxes were 28: the words may use the ring's inside. One size for every row (the longest words, Sound and Huang, need 10), in the middle of the ring; before, a row with Jianghu had 9 and stood at the ring's upper left"
+      "x": 35, "width": 36, "fontSize": 14, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle",
+      "note": "The two rings in a row of the list of martial arts (sect, kind) are 40 px, their text boxes were 28: the words may use the ring's inside. One size for every row, in the middle of the ring: 14 since the badges are three letters (2026-11-30); with whole words it was 10, and before that a row with Jianghu had 9 and stood at the ring's upper left"
     },
     {
       "path": "<KungFu/KFBase> > KFT",
-      "x": 84, "width": 36, "fontSize": 10, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle"
+      "x": 84, "width": 36, "fontSize": 14, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle"
     },
     {
       "path": "<Common/KFBase> > KFS",
-      "x": 30, "width": 36, "fontSize": 10, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle",
+      "x": 30, "width": 36, "fontSize": 14, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle",
       "note": "The same two rings in the rows of equipped martial arts: Jianghu stood at 9 px at the top of its ring while other rows had 13 px. One size for all rows, in the middle of the ring. The rings cannot grow: the rows already stand ring to ring"
     },
     {
       "path": "<Common/KFBase> > KFT",
-      "x": 76, "width": 36, "fontSize": 10, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle"
+      "x": 76, "width": 36, "fontSize": 14, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle"
     },
     {
       "path": "<Common/DetailKFBase> > KFS<Common/KFType> > title",
-      "fontSize": 11, "parent": { "x": 454, "y": 57, "scale": 1.3 },
+      "fontSize": 14, "parent": { "x": 454, "y": 57, "scale": 1.3 },
       "note": "The two round tags at the head of a martial art's detail panel, 52 px like those of a manual; the name ends left of them and may take two lines"
     },
     {
       "path": "<Common/DetailKFBase> > KFT<Common/KFType> > title",
-      "fontSize": 11, "parent": { "x": 510, "y": 57, "scale": 1.3 }
+      "fontSize": 14, "parent": { "x": 510, "y": 57, "scale": 1.3 }
     },
     {
       "path": "<Common/DetailKFBase> > KFN",

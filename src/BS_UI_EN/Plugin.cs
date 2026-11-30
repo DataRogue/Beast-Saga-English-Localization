@@ -66,6 +66,7 @@ namespace BeastSagaEN
                 Compat.Try("film-subtitles", () => FilmSubs.Begin(this));
                 Compat.Try("detail-panel", () => DetailPanel.Begin(this));
                 Compat.Try("layout-later", () => Layout.Begin(this));
+                Compat.Try("badge-tips", () => Tip.Begin(this));
                 Compat.Note("files: " + Fingerprint());
                 Compat.End();
                 if (DevCommandsOn.Value)

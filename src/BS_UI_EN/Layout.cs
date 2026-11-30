@@ -20,7 +20,8 @@ namespace BeastSagaEN
     /// "whenText" only when that is exactly the text on its way in (one Chinese word, two English ones).
     /// "find" and "put" change one piece inside whatever text comes (a separator the game glues in itself).
     /// "words": { "River": "Jianghu", ... } replaces each of these whole texts by its own word (a set of badges);
-    /// like "text", such a rule may sit beside a layout rule for the same box.
+    /// like "text", such a rule may sit beside a layout rule for the same box. "tips" gives, for the same texts,
+    /// the whole name that is shown in a small box while the mouse is on the badge (Tip.cs).
     /// "parentHeight": the height of the panel the box lies in (a scroll area around one text).
     /// "listHeight": the list the box's item lies in may grow to this height when its items need more
     /// than the height it was made with (the quest tracker, whose English steps are longer).
@@ -32,6 +33,9 @@ namespace BeastSagaEN
     /// "parent": { x, y, width, height, scale } for the component the box lies in (a wider button, a larger badge).
     /// "follower": the box beside this one (by name) is put where this text ends, "gap" px behind it. The design
     /// gives a label and its number two fixed places, which fits two or three characters and no English word.
+    /// "baseline": this text stands on the baseline of the text box beside it (by name); "baselineAt": on a line at
+    /// this height in its parent. The game places boxes by their upper edge or their middle, so a small text beside
+    /// a large one stands higher than it; one Chinese label size per row never showed that.
     /// "also": [ { name, x, y, width, height, scale } ] for boxes beside the text (the ring around a badge's word).
     /// "endBefore": names of boxes beside this one; while one of them shows, the box (which needs a "width")
     /// ends left of it (round tags that lie over the right end of a name).
@@ -57,6 +61,7 @@ namespace BeastSagaEN
             public string find { get; set; }        // a piece of the text on its way in ...
             public string put { get; set; }         // ... and what stands there instead
             public Dictionary<string, string> words { get; set; }   // whole texts on their way in and what stands there instead (a set of badges)
+            public Dictionary<string, string> tips { get; set; }    // for the same texts: the whole name, shown while the mouse is on the box
             public float? parentHeight { get; set; } // the height of the panel the box lies in (a scroll area that shows too few lines)
             public float? listHeight { get; set; }  // the list around the box's item grows with its items, up to this height
             public string[] endBefore { get; set; } // while one of these boxes beside it shows, the box ends left of it
@@ -67,6 +72,8 @@ namespace BeastSagaEN
             public Edit[] also { get; set; }        // boxes beside the text (by "name"): a ring drawn for one character
             public string follower { get; set; }    // the box beside this one that starts where this text ends (a number after its label)
             public float? gap { get; set; }         // ... and how far behind it (6 when not given)
+            public string baseline { get; set; }    // the text box beside this one (by name) whose baseline this text stands on
+            public float? baselineAt { get; set; }  // ... or the height in the parent at which its baseline stands
             public string note { get; set; }
         }
 
@@ -263,9 +270,25 @@ namespace BeastSagaEN
 
         sealed class Trail { public GTextField Box; public Rule R; public int Left; }
         static readonly Dictionary<IntPtr, Trail> Trails = new Dictionary<IntPtr, Trail>();
+        static readonly Dictionary<IntPtr, Rule> Trailed = new Dictionary<IntPtr, Rule>();    // boxes to look at again when a value goes in
 
-        /// <summary>Puts each "follower" behind the end of its label. The label's size can still change for a few
-        /// frames (a shared text size), so each is looked at four times.</summary>
+        /// <summary>Where the baseline of the first line stands, counted from the box's upper edge.</summary>
+        internal static bool Baseline(GTextField box, out float y)
+        {
+            y = 0f;
+            var tf = box == null ? null : box._textField;
+            if (tf == null) return false;
+            float w = tf.textWidth;                               // builds the lines if they are stale
+            var lines = tf.lines;
+            if (lines == null || lines.Count == 0) return false;
+            var line = lines[0];
+            y = line.y + line.baseline;      // line.y already holds the shift of a text that stands in the middle of its box (seen in the game: with _yOffset added, such a text came out 6 px too high)
+            return true;
+        }
+
+        /// <summary>Rules that depend on how wide or high a text came out: a "follower" behind the end of its label,
+        /// a text on the "baseline" of its row. The size can still change for a few frames (a shared text size),
+        /// so each box is looked at four times.</summary>
         static void Follow()
         {
             List<IntPtr> done = null;
@@ -275,12 +298,33 @@ namespace BeastSagaEN
                 try
                 {
                     var box = t.Box;
-                    var k = box == null || box.isDisposed || box.parent == null ? null : box.parent.GetChild(t.R.follower);
-                    if (k == null) t.Left = 0;
+                    if (box == null || box.isDisposed || box.parent == null) t.Left = 0;
                     else
                     {
-                        float x = (float)Math.Round(box.x + Math.Min(box.textWidth, box.width) + (t.R.gap ?? 6f));
-                        if (Math.Abs(k.x - x) > 0.5f) k.SetXY(x, k.y);
+                        if (t.R.baseline != null || t.R.baselineAt.HasValue)
+                        {
+                            bool ok = true;
+                            float want = t.R.baselineAt ?? 0f;
+                            if (!t.R.baselineAt.HasValue)
+                            {
+                                var o = box.parent.GetChild(t.R.baseline);
+                                var other = o == null ? null : o.TryCast<GTextField>();
+                                float theirs = 0f;
+                                ok = other != null && Baseline(other, out theirs);
+                                if (ok) want = other.y + theirs;
+                            }
+                            if (ok && Baseline(box, out var own))
+                            {
+                                float y = (float)Math.Round(want - own);
+                                if (Math.Abs(box.y - y) > 0.5f) { box.SetXY(box.x, y); Based++; }
+                            }
+                        }
+                        var k = t.R.follower == null ? null : box.parent.GetChild(t.R.follower);
+                        if (k != null)
+                        {
+                            float x = (float)Math.Round(box.x + Math.Min(box.textWidth, box.width) + (t.R.gap ?? 6f));
+                            if (Math.Abs(k.x - x) > 0.5f) k.SetXY(x, k.y);
+                        }
                     }
                 }
                 catch (Exception) { t.Left = 0; }
@@ -288,6 +332,7 @@ namespace BeastSagaEN
             }
             if (done != null) foreach (var d in done) Trails.Remove(d);
         }
+        public static int Based { get; private set; }
 
         internal static void Flush()
         {
@@ -309,6 +354,7 @@ namespace BeastSagaEN
         /// text again then): a box with "endBefore" is measured once more at the end of the frame.</summary>
         public static void Revisit(GTextField box)
         {
+            if (Trailed.Count > 0 && Trailed.TryGetValue(box.Pointer, out var tr)) Trails[box.Pointer] = new Trail { Box = box, R = tr, Left = 4 };
             if (Ending.Count == 0 || !Ending.TryGetValue(box.name ?? "", out var list)) return;
             var path = Hooks.PathOf(box);
             foreach (var r in list)
@@ -373,10 +419,20 @@ namespace BeastSagaEN
                 }
                 if (r.words != null)
                 {
-                    if (shown == null || !r.words.TryGetValue(shown, out var word)) continue;
+                    if (shown == null || !r.words.TryGetValue(shown, out var word))
+                    {
+                        // another text in a box that had a badge: its name no longer fits
+                        if (r.tips != null && Tip.Has(box) && shown != null && !r.words.ContainsValue(shown))
+                        {
+                            if (path == null) path = Hooks.PathOf(box);
+                            if (path.EndsWith(r.path, StringComparison.Ordinal)) Tip.Mark(box, null);
+                        }
+                        continue;
+                    }
                     if (path == null) path = Hooks.PathOf(box);
                     if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
                     other = word;
+                    if (r.tips != null) Tip.Mark(box, r.tips.TryGetValue(shown, out var name) ? name : null);
                     return true;
                 }
                 if (r.breakOver.HasValue)
@@ -465,7 +521,11 @@ namespace BeastSagaEN
                 box.parent.SetSize(box.parent.width, r.parentHeight.Value);
             if (r.listHeight.HasValue) Asking[box.Pointer] = new Asked { box = box, most = r.listHeight.Value };
             if (r.wrapOver.HasValue) WrapOver(box, r.wrapOver.Value);
-            if (r.follower != null) Trails[box.Pointer] = new Trail { Box = box, R = r, Left = 4 };
+            if (r.follower != null || r.baseline != null || r.baselineAt.HasValue)
+            {
+                Trails[box.Pointer] = new Trail { Box = box, R = r, Left = 4 };
+                Trailed[box.Pointer] = r;
+            }
             if (r.endBefore != null && r.endBefore.Length > 0)
             {
                 EndBefore(box, r);

@@ -119,6 +119,8 @@ namespace BeastSagaEN
                 case "uiclick": UiClick(arg); return;
                 case "uitext": UiText(arg); return;
                 case "uishow": UiShow(arg); return;
+                case "baselines": Baselines(arg); return;
+                case "tips": Say("badges with a name: " + Tip.Count + "; shown " + Tip.Shown + " times; last: " + Tip.Last); return;
                 case "sizes": Say(SizeMatch.Dump(arg != "all")); Say("line ends moved by word-wrap: " + Rewrap.Fixed); foreach (var w in Rewrap.Last) Say("  " + w); return;
                 case "probe": Say(Probe.Run(arg)); return;
                 case "uiset":
@@ -578,6 +580,58 @@ namespace BeastSagaEN
                     + " " + t.autoSize + (t.singleLine ? " 1line" : "") + " font " + (string.IsNullOrEmpty(t.textFormat.font) ? "-" : t.textFormat.font) + " scale " + scale.ToString("0.00") + " | " + text.Replace("\n", " "));
             }
             Say(n + " texts");
+        }
+
+        // Rows of text whose baselines differ: two one-line texts beside each other (same panel or one level apart)
+        // that overlap in height and stand 1 to 9 px apart at their baselines. With a path part: every text whose
+        // path holds it, with its baseline on the screen and in its parent.
+        static void Baselines(string part)
+        {
+            var root = GRoot.inst;
+            var rows = new List<(GTextField t, string path, float x0, float x1, float top, float bottom, float b, float local)>();
+            foreach (var o in OnScreen())
+            {
+                var t = o.TryCast<GTextField>();
+                if (t == null || string.IsNullOrEmpty(t.text) || t.parent == null) continue;
+                var tf = t._textField;
+                if (tf == null) continue;
+                float w = tf.textWidth;
+                var lines = tf.lines;
+                if (lines == null || lines.Count != 1) continue;
+                if (!Layout.Baseline(t, out var by)) continue;
+                var a = t.LocalToRoot(new Vector2(0f, 0f), root);
+                var c = t.LocalToRoot(new Vector2(t.width, t.height), root);
+                var b = t.LocalToRoot(new Vector2(0f, by), root);
+                rows.Add((t, Hooks.PathOf(o), a.x, c.x, a.y, c.y, b.y, t.y + by));
+            }
+            int n = 0;
+            if (part.Length > 0)
+            {
+                foreach (var r in rows)
+                    if (r.path.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0 && ++n <= 80)
+                        Say(r.path + " | size " + r.t.textFormat.size + " baseline " + r.b.ToString("0.0") + " on screen, " + r.local.ToString("0.0") + " in its parent | " + (r.t.text ?? "").Replace("\n", " "));
+                Say(n + " texts");
+                return;
+            }
+            for (int i = 0; i < rows.Count; i++)
+                for (int j = i + 1; j < rows.Count; j++)
+                {
+                    var p = rows[i]; var q = rows[j];
+                    var pp = p.t.parent; var qp = q.t.parent;
+                    bool near = pp.Pointer == qp.Pointer
+                        || (pp.parent != null && pp.parent.Pointer == qp.Pointer) || (qp.parent != null && qp.parent.Pointer == pp.Pointer)
+                        || (pp.parent != null && qp.parent != null && pp.parent.Pointer == qp.parent.Pointer);
+                    if (!near) continue;
+                    float over = Math.Min(p.bottom, q.bottom) - Math.Max(p.top, q.top);
+                    if (over < 0.5f * Math.Min(p.bottom - p.top, q.bottom - q.top)) continue;
+                    float gap = Math.Max(p.x0, q.x0) - Math.Min(p.x1, q.x1);
+                    if (gap > 260f || gap < -4f) continue;
+                    float d = Math.Abs(p.b - q.b);
+                    if (d < 1f || d > 9f) continue;
+                    if (++n > 60) continue;
+                    Say(d.ToString("0.0") + " px | " + p.t.textFormat.size + " at " + p.b.ToString("0") + " | " + q.t.textFormat.size + " at " + q.b.ToString("0") + " | " + p.path + " | " + q.path);
+                }
+            Say(n + " pairs; rules moved a text onto a baseline " + Layout.Based + " times");
         }
 
         // Lists the hidden children of what is on screen, or shows those whose path ends with the given text.
