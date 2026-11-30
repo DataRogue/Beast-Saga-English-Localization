@@ -210,6 +210,16 @@ makes chunks for such lines from the chunks that show them as context, with the 
 page is seen in the game by giving its item (`lua AwardItem('书_牛大力的日记', 1)`, `'书_未寄出的信件'`, `'泛黄的日记'`),
 `call OpenUIManager OpenItemBag true false` and a click on the item.
 
+Three more checks of the English tables, all without the game (rounds 21, 24, 25):
+`python3 tools/audit_names.py [n]` lists names that longer lines write differently,
+`python3 tools/lint_text.py [--list <kind>]` looks for leftovers (Chinese letters and punctuation, broken tags and
+number slots, doubled words, stray spaces), and `python3 tools/audit_templates.py [n] [--show <part of a shape>]`
+lists sentences the game repeats with one name changed ("使用后可以学会制作X的配方。") whose English has more than
+one shape or does not use the name's own English. Most hits of the first and third are harmless (articles,
+plurals, internal titles). A text can be seen through the plugin without its screen:
+`call OpenUIManager OpenMission true false`, `uiset <Mission/ChapterContent> > title = <Chinese text>`, then
+`uitext Mission/ChapterContent` prints the English the plugin put there.
+
 Checking the tables without the game: `problems()` of `tools/translate/check_output.py` over every row of
 `workspace/text/strings*.tsv` (the only findings are the rows whose Chinese has a line break between two
 letters, and the padded "Rebind").

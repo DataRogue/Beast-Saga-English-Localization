@@ -251,6 +251,22 @@ First complete pass, for game version 1.16.
   go on in the next line.
   One more name made one in this round: 暴击 is "Crit" in 29 names, and the nine effect lines that
   said "Critical rate" and "Critical damage" say "Crit rate" and "Crit damage".
+- Round 25 (2026-11-29): sentences the game repeats with one name changed
+  (`tools/audit_templates.py` lists every such sentence whose English has more than one shape or
+  names the thing differently from the thing itself).
+  - The 253 descriptions of recipe and blueprint items said one sentence four ways ("Use to learn
+    the recipe for crafting the X", "... for making X", "Teaches the recipe for crafting X"), and 96
+    of them named the product differently from the product ("Premier Tofu" for Peerless Tofu). All
+    read "Use to learn the recipe for X." with the product's own name.
+  - 21 buff lines ("Effect gained after using X") named their martial art differently from the art.
+  - Effect lines that end in a number ended four ways ("increased by K%", "increases by K%",
+    "+K%", "deal K% more damage"): 64 lines now end "increased by" or "reduced by".
+  - One name each: 腿法 "Leg Technique" (30 lines said "Kick Technique"), 武功 in effect lines
+    "martial art" (12 lines said "Skill"; the six sect labels read "X Martial Arts"), 魔音
+    "Demonic Sound" (5 lines), 品 "Tier N" (21 lines said "Rank N" or "Grade N").
+  - "Jianghu" with a capital, as the glossary says, in the 380 lines that wrote "jianghu".
+  - Small ones: seven plants "grow" (not "yield"), "X must be greater than: N" for all eight
+    requirements, "Truly Take X's Qi" for all five, one sentence for the nine basic arts.
 - Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that

@@ -17,9 +17,9 @@
 (.+?)受到着火伤害(.+)	{{1}} took {{2}} Burn damage
 体魄需大于：(.+)	Physique must be greater than: {{1}}
 倾向比例：(.+?)%	Tendency ratio: {{1}}%
-力道需大于：(.+)	Strength must exceed: {{1}}
-悟性需大于：(.+)	Comprehension must exceed: {{1}}
-感知需大于：(.+)	Perception must exceed: {{1}}
+力道需大于：(.+)	Strength must be greater than: {{1}}
+悟性需大于：(.+)	Comprehension must be greater than: {{1}}
+感知需大于：(.+)	Perception must be greater than: {{1}}
 灵巧需大于：(.+)	Agility must be greater than: {{1}}
 经脉需大于：(.+)	Meridians must be greater than: {{1}}
 脚程需大于：(.+)	Pace must be greater than: {{1}}
