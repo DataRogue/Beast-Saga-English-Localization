@@ -310,6 +310,20 @@ First complete pass, for game version 1.16.
   owner chose (`src/BS_UI_EN/FilmSubs.cs`, feature `film-subtitles`). It follows the playing video by
   frame, so a line stands exactly as long as its Chinese line, and a click or Esc still skips the film.
   The lines were translated and reviewed like the rest of the text. Seen in the game from a new game.
+- Seven batches without a saved review (2026-11-30): the 735 lines of batches 46, 47, 63, 65 (game
+  data) and 1030, 1032, 1034 (recipe names), whose reviewers had judged every line right but could
+  not save, were read again line by line, as the owner asked. Every recipe, blueprint and bead row
+  was compared with the English name of the thing it makes or holds (697 rows, none differs). Two
+  wordings changed, in 30 rows: the two head pieces 青冥束 and 皓月束 were "Sash" and are "Hair Tie"
+  (a sash is worn at the waist, and each stands in its set beside a robe and trousers), and 抗穴珠
+  was "Seal Resist Bead" and is "Acupoint Seal Resist Bead", like the resistance it raises.
+- Requirements of a manual (2026-11-30, found in a shop while taking pictures of the layout limits):
+  "Required:" stayed Chinese when a manual asks for an attribute and an art (感知128 拳法60); the
+  patterns for these glued texts now know the seven attributes too ("Required: Perception 128, Fist
+  Technique 60"). That line then shrank by itself beside a large "Owned: 0": a text the game fills
+  piece by piece (`SetVar`) is now measured again with its value in it, and boxes tied by a rule's
+  `group` are measured together, so both lines share one size and grow back for the next manual
+  (`SizeMatch.Refill`). `drive.ps1` has a `wheel` step.
 - Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
@@ -320,7 +334,6 @@ Known gaps:
   calligraphy named under round 19 (the maps' signs were found by texture name; a sign with an
   unusual name can have been missed), the bounty notices flying through the story picture of the
   Linzhou gate. The opening film keeps its Chinese lines in the picture; English stands below them.
-- Seven batches (735 lines of game data and recipe names) were translated but have no saved review.
 - In the game the check went as far as the first talk in the village, and one battle started from a
   dev command (skill panel, skill bar and tooltip, aiming hint, auto battle, battle log, win and defeat).
   Rounds 2 to 4 opened most other screens from code (see above). Rounds 5 to 8 added the search boxes, notices, gu rearing, trait tree, settings and credits.
@@ -341,6 +354,11 @@ Known gaps:
   feature. Not covered: texts the game fills through a FairyGUI template ({name=value}).
 - Dev commands: with `[Dev] Commands = true` in the config the plugin reads commands from a file
   beside the DLL (see `src/BS_UI_EN/Dev.cs`). Off unless set; it is for checking the mod.
+- Layout limits, with pictures in the plan document (section "Layout limits"): in a shop's hover panel a
+  description over six lines and an effect list over five rows are cut (a hover panel cannot be
+  scrolled; the same panel on the equipment page scrolls with the wheel); a manual with two
+  requirements shows "Owned" and "Required" at 17 instead of 28; the quest tracker scrolls beyond
+  540 px; the recipe screen's tab labels are 13 px; the tooltip of an attribute is one long line.
 - One-character badges that became words (quest type dot, martial art tags, cost labels) are drawn small.
 - A group of like boxes is as small as its longest label needs: the side tabs of the character panel
   are about 16 px, the life skill cells 10 px, the sect and type badges 9 px. Shorter wording for the

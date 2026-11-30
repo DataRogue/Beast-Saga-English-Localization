@@ -214,12 +214,13 @@ namespace BeastSagaEN
             _flagsRead = true;
         }
 
-        static void SetVarPrefix(GTextField __instance, ref string __1)
+        static void SetVarPrefix(GTextField __instance, string __0, ref string __1)
         {
             try
             {
                 if (!_flagsRead) ReadFlags();
                 if (_layoutOn) Layout.Revisit(__instance);
+                SizeMatch.Refill(__instance, __0, __1);
                 var s = __1;
                 if (string.IsNullOrEmpty(s)) return;
                 if (TextStore.HasHan(s))

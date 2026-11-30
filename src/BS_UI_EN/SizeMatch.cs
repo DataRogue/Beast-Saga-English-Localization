@@ -35,6 +35,7 @@ namespace BeastSagaEN
             public int Written;             // the size this class last wrote, 0 = none yet
             public float Need;
             public string Text, Key;
+            public Dictionary<string, string> Vars;   // the values last put into a text filled piece by piece
             public bool Touched;
         }
         sealed class Group { public float Need = float.MaxValue; public readonly List<Member> Members = new List<Member>(); public bool Touched; }
@@ -82,6 +83,26 @@ namespace BeastSagaEN
             else if (m.Text == text) return;                      // set again with the same words: nothing to do
             m.Text = text;
             if (Queued.Add(ptr)) Queue.Add(m);
+        }
+
+        /// <summary>A value went into a text the game fills piece by piece (SetVar). The whole text is not set again
+        /// then, so the box is measured once more with the value in it ("Required: Perception 128, Fist Technique 60"
+        /// shrank by itself beside a large "Owned: 0"). Boxes tied by a rule's "group" are measured together, so the
+        /// group also grows back when the long value is gone.</summary>
+        public static void Refill(GTextField box, string name, string value)
+        {
+            if (!_on || box == null || !Known.TryGetValue(box.Pointer, out var m)) return;
+            if (m.Vars == null) m.Vars = new Dictionary<string, string>(StringComparer.Ordinal);
+            name = name ?? "";
+            if (m.Vars.TryGetValue(name, out var old) && old == value) return;
+            m.Vars[name] = value;
+            if (Queued.Add(box.Pointer)) Queue.Add(m);
+            if (m.Key == null || !m.Key.StartsWith("group:", StringComparison.Ordinal) || !Groups.TryGetValue(m.Key, out var g)) return;
+            foreach (var x in g.Members)
+            {
+                try { if (x != m && !Gone(x.Box) && Queued.Add(x.Box.Pointer)) Queue.Add(x); }
+                catch { }
+            }
         }
 
         static string KeyOf(Member m)

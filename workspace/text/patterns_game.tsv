@@ -108,7 +108,9 @@ LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
 道具不足(.+)	Not enough items: {{1}}
 # The art kinds a weapon fits, glued by the game from one-character words ("拳掌指" on a pair of gloves): each by itself.
 ([刀剑棍拳掌指鞭腿音]{2,9})	{{1/}}
-# What a manual asks of the reader, glued by the game from the kind of art and a level ("棍法60 "), one or more.
-(内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音)(\d+)	{{1}} $2
-(内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音)(\d+)	{{1}} $2, {{3}} $4
-(内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音)(\d+)	{{1}} $2, {{3}} $4, {{5}} $6
+# What a manual asks of the reader, glued by the game from the kind of art or an attribute and a level
+# ("棍法60 ", "感知128 拳法60 "), one or more. The space at the end is the game's; with it in the pattern the text
+# is not first tried against 感知(.+) of the code patterns, which wrote a false line into untranslated.tsv.
+(内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) ?	{{1}} $2
+(内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) ?	{{1}} $2, {{3}} $4
+(内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) ?	{{1}} $2, {{3}} $4, {{5}} $6
