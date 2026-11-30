@@ -8,6 +8,7 @@ feature puts in place of the game's texture of that name. Neither folder is in g
 
 A plaque is a board with a frame and a flat panel: the letters are taken out by giving every letter
 pixel the colour of the panel in its row, and the English is set in the letters' own colour.
+A sign inside a full-screen story picture (SCENES) is done by scene(): see there.
 """
 import argparse
 import json
@@ -544,6 +545,124 @@ def board(name, wordings):
     return im, best[2]
 
 
+# Story pictures (full-screen paintings) with a sign in them: texture name -> list of (English, the four corners of
+# the part of the panel that holds the letters, clear of the frame and of the grey washes beside them: top left, top
+# right, bottom right, bottom left). The brush letters are taken out by filling with the clean paper around them and
+# the English is set in their ink, lying the way the panel lies. These pictures fill the screen, so a letter is as
+# large on a 1920x1080 screen as it is in the picture.
+SCENES = {
+    # the gate of Linzhou with the bounty notices flying past (the notices are handwriting and stay)
+    "CGxuanshang": [("Linzhou", ((770, 314), (916, 303), (916, 358), (770, 378)))],
+}
+SCENE_INK = 105       # darker than this (mean of red, green, blue) is ink
+SCENE_REACH = 8       # how far past the given corners a stroke's tip is followed
+
+
+def grain(rgb, box, paper, near=(520, 320), step=4):
+    """The fine texture of the painting's paper: what the flattest window of the box's size near the box, about as
+    light as `paper`, has on top of its own blurred self. Same size as the box, three colours."""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    X0, Y0 = max(0, x0 - near[0]), max(0, y0 - near[1])
+    X1, Y1 = min(rgb.shape[1], x1 + near[0]), min(rgb.shape[0], y1 + near[1])
+    lum = rgb[Y0:Y1, X0:X1].astype(np.float64).mean(axis=2)
+    total = lambda v: np.pad(v, ((1, 0), (1, 0))).cumsum(axis=0).cumsum(axis=1)
+    s1, s2 = total(lum), total(lum * lum)
+    win = lambda t: (t[h:, w:] - t[:-h, w:] - t[h:, :-w] + t[:-h, :-w])[::step, ::step] / (w * h)
+    mean, sq = win(s1), win(s2)
+    cost = (sq - mean * mean) + (mean - paper) ** 2
+    j, i = np.unravel_index(int(np.argmin(cost)), cost.shape)
+    donor = rgb[Y0 + j * step:Y0 + j * step + h, X0 + i * step:X0 + i * step + w].astype(np.float32)
+    soft = np.asarray(Image.fromarray(donor.astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)), np.float32)
+    grain.last = (X0 + i * step, Y0 + j * step)
+    return donor - soft
+
+
+def scene(name):
+    """A sign in a story picture. Returns the part of the picture round the signs, before and after."""
+    im = Image.open(SRC / f"{name}.png").convert("RGBA")
+    a = np.array(im)
+    out = a.copy()
+    caps, used, xs_, ys_ = [], [], [], []
+    for english, quad in SCENES[name]:
+        (tlx, tly), (trx, try_), (brx, bry), (blx, bly) = quad
+        pad = 14
+        x0, y0 = min(tlx, blx) - pad, min(tly, try_) - pad
+        x1, y1 = max(trx, brx) + pad, max(bly, bry) + pad
+        xs_ += [x0, x1]; ys_ += [y0, y1]
+        sub = a[y0:y1, x0:x1, :3].astype(np.float32)
+        mask = Image.new("L", (x1 - x0, y1 - y0), 0)
+        ImageDraw.Draw(mask).polygon([(x - x0, y - y0) for x, y in quad], fill=255)
+        panel = np.array(mask) > 0
+        lum = sub.mean(axis=2)
+        wider = lambda m, n: np.array(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(n))) > 0
+        # the letters: the ink in the panel, and the tips of strokes that reach a little past it
+        dark = (lum < SCENE_INK) & wider(panel, 2 * SCENE_REACH + 1)
+        letters = dark & panel
+        if letters.sum() < 20:
+            raise ValueError(f"{name}: no letters found")
+        while True:
+            more = wider(letters, 3) & dark
+            if more.sum() == letters.sum():
+                break
+            letters = more
+        # the soft rim of a brush stroke is wider than the stroke's dark middle
+        grown = wider(letters, 9) & wider(panel, 2 * SCENE_REACH + 1)
+        # the clean paper: what is left of the panel, without the shades of a wash or of a stroke's rim
+        clean = panel & ~grown
+        clean &= lum > float(np.median(lum[clean])) - 20
+        paper = float(np.median(lum[clean]))
+        ground = diffuse(sub, clean, rounds=(3, 6, 12, 24))
+        # the paper's grain is taken from the flattest piece of clean paper of the box's size near the sign
+        patch = np.clip(ground + grain(a[..., :3], (x0, y0, x1, y1), paper), 0, 255).astype(np.uint8)
+        region = out[y0:y1, x0:x1, :3]
+        # no hard edge where the new paper meets a wash
+        soft = np.asarray(Image.fromarray((grown * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5)), np.float32)[..., None] / 255.0
+        region[:] = np.clip(sub * (1 - soft) + patch * soft, 0, 255).astype(np.uint8)
+        ink = np.median(sub[letters & (lum <= np.percentile(lum[letters], 50))], axis=0)
+        # the line: along the middle of the panel, as long as the panel's middle and as high as its sides allow
+        lx, ly = (tlx + blx) / 2, (tly + bly) / 2
+        rx, ry = (trx + brx) / 2, (try_ + bry) / 2
+        length = float(np.hypot(rx - lx, ry - ly))
+        turn = float(np.degrees(np.arctan2(ly - ry, rx - lx)))          # anticlockwise
+        avail_w = length
+        avail_h = min(bly - tly, bry - try_) * 0.80
+        words = english.upper()
+
+        def fit(squeeze):
+            size = int(avail_h * SS * 1.8)
+            while True:
+                f = font(size, 800)
+                cap = f.getbbox("H")[3] - f.getbbox("H")[1]
+                tw = f.getbbox(words)[2] - f.getbbox(words)[0]
+                if (tw * squeeze <= avail_w * SS and cap <= avail_h * SS) or size <= 7 * SS:
+                    return f, cap, tw
+                size -= SS // 2
+
+        f, cap, tw = fit(SQUEEZE)                 # a sign painter narrows the letters a little to make them larger
+        bb = f.getbbox(words)
+        top = f.getbbox("H")[1]
+        layer = Image.new("RGBA", (tw + 8 * SS, cap + 8 * SS), (0, 0, 0, 0))
+        ImageDraw.Draw(layer).text((4 * SS - bb[0], 4 * SS - top), words, font=f, fill=tuple(int(c) for c in ink) + (235,))
+        narrow = min(1.0, avail_w * SS / max(1, tw))
+        layer = layer.resize((max(1, int(layer.width * narrow)), layer.height), Image.LANCZOS)
+        side = int(max(layer.size) * 1.2) // SS * SS
+        sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+        sq.alpha_composite(layer, ((side - layer.width) // 2, (side - layer.height) // 2))
+        sq = sq.rotate(turn, resample=Image.BICUBIC).resize((side // SS, side // SS), Image.LANCZOS)
+        sq = sq.filter(ImageFilter.GaussianBlur(0.5))          # ink on paper has no hard edge
+        res = Image.fromarray(out, "RGBA")
+        cx, cy = (lx + rx) / 2, (ly + ry) / 2
+        res.alpha_composite(sq, (int(round(cx - sq.width / 2)), int(round(cy - sq.height / 2))))
+        out = np.array(res)
+        out[..., 3] = a[..., 3]
+        caps.append(cap / SS); used.append(english)
+    scene.last = (im.width, im.height, used, caps)
+    box = (max(0, min(xs_) - 110), max(0, min(ys_) - 70), min(im.width, max(xs_) + 110), min(im.height, max(ys_) + 70))
+    after = Image.fromarray(out, "RGBA")
+    return im.crop(box), after.crop(box), after
+
+
 def export(names):
     """Write the game's own pictures of these texture names to base_ref/art/signs (found through the texture scan)."""
     import UnityPy
@@ -623,6 +742,17 @@ def main(argv=None):
         pairs.append((name, before, after))
         w, h, used, cap = board.last
         print(f"{name:24} {w}x{h} {used!r}: capitals {cap:.0f} px, in the game {cap * GAME:.1f} px{'  SMALL' if cap * GAME < READABLE else ''}")
+    for name in SCENES:
+        if (only and name not in only) or args.other:
+            continue
+        try:
+            before, after, whole = scene(name)
+        except Exception as e:
+            print("skipped", name, e); continue
+        whole.convert("RGB").save(OUT / f"{name}.png", optimize=True)
+        pairs.append((name, before, after))
+        w, h, used, caps = scene.last
+        print(f"{name:24} {w}x{h} {used!r}: capitals {', '.join(f'{c:.0f}' for c in caps)} px, fills the screen")
     print(len(pairs), "signs written to", OUT)
     if args.sheet and pairs:
         cw = max(p[1].width for p in pairs) * 2 + 40

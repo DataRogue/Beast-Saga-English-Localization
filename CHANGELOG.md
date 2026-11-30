@@ -298,16 +298,23 @@ First complete pass, for game version 1.16.
   context. No line was reworded to get it through. Every line was reviewed (8 real fixes). 106 rows
   are in `strings_run_7_filter_retry.tsv`; one line was already in the stage 6 file and keeps that
   English. `tools/check_coverage.py` now finds no text without English.
+- Pictures (2026-11-30), 41 in all: the title logo keeps its brush characters and has "BEAST SAGA"
+  set beneath them (title screen, settings, end of the credits; Simplified and Traditional); six
+  trigram names on the martial arts page read Qian, Dui, Li, Zhen, Kan and Xun (the other two are
+  hidden behind the figure in the game's own picture); the plaque on the gate in the story picture
+  `CGxuanshang` reads LINZHOU. Seen in the game: title screen, settings, martial arts page. Not
+  seen: the credits and the story picture. `docs/ART_REVIEW.md` has what was found about the
+  opening film's subtitles.
 - Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
   needs two English ones (the Equip button and the Equipment tab).
 
 Known gaps:
-- Pictures with Chinese painted in that are not redrawn: the title logo, the trigram names on the
-  martial arts page, and on the maps the emblems, couplets and calligraphy named under round 19
-  (the maps' signs were found by texture name; a sign with an unusual name can have been missed).
-  The opening film's subtitles.
+- Pictures with Chinese painted in that are not redrawn: on the maps the emblems, couplets and
+  calligraphy named under round 19 (the maps' signs were found by texture name; a sign with an
+  unusual name can have been missed), the bounty notices flying through the story picture of the
+  Linzhou gate, and the opening film's 16 subtitle lines, which are part of the video.
 - Seven batches (735 lines of game data and recipe names) were translated but have no saved review.
 - In the game the check went as far as the first talk in the village, and one battle started from a
   dev command (skill panel, skill bar and tooltip, aiming hint, auto battle, battle log, win and defeat).

@@ -16,6 +16,11 @@ What is drawn:
   - The tags on the martial arts page: Martial Arts, Grand Circulation, Minor Circulation.
   - The two help pages (fishing, catching gu insects): the Chinese notes are taken out of the picture and
     English ones are drawn in their place.
+  - The title logo (title screen, settings, credits; Simplified and Traditional): the brush characters stay, the
+    game's English name is set beneath them.
+  - The trigram names round the figure of the martial arts page: Qian, Dui, Li, Zhen, Kan, Xun.
+
+    python tools/build_art.py --sheet staged/art_review     also writes before/after sheets of the last two
 """
 import argparse
 import json
@@ -135,10 +140,39 @@ HELP_PAGES = {
 }
 
 
+# The title logo: the brush characters stay as they are and the game's English name goes beneath the first two of
+# them, where the picture is empty (the tail of the last character fills the room beneath the other two). Measures
+# are for the 984 px wide picture; the small one of the settings screen is the same picture at 0.47 and gets the
+# same line at 0.47.
+LOGO_WORDS = "BEAST SAGA"
+LOGO_SIZE = 68                # text size; capitals are 0.64 of it
+LOGO_TRACK = 0.14             # air between the letters, in text sizes
+LOGO_MID, LOGO_TOP = 270, 340  # middle of the line, top of its capitals
+LOGOS = [("Login", "lyx4g26"), ("Login", "lyx4g27"), ("CurtainCall", "snup2"), ("CurtainCall", "snup3"),
+         ("Options", "x61pe")]
+
+# The trigram names round the figure of the martial arts page (KungFu, one picture, shown at 1.2). Six of the eight
+# can be seen: Gen and Kun are behind the figure, and so is half of Xun, which the game draws faint. The names are
+# the ones of the text tables (the pinyin). Each entry: name, boxes of the character in the picture as the atlas
+# holds it (a fifth number: only pixels fainter than this are taken out, where the figure lies over the character),
+# middle of the English, its turn in degrees clockwise. The names face outwards as the characters do, but the one
+# in the lower half is turned to be read, not upside down.
+TRIGRAM_SIZE = 17             # one size for all
+TRIGRAMS = [
+    ("Qian", [(113, 0, 138, 23)], (125.5, 10.5), 0),
+    ("Dui", [(33, 32, 59, 59)], (46.5, 46.5), -45),
+    ("Li", [(0, 113, 24, 137)], (11.0, 125.0), -90),
+    ("Zhen", [(30, 192, 59, 219)], (45.5, 204.5), 45),
+    ("Kan", [(229, 113, 251, 136)], (240.0, 122.0), 90),
+    ("Xun", [(202, 30, 221, 42, 140), (214, 42, 221, 45, 110)], (216.5, 33.5), 45),
+]
+
+
 class Art:
     def __init__(self, src, out, font):
         self.src, self.out, self.font_path = Path(src), Path(out), str(font)
         self.atlases, self.tables, self.fonts = {}, {}, {}
+        self.notes = []
 
     def font(self, size, weight=700):
         key = (size, weight)
@@ -514,6 +548,115 @@ class Art:
             table = self.plate(table, centre, 48, word, GAMBLE_SIZE // 2)
         yield row, table
 
+    # ---- title logo ----------------------------------------------------------------------------
+
+    def logo(self, pkg, item):
+        """The logo with the English name beneath its first two characters, in the logo's own two colours."""
+        row, src = self.sprite(pkg, item)
+        k = src.width / 984
+        a = np.asarray(src)
+        solid, lum = a[..., 3] > 250, a[..., :3].astype(np.int32).sum(axis=2)
+        cream = tuple(int(v) for v in np.median(a[solid & (lum > 600)][:, :3], axis=0)) + (255,)
+        ink = tuple(int(v) for v in np.median(a[solid & (lum < 150)][:, :3], axis=0)) + (255,)
+        s = SS
+        size = LOGO_SIZE * k * s
+        f = self.font(round(size), 700)
+        # letter by letter: the font's own kerning, and a little air
+        spots, x = [], 0.0
+        for i, ch in enumerate(LOGO_WORDS):
+            spots.append(x)
+            nxt = LOGO_WORDS[i + 1:i + 2]
+            x += f.getlength(ch + nxt) - f.getlength(nxt) + (LOGO_TRACK * size if nxt else 0)
+        left = LOGO_MID * k * s - x / 2
+        top = LOGO_TOP * k * s - f.getbbox("H")[1]
+        edge = max(1, round(2.6 * k * s))           # the dark edge of the brush characters, about as wide
+        layer = Image.new("RGBA", (src.width * s, src.height * s), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        for fill, stroke in ((ink, edge), (cream, 0)):
+            for ch, dx in zip(LOGO_WORDS, spots):
+                d.text((left + dx, top), ch, font=f, fill=fill, stroke_width=stroke, stroke_fill=fill)
+        layer = layer.resize(src.size, Image.LANCZOS)
+        box = layer.getbbox()
+        over = int(((np.asarray(layer)[..., 3] > 40) & (a[..., 3] > 40)).sum())
+        cap = (f.getbbox("H")[3] - f.getbbox("H")[1]) / s
+        self.notes.append(f"logo {pkg}/{row['id']} {src.width}x{src.height}: '{LOGO_WORDS}' text size {LOGO_SIZE * k:.1f}, "
+                          f"capitals {cap:.1f} px, box {box}, {over} px over the brush characters")
+        out = src.copy()
+        out.alpha_composite(layer)
+        return row, out
+
+    # ---- trigram names -------------------------------------------------------------------------
+
+    def trigrams(self):
+        """The figure of the martial arts page with the trigram names in English."""
+        row, src = self.sprite("KungFu", "UI_Item")
+        ox, oy = row.get("off") or (0, 0)
+        a = np.array(src)
+        grey = tuple(int(v) for v in np.median(a[a[..., 3] > 250][:, :3], axis=0))
+        names = Image.new("RGBA", src.size, (0, 0, 0, 0))
+        f = self.font(TRIGRAM_SIZE * SS, 700)
+        for name, boxes, (mx, my), turn in TRIGRAMS:
+            strength = 0
+            for box in boxes:
+                x0, y0, x1, y1 = (box[0] + ox, box[1] + oy, box[2] + ox, box[3] + oy)
+                part = a[y0:y1, x0:x1, 3]
+                gone = part < box[4] if len(box) > 4 else part > 0
+                strength = max(strength, int(part[gone].max()) if gone.any() else 0)
+                part[gone] = 0
+            l, t, r, b = f.getbbox(name)
+            pad = 2 * SS
+            lab = Image.new("RGBA", (r - l + 2 * pad, b - t + 2 * pad), (0, 0, 0, 0))
+            # a faint character gets a faint name
+            ImageDraw.Draw(lab).text((pad - l, pad - t), name, font=f, fill=grey + (strength,))
+            # the middle of the label is the middle of its capitals' height, so all names sit on one ring
+            capbox = f.getbbox("H")
+            cy = pad - t + (capbox[1] + capbox[3]) / 2
+            side = int(2 * max(lab.width, lab.height))
+            sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+            sq.alpha_composite(lab, (round(side / 2 - lab.width / 2), round(side / 2 - cy)))
+            sq = sq.rotate(-turn, resample=Image.BICUBIC)
+            sq = sq.resize((side // SS, side // SS), Image.LANCZOS)
+            names.alpha_composite(sq, (round(mx + ox - sq.width / 2), round(my + oy - sq.height / 2)))
+        out = Image.alpha_composite(names, Image.fromarray(a, "RGBA"))     # the figure lies over the names
+        cap = self.cap_height(TRIGRAM_SIZE, 700)
+        self.notes.append(f"trigram names KungFu/{row['id']} {src.width}x{src.height}: text size {TRIGRAM_SIZE}, capitals "
+                          f"{cap:.1f} px in the picture, {cap * 1.2:.1f} px on a 1920x1080 screen (the page shows it at 1.2)")
+        return row, out
+
+    # ---- before and after ----------------------------------------------------------------------
+
+    def sheet(self, path, rows, grounds, zoom=1):
+        """The game's picture and ours side by side: the game's on the first ground, ours on every ground."""
+        cells = []
+        for pkg, item in rows:
+            row, before = self.sprite(pkg, item)
+            after = Image.open(self.out / "fgui" / pkg / f"{row['id']}.png").convert("RGBA")
+            line = []
+            for img, ground in [(before, grounds[0])] + [(after, g) for g in grounds]:
+                cell = Image.new("RGBA", img.size, ground + (255,))
+                cell.alpha_composite(img)
+                line.append(cell.resize((img.width * zoom, img.height * zoom), Image.LANCZOS) if zoom != 1 else cell)
+            cells.append(line)
+        gap = 8
+        w = max(sum(c.width + gap for c in line) for line in cells) + gap
+        h = sum(line[0].height + gap for line in cells) + gap
+        page = Image.new("RGB", (w, h), (30, 30, 30))
+        y = gap
+        for line in cells:
+            x = gap
+            for c in line:
+                page.paste(c.convert("RGB"), (x, y))
+                x += c.width + gap
+            y += line[0].height + gap
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        page.save(path, quality=92)
+        return path
+
+    def sheets(self, folder):
+        folder = Path(folder)
+        return [self.sheet(folder / "logo_before_after.jpg", LOGOS, [(58, 62, 84), (196, 186, 164)]),
+                self.sheet(folder / "trigrams_before_after.jpg", [("KungFu", "UI_Item")], [(214, 203, 180), (128, 128, 128)], zoom=3)]
+
     # ---- all -----------------------------------------------------------------------------------
 
     def build(self):
@@ -533,6 +676,11 @@ class Art:
             self.save(self.help_page(name, ops), "textures", f"{name}.png"); n += 1
         for row, img in self.gamble():
             self.save(img, "fgui", "Gamble", f"{row['id']}.png"); n += 1
+        for pkg, item in LOGOS:
+            row, img = self.logo(pkg, item)
+            self.save(img, "fgui", pkg, f"{row['id']}.png"); n += 1
+        row, img = self.trigrams()
+        self.save(img, "fgui", "KungFu", f"{row['id']}.png"); n += 1
         return n
 
 
@@ -541,9 +689,16 @@ def main(argv=None):
     ap.add_argument("--src", default=REPO / "base_ref" / "art")
     ap.add_argument("--out", default=REPO / "workspace" / "art")
     ap.add_argument("--font", default=REPO / "workspace" / "fonts" / "Alegreya.ttf")
+    ap.add_argument("--sheet", default="", help="folder for the before/after sheets of the logo and the trigram names")
     a = ap.parse_args(argv)
-    n = Art(a.src, a.out, a.font).build()
+    art = Art(a.src, a.out, a.font)
+    n = art.build()
+    for note in art.notes:
+        print(note)
     print(f"{n} pictures -> {a.out}")
+    if a.sheet:
+        for p in art.sheets(REPO / a.sheet):
+            print("sheet", p)
     return 0
 
 
