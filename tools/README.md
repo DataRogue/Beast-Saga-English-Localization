@@ -148,6 +148,10 @@ puts a quest and one of its steps into the tracker at the left edge (names and s
 not appear in the quest log's list; `uiset <Mission/ChapterContent> > title =    <Chinese step>` sends a text
 through the same path as a step of the log. A text with `[var=...]` in the game's data reaches the screen with
 the number already in it, so its row never matches: it needs a line in `workspace/text/patterns_game.tsv`.
+The tracker only takes up a quest switched on from code after the quest log was opened and closed once
+(`call OpenUIManager OpenMission true false`, then `call OpenUIManager EscQuitPanel`). The longest steps of the game
+are steps 8 to 13 of `b拨云见日` (step 12 has 404 letters). The rule field `listHeight` lets the tracker's list grow
+with its quests (round 23); `uikids MainBottom/MissionPanel>` prints its height.
 
 Longest texts (round 17): `lua AwardItem('书_小说第三章真', 1)` (a book page of 7,099 letters), `'失踪案件卷宗'` (case
 file), `'6瘅熄映红'` (longest item description), `lua AwardEquip('7无限拳套', 1)` (gloves that fit three art kinds),

@@ -590,7 +590,7 @@
     },
     {
       "path": "<MainBottom/MissionItem> > title",
-      "insetLeft": 30,
+      "insetLeft": 30, "listHeight": 540,
       "note": "A quest in the tracker at the left edge: the round badge (Main, Side, Misc, Char) lies over the first 26 px of the box, and an English quest name that fills a line began under it (\"Slaying the Bandit Chief ...\" read \"aying\"). The text starts right of the badge"
     },
     {

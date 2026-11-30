@@ -20,6 +20,8 @@ namespace BeastSagaEN
     /// "whenText" only when that is exactly the text on its way in (one Chinese word, two English ones).
     /// "find" and "put" change one piece inside whatever text comes (a separator the game glues in itself).
     /// "parentHeight": the height of the panel the box lies in (a scroll area around one text).
+    /// "listHeight": the list the box's item lies in may grow to this height when its items need more
+    /// than the height it was made with (the quest tracker, whose English steps are longer).
     /// "endBefore": names of boxes beside this one; while one of them shows, the box (which needs a "width")
     /// ends left of it (round tags that lie over the right end of a name).
     /// </summary>
@@ -44,6 +46,7 @@ namespace BeastSagaEN
             public string find { get; set; }        // a piece of the text on its way in ...
             public string put { get; set; }         // ... and what stands there instead
             public float? parentHeight { get; set; } // the height of the panel the box lies in (a scroll area that shows too few lines)
+            public float? listHeight { get; set; }  // the list around the box's item grows with its items, up to this height
             public string[] endBefore { get; set; } // while one of these boxes beside it shows, the box ends left of it
             public string group { get; set; }       // boxes whose rules carry the same word share one text size (SizeMatch)
             public string note { get; set; }
@@ -100,8 +103,69 @@ namespace BeastSagaEN
             plugin.AddComponent<LayoutTick>();
         }
 
+        // Lists with "listHeight": the game fills their items piece by piece and adds and removes items at
+        // any time, so the few lists that have the rule are measured at the end of every frame.
+        sealed class Grown { public GList list; public GComponent panel; public float made; public float most; }
+        static readonly Dictionary<IntPtr, Grown> Growing = new Dictionary<IntPtr, Grown>();
+        static readonly List<IntPtr> Gone = new List<IntPtr>();
+
+        // The game sets an item's text before it puts the item into its list, so the list is looked for at
+        // the end of the frame, and for a few frames more.
+        sealed class Asked { public GTextField box; public float most; public int tries; }
+        static readonly Dictionary<IntPtr, Asked> Asking = new Dictionary<IntPtr, Asked>();
+
+        static void FindLists()
+        {
+            foreach (var kv in Asking)
+            {
+                var a = kv.Value;
+                try
+                {
+                    if (a.box == null || a.box.isDisposed || ++a.tries > 60) { Gone.Add(kv.Key); continue; }
+                    var item = a.box.parent;
+                    if (item == null || item.parent == null) continue;
+                    var list = item.parent.TryCast<GList>();
+                    if (list != null && !Growing.ContainsKey(list.Pointer))
+                    {
+                        var panel = list.parent;
+                        bool same = panel != null && Math.Abs(panel.height - list.height) < 1f;
+                        Growing[list.Pointer] = new Grown { list = list, panel = same ? panel : null, made = list.height, most = a.most };
+                    }
+                    Gone.Add(kv.Key);
+                }
+                catch (Exception) { Gone.Add(kv.Key); }
+            }
+            if (Gone.Count > 0) { foreach (var k in Gone) Asking.Remove(k); Gone.Clear(); }
+        }
+
+        static void Grow()
+        {
+            foreach (var kv in Growing)
+            {
+                var g = kv.Value;
+                try
+                {
+                    if (g.list == null || g.list.isDisposed) { Gone.Add(kv.Key); continue; }
+                    int n = g.list.numChildren;
+                    float need = 0;
+                    for (int i = 0; i < n; i++) need += g.list.GetChildAt(i).height;
+                    if (n > 1) need += (n - 1) * g.list.lineGap;
+                    float want = Math.Min(g.most, Math.Max(g.made, (float)Math.Ceiling(need)));
+                    if (Math.Abs(g.list.height - want) > 0.5f)
+                    {
+                        g.list.SetSize(g.list.width, want);
+                        if (g.panel != null && !g.panel.isDisposed) g.panel.SetSize(g.panel.width, want);
+                    }
+                }
+                catch (Exception) { Gone.Add(kv.Key); }
+            }
+            if (Gone.Count > 0) { foreach (var k in Gone) Growing.Remove(k); Gone.Clear(); }
+        }
+
         internal static void Flush()
         {
+            if (Asking.Count > 0) FindLists();
+            if (Growing.Count > 0) Grow();
             if (Later.Count == 0) return;
             var items = new List<KeyValuePair<GTextField, Rule>>(Later.Values);
             Later.Clear();
@@ -236,6 +300,7 @@ namespace BeastSagaEN
             }
             if (r.parentHeight.HasValue && box.parent != null && Math.Abs(box.parent.height - r.parentHeight.Value) > 0.5f)
                 box.parent.SetSize(box.parent.width, r.parentHeight.Value);
+            if (r.listHeight.HasValue) Asking[box.Pointer] = new Asked { box = box, most = r.listHeight.Value };
             if (r.endBefore != null && r.endBefore.Length > 0)
             {
                 EndBefore(box, r);
