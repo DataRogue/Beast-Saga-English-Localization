@@ -305,6 +305,11 @@ First complete pass, for game version 1.16.
   `CGxuanshang` reads LINZHOU. Seen in the game: title screen, settings, martial arts page. Not
   seen: the credits and the story picture. `docs/ART_REVIEW.md` has what was found about the
   opening film's subtitles.
+- Opening film (2026-11-30): its sixteen Chinese lines are part of the video, so the plugin shows the
+  English of each line while the film plays, in the black bar the film leaves below its picture, as the
+  owner chose (`src/BS_UI_EN/FilmSubs.cs`, feature `film-subtitles`). It follows the playing video by
+  frame, so a line stands exactly as long as its Chinese line, and a click or Esc still skips the film.
+  The lines were translated and reviewed like the rest of the text. Seen in the game from a new game.
 - Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
@@ -314,7 +319,7 @@ Known gaps:
 - Pictures with Chinese painted in that are not redrawn: on the maps the emblems, couplets and
   calligraphy named under round 19 (the maps' signs were found by texture name; a sign with an
   unusual name can have been missed), the bounty notices flying through the story picture of the
-  Linzhou gate, and the opening film's 16 subtitle lines, which are part of the video.
+  Linzhou gate. The opening film keeps its Chinese lines in the picture; English stands below them.
 - Seven batches (735 lines of game data and recipe names) were translated but have no saved review.
 - In the game the check went as far as the first talk in the village, and one battle started from a
   dev command (skill panel, skill bar and tooltip, aiming hint, auto battle, battle log, win and defeat).
