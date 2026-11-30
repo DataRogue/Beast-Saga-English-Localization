@@ -167,6 +167,17 @@ OpenMission true false`; its list stays empty for quests switched on from code, 
 with place, size and whether they show. Layout rules: "endBefore" (names of boxes beside the box; while one shows,
 the box, which needs a "width", ends left of it), "parentHeight" (the scroll area around a text), "valign".
 
+Signs on the maps (round 19): `python tools/build_signs.py` draws the English signs into `workspace/art/textures`
+(`--sheet staged/review/x.png` adds a before/after sheet, `--only a,b`, `--export a,b` fetches more of the game's
+pictures by texture name into `base_ref/art/signs`). Three tables in the tool: `SIGNS` (framed plaques: the panel
+is found by itself, `BOXES` gives it by hand), `OTHER` (cloth, stone, boards: a rough box around the letters, turned
+or upright, options "disc", "light", "soft") and `DIAMONDS` (hanging signs rebuilt as one board). It prints the
+capitals' height of every sign at the size the maps show it (0.64) and marks those under 10.5 px. To see a sign in
+the game: `lua GoOtherMap('五子寺')`, then `sprites pai` (or `tiles pai`) lists the pictures shown with their places
+and `goto x y` puts the Player there. A town builds its shops only when the Player walks up to them, so most shop
+signs are not listed from the landing spot. Places seen: gate of Anju City (539.9 -234.5), Wuzi Temple
+(-11.6 455.8), the stone of the Kunlun Divine Cult (141 -295), the inn tag in Guanglin City (673.9 185.6).
+
 Long lines in the talk box (round 16): `conv 守宫岛其他交互点 6` is the longest line of the game (699 letters, ten
 rows), `conv 无名山庄 1615` has eight rows. The dev command `talk` prints what the `talk-scroll` feature saw last
 (letters written, heights of the line, the list and the box, the row it moved to).

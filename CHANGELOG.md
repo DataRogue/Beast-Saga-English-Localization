@@ -184,6 +184,24 @@ First complete pass, for game version 1.16.
     a long name takes two lines, as in a shop row.
   - Quest log: a quest's name in the list takes two lines (the longest came out at 9 px, now 16).
   - Dev commands `uikids <path end>` (the boxes inside a panel with place and size) and `ended`.
+- Round 19 (2026-11-29): the signs painted into the maps, in English (the owner's choice: all of them).
+  - `tools/build_signs.py` redraws 85 pictures and the plugin's art swap puts them in place of the
+    game's textures of the same name: 44 door plaques (town gates, shops, residences, ministries,
+    temple halls), 36 banners, flags, boards, stone markers and door curtains, and 5 hanging shop
+    signs. The four direction stones of the maze read N, E, S, W.
+  - The maps show these pictures at about 0.64 of their size. The tool prints the height of the
+    capitals at that size for every sign and takes the first wording of a list that reaches
+    10.5 px: the full name where it fits ("Scripture Pavilion"), the short one on the small plaques
+    ("Mastiff" for Mastiff Residence, "Revenue" for the Ministry of Revenue).
+  - Words on upright banners and stones are turned to read downwards. The hanging signs with one
+    character per diamond could not hold a readable word: one long board in the diamonds' colours
+    hangs in their place ("INN", "CLOTH", "GENERAL STORE").
+  - Left as they are: emblems of one character (the flags and the wall discs of Requital Manor,
+    the martial school and the temple), couplets and calligraphy on walls and scrolls, notices
+    (their writing is scribble but for a 9 px heading), the stable's post (two characters of 12 px),
+    a curved kitchen plaque, and the painted scene with the gate of Linzhou.
+  - Dev commands `sprites <part>` and `tiles <part>` (where on the map a picture of that texture name
+    is shown), `goto x y`; `call` lists the signatures of a method when the arguments do not fit.
 - Layout: 105 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
@@ -193,8 +211,9 @@ Known gaps:
 - 106 story lines (scenes s1316 to s1318) are still Chinese; `tools/check_coverage.py` lists them and
   nothing else.
 - Pictures with Chinese painted in that are not redrawn: the title logo, the trigram names on the
-  martial arts page, and whatever the maps carry
-  (about 15,000 textures are not reviewed). The opening film's subtitles.
+  martial arts page, and on the maps the emblems, couplets and calligraphy named under round 19
+  (the maps' signs were found by texture name; a sign with an unusual name can have been missed).
+  The opening film's subtitles.
 - Seven batches (735 lines of game data and recipe names) were translated but have no saved review.
 - In the game the check went as far as the first talk in the village, and one battle started from a
   dev command (skill panel, skill bar and tooltip, aiming hint, auto battle, battle log, win and defeat).

@@ -196,6 +196,65 @@ namespace BeastSagaEN
                     Say("open gu [n] | open gamble [coins] | open beetle [n]");
                     return;
                 }
+                case "sprites":
+                {
+                    // Pictures shown on the map whose texture name holds the given part, with the place of each:
+                    // finds the signs a swapped texture is on. `goto x y` then puts the Player there.
+                    int n = 0;
+                    var once = new System.Collections.Generic.HashSet<string>();
+                    foreach (var sr in Resources.FindObjectsOfTypeAll<SpriteRenderer>())
+                    {
+                        if (sr == null || sr.sprite == null || sr.sprite.texture == null || !sr.gameObject.activeInHierarchy) continue;
+                        var tn = sr.sprite.texture.name;
+                        if (tn == null || tn.IndexOf(arg.Trim(), StringComparison.OrdinalIgnoreCase) < 0) continue;
+                        if (!once.Add(tn)) continue;        // each picture once, at the first place it is shown
+                        if (++n > 600) continue;
+                        var at = sr.transform.position; var sc = sr.transform.lossyScale;
+                        Say(tn + " at " + at.x.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " " + at.y.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " scale " + sc.x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " on " + sr.gameObject.name);
+                    }
+                    Say(n + " found");
+                    return;
+                }
+                case "tiles":
+                {
+                    // The same for pictures that are tiles of a tile map (most signs of the towns are): each picture
+                    // whose texture name holds the part, at the first cell it is on.
+                    int n = 0;
+                    var once = new System.Collections.Generic.HashSet<string>();
+                    var inv = System.Globalization.CultureInfo.InvariantCulture;
+                    foreach (var tm in Resources.FindObjectsOfTypeAll<UnityEngine.Tilemaps.Tilemap>())
+                    {
+                        if (tm == null || !tm.gameObject.activeInHierarchy) continue;
+                        var b = tm.cellBounds;
+                        for (int z = b.zMin; z < b.zMax; z++)
+                        for (int y = b.yMin; y < b.yMax; y++)
+                        for (int x = b.xMin; x < b.xMax; x++)
+                        {
+                            var cell = new Vector3Int(x, y, z);
+                            var sp = tm.GetSprite(cell);
+                            if (sp == null || sp.texture == null) continue;
+                            var tn = sp.texture.name;
+                            if (tn == null || tn.IndexOf(arg.Trim(), StringComparison.OrdinalIgnoreCase) < 0 || !once.Add(tn)) continue;
+                            if (++n > 600) continue;
+                            var at = tm.GetCellCenterWorld(cell);
+                            Say(tn + " at " + at.x.ToString("0.0", inv) + " " + at.y.ToString("0.0", inv) + " on " + tm.gameObject.name);
+                        }
+                    }
+                    Say(n + " found");
+                    return;
+                }
+                case "goto":
+                {
+                    var p = arg.Trim().Split(' ');
+                    var player = ObjectNamed("Player");
+                    if (player == null || p.Length < 2) { Say("goto x y"); return; }
+                    var at = player.transform.position;
+                    at.x = float.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture);
+                    at.y = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture);
+                    player.transform.position = at;
+                    Say("Player now at " + at.ToString());
+                    return;
+                }
                 case "near":
                 {
                     // Puts the Player in the middle of an object's trigger (its transform is often far from it),
@@ -459,6 +518,10 @@ namespace BeastSagaEN
                 return;
             }
             Say("no method " + parts[1] + " that takes these " + raw.Length + " arguments");
+            // what it does take, and (for a method name that is not there) the names that hold the word
+            foreach (var mi in t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static))
+                if (mi.Name == parts[1])
+                    Say("  " + mi.Name + "(" + string.Join(", ", mi.GetParameters().Select(x => x.ParameterType.Name + " " + x.Name)) + ")");
         }
 
         // ---------- the screen ----------
