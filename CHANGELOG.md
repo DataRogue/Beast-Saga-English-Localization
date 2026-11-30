@@ -283,6 +283,13 @@ First complete pass, for game version 1.16.
   Perfume" (奇怪的香水 is "Strange Perfume"), the level 超高 "Ultra High" (极高 is "Extremely
   High"). 11 lines. Character names were compared with the story lines too: each name with ten or
   more lines is written one way.
+- Round 28 (2026-11-29): dialogue choices without a full stop are in sentence case ("[Say
+  nothing]", not "[Say Nothing]"), as the owner chose; about 600 were in title case and 460 in
+  sentence case, and the 520 that end in a full stop were sentences already. 455 choices changed.
+  Names, titles before a name, terms and item names keep their capitals ("[Ask on Senior Sister
+  Lynx Lingli's behalf]", "[Hand over Tianshan Snow Lotus]"). Left in title case on purpose: the
+  names of orders, poem lines and chapter titles offered as choices, the lists of sects, and the
+  system choices (Quick Save, Load Save, Retry Battle).
 - Layout: 124 rules, 31 of them from a measured fit pass over all 402 interface text boxes, the rest
   from looking at the game. A rule can give an `inset` for a title box that was made as wide as its
   button. A rule can also name the wording for its box, for a Chinese word that
