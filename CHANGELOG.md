@@ -1,34 +1,9 @@
 # Changelog
 
-## 0.1.0 (not released)
+## 0.1.1 (test build, 2026-11-30; pre-release v0.1.1 on GitHub)
 
-First complete pass, for game version 1.16.
+The fixes for the first eleven issues reported from a second machine, and one name.
 
-- Text: 101,772 translated texts in five files (names, game data, quests and interface and books, story,
-  and the texts the first scan was unsure about), plus hand-fitted menu strings and patterns for texts
-  the game puts together while it runs (levels, skill levels, attribute and weapon art tooltips,
-  item notices, key hints). The templates the game's code fills in before showing them (battle log,
-  level-up and "learned" notices, save names, requirements) become patterns of their own, made from
-  their translations by `tools/build_code_patterns.py`. The names the game takes from its code
-  (damage types, item kinds, key names, sort orders) are translated by hand.
-- Plugin: FairyGUI, Unity UI and TextMeshPro text hooks, story and data text hooks, search box hints,
-  a bundled Latin font (Alegreya), layout rules as data, and a compatibility report at every start.
-  Story lines whose highlighted names the game colours before it asks for the text (501 lines) are
-  found by their shape and keep the game's colours.
-- Pictures: 34 pictures with Chinese painted in (27 until round 10, then the two help pages, then the five of the dice table) are drawn again in English by `tools/build_art.py`
-  and put in place while the game runs (`src/BS_UI_EN/Art.cs`): the 21 tutorial hint boxes
-  (keyboard, PlayStation and Xbox), the hour dial and the large clock (clock times: 12, 2, 4 ... on the
-  dial, Midnight, 2 AM ... Noon on the large clock), and the tags on the martial arts page. The game's files are not changed.
-- Hours: the twelve old hours read as clock times (owner's choice over animal hours), in the 68
-  texts that name one (`tools/fix_hours.py`) and on both clocks: "at 7 AM", "midnight", "high noon",
-  "rest until 5 AM". An hour named as a moment is the time it starts, a quest goal gives the two
-  hours ("between 7 and 9 AM"), the twelve labels are the start too ("11 AM": the pass-time screen
-  writes "Wait until" in front of them), and the clocks show the middle of each hour, which is where
-  the game's hand points at that time.
-- Zhenlong (2026-11-30, the owner: "True Dragon should probably be named in the same style as Kunpeng"):
-  真龙, the being who sealed Kunpeng (the Dragon Emperor), is a name in pinyin without an article, in 13 texts
-  and two subtitles of the opening film (`staged/review/zhenlong30.py`). The board puzzle 珍珑棋局 reads
-  "chess puzzle" (2 texts) so that nothing else is called Zhenlong. Recorded in `glossary/rulings.tsv`.
 - Issues 1 to 11 on GitHub (2026-11-30, reported by the owner from a second machine):
   - Issue 10, a save loaded from the pause menu left the game without any interface text until a restart.
     The game unloads every open asset bundle with its assets when it loads a save; the Latin font was still
@@ -66,6 +41,36 @@ First complete pass, for game version 1.16.
     is looked at every frame.
   - Issue 1, "Reset" on the character menu was cut off while the mouse was not on it: 20 px in a box as wide
     as the button.
+- Zhenlong (2026-11-30, the owner: "True Dragon should probably be named in the same style as Kunpeng"):
+  真龙, the being who sealed Kunpeng (the Dragon Emperor), is a name in pinyin without an article, in 13 texts
+  and two subtitles of the opening film (`staged/review/zhenlong30.py`). The board puzzle 珍珑棋局 reads
+  "chess puzzle" (2 texts) so that nothing else is called Zhenlong. Recorded in `glossary/rulings.tsv`.
+
+## 0.1.0 (test build, 2026-11-30; pre-release v0.1.0 on GitHub)
+
+First complete pass, for game version 1.16.
+
+- Text: 101,772 translated texts in five files (names, game data, quests and interface and books, story,
+  and the texts the first scan was unsure about), plus hand-fitted menu strings and patterns for texts
+  the game puts together while it runs (levels, skill levels, attribute and weapon art tooltips,
+  item notices, key hints). The templates the game's code fills in before showing them (battle log,
+  level-up and "learned" notices, save names, requirements) become patterns of their own, made from
+  their translations by `tools/build_code_patterns.py`. The names the game takes from its code
+  (damage types, item kinds, key names, sort orders) are translated by hand.
+- Plugin: FairyGUI, Unity UI and TextMeshPro text hooks, story and data text hooks, search box hints,
+  a bundled Latin font (Alegreya), layout rules as data, and a compatibility report at every start.
+  Story lines whose highlighted names the game colours before it asks for the text (501 lines) are
+  found by their shape and keep the game's colours.
+- Pictures: 34 pictures with Chinese painted in (27 until round 10, then the two help pages, then the five of the dice table) are drawn again in English by `tools/build_art.py`
+  and put in place while the game runs (`src/BS_UI_EN/Art.cs`): the 21 tutorial hint boxes
+  (keyboard, PlayStation and Xbox), the hour dial and the large clock (clock times: 12, 2, 4 ... on the
+  dial, Midnight, 2 AM ... Noon on the large clock), and the tags on the martial arts page. The game's files are not changed.
+- Hours: the twelve old hours read as clock times (owner's choice over animal hours), in the 68
+  texts that name one (`tools/fix_hours.py`) and on both clocks: "at 7 AM", "midnight", "high noon",
+  "rest until 5 AM". An hour named as a moment is the time it starts, a quest goal gives the two
+  hours ("between 7 and 9 AM"), the twelve labels are the start too ("11 AM": the pass-time screen
+  writes "Wait until" in front of them), and the clocks show the middle of each hour, which is where
+  the game's hand points at that time.
 - Fixed text sizes on every screen (2026-11-30, the owner: no auto-sizing text): about 70 more places on 30
   screens where a box or a group of boxes chose its size by fitting now have one fixed size and a layout
   that holds the longest real text (measured with the font): the attributes page (titles, attack and defense
