@@ -33,6 +33,10 @@ namespace BeastSagaEN
     /// "parent": { x, y, width, height, scale } for the component the box lies in (a wider button, a larger badge).
     /// "follower": the box beside this one (by name) is put where this text ends, "gap" px behind it. The design
     /// gives a label and its number two fixed places, which fits two or three characters and no English word.
+    /// "listFit": the list that holds this box's row is made as wide as the longest text of its rows needs (the
+    /// box's x, the text, and this many px behind it), never narrower than it was. The rows and their back panels
+    /// follow the list. For a list of names the design sized for three characters (the targets of a skill).
+    /// "arrange": a named arrangement of the panel around the box, for what no field here says (Arrange.cs).
     /// "baseline": this text stands on the baseline of the text box beside it (by name); "baselineAt": on a line at
     /// this height in its parent. The game places boxes by their upper edge or their middle, so a small text beside
     /// a large one stands higher than it; one Chinese label size per row never showed that.
@@ -95,6 +99,8 @@ namespace BeastSagaEN
             public Edit[] also { get; set; }        // boxes beside the text (by "name"): a ring drawn for one character
             public string follower { get; set; }    // the box beside this one that starts where this text ends (a number after its label)
             public float? gap { get; set; }         // ... and how far behind it (6 when not given)
+            public float? listFit { get; set; }     // the list this row lies in becomes as wide as its longest text needs, plus this many px
+            public string arrange { get; set; }     // a named arrangement of the panel around the box (Arrange.cs)
             public string baseline { get; set; }    // the text box beside this one (by name) whose baseline this text stands on
             public float? baselineAt { get; set; }  // ... or the height in the parent at which its baseline stands
             public string note { get; set; }
@@ -386,6 +392,8 @@ namespace BeastSagaEN
                             float x = (float)Math.Round(box.x + Math.Min(box.textWidth, box.width) + (t.R.gap ?? 6f));
                             if (Math.Abs(k.x - x) > 0.5f) k.SetXY(x, k.y);
                         }
+                        if (t.R.listFit.HasValue) FitList(box, t.R.listFit.Value);
+                        if (t.R.arrange != null) Arrange.Run(t.R.arrange, box);
                     }
                 }
                 catch (Exception) { t.Left = 0; }
@@ -395,12 +403,58 @@ namespace BeastSagaEN
         }
         public static int Based { get; private set; }
 
+        /// <summary>The width each fitted list had before it was first fitted, so that it never gets narrower than the design.</summary>
+        static readonly Dictionary<IntPtr, float> ListBase = new Dictionary<IntPtr, float>();
+        public static int Fitted { get; private set; }
+        public static string FitLast = "";
+
+        /// <summary>"listFit": the list around this box's row as wide as the longest text of its rows.</summary>
+        static void FitList(GTextField box, float pad)
+        {
+            var row = box.parent;
+            var list = row == null || row.parent == null ? null : row.parent.TryCast<GList>();
+            if (list == null) return;
+            if (!ListBase.TryGetValue(list.Pointer, out var least))
+            {
+                if (ListBase.Count > 64) ListBase.Clear();
+                ListBase[list.Pointer] = least = list.width;
+            }
+            float need = least;
+            int n = list.numChildren;
+            for (int i = 0; i < n; i++)
+            {
+                var c = list.GetChildAt(i);
+                var comp = c == null ? null : c.TryCast<GComponent>();
+                var o = comp == null ? null : comp.GetChild(box.name);
+                var tf = o == null ? null : o.TryCast<GTextField>();
+                if (tf == null || string.IsNullOrEmpty(tf.text)) continue;
+                need = Math.Max(need, (float)Math.Ceiling(tf.x + tf.textWidth + pad));
+            }
+            if (Math.Abs(list.width - need) > 0.5f)
+            {
+                float w0 = list.width, x0 = list.x;
+                list.SetSize(need, list.height);
+                // A list tied to the right edge of its panel (a relation, or a pivot used as anchor) grows to the left,
+                // over what its rows point at (the target list in battle moved 264 px onto the fighters): the left edge stays.
+                float keep = list.pivotAsAnchor ? x0 + (need - w0) * list.pivotX : x0;
+                if (Math.Abs(list.x - keep) > 0.5f) list.x = keep;
+                Fitted++;
+                FitLast = $"width {w0:0}->{need:0}, x {x0:0}->{list.x:0}, pivot {list.pivotX:0.##} anchor {list.pivotAsAnchor}, align {list.align}";
+            }
+            for (int i = 0; i < n; i++)
+            {
+                var c = list.GetChildAt(i);
+                if (c != null && Math.Abs(c.width - need) > 0.5f) c.SetSize(need, c.height);
+            }
+        }
+
         internal static void Flush()
         {
             if (Wraps.Count > 0) SizeWraps();
             if (Trails.Count > 0) Follow();
             if (Asking.Count > 0) FindLists();
             if (Growing.Count > 0) Grow();
+            Arrange.Tick();
             if (Later.Count == 0) return;
             var items = new List<KeyValuePair<GTextField, Rule>>(Later.Values);
             Later.Clear();
@@ -627,7 +681,7 @@ namespace BeastSagaEN
             if (r.listHeight.HasValue || r.listGap.HasValue || r.listScale.HasValue || r.listX.HasValue || r.listY.HasValue)
                 Asking[box.Pointer] = new Asked { box = box, r = r };
             if (r.wrapOver.HasValue) WrapOver(box, r.wrapOver.Value);
-            if (r.follower != null || r.baseline != null || r.baselineAt.HasValue)
+            if (r.follower != null || r.baseline != null || r.baselineAt.HasValue || r.listFit.HasValue || r.arrange != null)
             {
                 Trails[box.Pointer] = new Trail { Box = box, R = r, Left = 4 };
                 Trailed[box.Pointer] = r;

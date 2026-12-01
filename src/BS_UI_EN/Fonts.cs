@@ -19,7 +19,6 @@ namespace BeastSagaEN
 
         static string _path;
         static bool _tried;
-        static AssetBundle _bundle;
         static Font _font;
         static DynamicFont _dynamic;
 
@@ -34,26 +33,12 @@ namespace BeastSagaEN
 
         static bool Ensure()
         {
-            if (_dynamic != null) return true;
+            if (_dynamic != null) return Alive(_font) || Revive();
             if (_tried || _path == null) return false;
             _tried = true;
             try
             {
-                _bundle = AssetBundle.LoadFromFile(_path);
-                if (_bundle == null) throw new InvalidOperationException("Unity would not open the font bundle");
-                Font f = null;
-                var all = _bundle.LoadAllAssets(Il2CppType.Of<Font>());
-                if (all != null)
-                    foreach (var o in all)
-                    {
-                        if (o == null) continue;
-                        f = o.TryCast<Font>();
-                        if (f != null) break;
-                    }
-                if (f == null) throw new InvalidOperationException("the bundle holds no font");
-                Describe(f);
-                if (!Usable(f)) throw new InvalidOperationException("the font loaded but gives no glyph for 'A'");
-                f.hideFlags = HideFlags.HideAndDontSave;
+                var f = LoadFont();
                 _font = f;
                 _dynamic = new DynamicFont(Alias, f);
                 FontManager.RegisterFont(_dynamic, Alias);
@@ -65,6 +50,95 @@ namespace BeastSagaEN
                 Plugin.L.LogWarning("latin-font is off: " + e.GetType().Name + ": " + e.Message);
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Opens the bundle, takes the font out and closes the bundle again, leaving the font loaded. The game
+        /// unloads every open asset bundle with its assets when a save is loaded from the pause menu; a font still
+        /// owned by an open bundle died there, and every text box that used it threw in FairyGUI
+        /// (DynamicFont.GetLineHeight), so no interface text was drawn until a restart (GitHub issue 10).
+        /// </summary>
+        static Font LoadFont()
+        {
+            var bundle = AssetBundle.LoadFromFile(_path);
+            if (bundle == null) throw new InvalidOperationException("Unity would not open the font bundle");
+            Font f = null;
+            try
+            {
+                var all = bundle.LoadAllAssets(Il2CppType.Of<Font>());
+                if (all != null)
+                    foreach (var o in all)
+                    {
+                        if (o == null) continue;
+                        f = o.TryCast<Font>();
+                        if (f != null) break;
+                    }
+            }
+            finally
+            {
+                try { bundle.Unload(false); } catch (Exception e) { Plugin.L.LogInfo("font bundle stays open: " + e.Message); }
+            }
+            if (f == null) throw new InvalidOperationException("the bundle holds no font");
+            Describe(f);
+            if (!Usable(f)) throw new InvalidOperationException("the font loaded but gives no glyph for 'A'");
+            Keep(f);
+            return f;
+        }
+
+        /// <summary>Nothing in a scene points at the font, so it must not count as unused when the game cleans up.</summary>
+        static void Keep(Font f)
+        {
+            f.hideFlags = HideFlags.HideAndDontSave;
+            try
+            {
+                var m = f.material;
+                if (m == null) return;
+                m.hideFlags = HideFlags.HideAndDontSave;
+                var t = m.mainTexture;
+                if (t != null) t.hideFlags = HideFlags.HideAndDontSave;
+            }
+            catch (Exception e) { Plugin.L.LogInfo("font material not marked: " + e.Message); }
+        }
+
+        static bool Alive(UnityEngine.Object o)
+        {
+            try { return o != null && o.m_CachedPtr != IntPtr.Zero; }
+            catch { return false; }
+        }
+
+        public static int Revived { get; private set; }
+        static float _retryAt;
+
+        /// <summary>The safety net: the font object is gone although the plugin still holds it. Load it again into the same FairyGUI font.</summary>
+        static bool Revive()
+        {
+            float now = Time.realtimeSinceStartup;
+            if (now < _retryAt) return false;
+            _retryAt = now + 3f;
+            try
+            {
+                var f = LoadFont();
+                _font = f;
+                _dynamic.nativeFont = f;
+                _dynamic.version = _dynamic.version + 1;
+                UguiOriginal.Clear();
+                Revived++;
+                Plugin.L.LogWarning("the game unloaded the Latin font; loaded it again (" + Revived + ")");
+                return true;
+            }
+            catch (Exception e)
+            {
+                Plugin.L.LogWarning("the Latin font is gone and would not load again: " + e.GetType().Name + ": " + e.Message);
+                return false;
+            }
+        }
+
+        /// <summary>For the dev command "fontkill": destroys the font object the way a game cleanup would, to test Revive.</summary>
+        public static string Kill()
+        {
+            if (_font == null) return "no font loaded";
+            UnityEngine.Object.DestroyImmediate(_font, true);
+            return "font destroyed; alive now: " + Alive(_font) + "; revived so far: " + Revived;
         }
 
         static bool Usable(Font f)

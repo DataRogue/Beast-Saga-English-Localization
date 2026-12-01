@@ -231,6 +231,20 @@ makes chunks for such lines from the chunks that show them as context, with the 
 page is seen in the game by giving its item (`lua AwardItem('书_牛大力的日记', 1)`, `'书_未寄出的信件'`, `'泛黄的日记'`),
 `call OpenUIManager OpenItemBag true false` and a click on the item.
 
+A fourth check, for sameness (GitHub issues 6 and 7): `python3 tools/qa_text.py` writes `staged/qa/report.tsv` with
+(1) check choices (`（判定：X N）`) whose English differs before "(Check: ...)" or from the plain sentence, (2) texts that
+differ only in a number and read differently, (3) a small letter after an interjection or a form of address that
+stands alone before an ellipsis at the start of a sentence; `--apply-ellipsis` writes the capitals of (3). Run it
+after any change to the tables; it should report 0, 1 (one long line kept on purpose) and 0.
+
+Dev commands added with the issue work: `uiprop <path end of a panel> | <child or .> | x= y= w= h= rot= pivot=a:b
+scale= vis=` tries a layout on what is on screen before it becomes a rule or code; `convs <part of a title or an
+id>` lists conversations, and `conv <title> <entry>` then `continue` plays one from an entry (a line over a
+full-screen picture: start at the entry whose sequence shows the picture); `fit`, `arranged`, `font` and
+`fontkill` report on listFit, on Arrange.cs and on the Latin font. A save is loaded from the pause menu with
+`key ESC`, a click on Load Game (958,483), on a save, and `uiclick SurePanel<SaveData/PopUp> > Sure<Common/EmptyBtn3>`:
+the one way to see what a load does to the mod (issue 10).
+
 Three more checks of the English tables, all without the game (rounds 21, 24, 25):
 `python3 tools/audit_names.py [n]` lists names that longer lines write differently,
 `python3 tools/lint_text.py [--list <kind>]` looks for leftovers (Chinese letters and punctuation, broken tags and

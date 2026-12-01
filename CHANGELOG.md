@@ -29,6 +29,43 @@ First complete pass, for game version 1.16.
   真龙, the being who sealed Kunpeng (the Dragon Emperor), is a name in pinyin without an article, in 13 texts
   and two subtitles of the opening film (`staged/review/zhenlong30.py`). The board puzzle 珍珑棋局 reads
   "chess puzzle" (2 texts) so that nothing else is called Zhenlong. Recorded in `glossary/rulings.tsv`.
+- Issues 1 to 11 on GitHub (2026-11-30, reported by the owner from a second machine):
+  - Issue 10, a save loaded from the pause menu left the game without any interface text until a restart.
+    The game unloads every open asset bundle with its assets when it loads a save; the Latin font was still
+    owned by the mod's open font bundle and died there, and every text box that used it threw in FairyGUI
+    (`DynamicFont.GetLineHeight`). `Fonts.cs` now takes the font out and closes the bundle at once, marks the
+    font's material and texture as kept, and loads the font again into the same FairyGUI font if it is ever
+    found dead (dev commands `fontkill`, `font`). "Continue" on the title screen never took this path, which
+    is why it was not seen before.
+  - Issue 11, quest log: every step that has an explanation under it stayed Chinese (the step and the
+    explanation are one text with a line break and tags). Two patterns in `patterns_game.tsv`.
+  - Issue 8, a spoken line while a full-screen picture is up stayed Chinese: there the game glues the
+    speaker's name, a colon and the line into one text before it asks for the language. One pattern, last in
+    the file ("Wolf Jiusi: (Last night... )").
+  - Issue 9, "Knight-Errant should translate to Xia": the kind of person 侠客 / 侠士 / 侠者 / 游侠 is "Xia",
+    with a capital, the same for one and for many, in 80 texts and the names of 15 nameless speakers
+    (`staged/review/xia31.py`; was knight-errant, hero, swordsman, knight). The forms of address 大侠 Great
+    Hero, 少侠 Young Hero and 女侠 Heroine are as they were. Recorded in `glossary/rulings.tsv`.
+  - Issue 7, the same check choice worded three ways: 12 check choices read the same up to "(Check: ...)" and
+    like the plain sentence, 52 more texts that differ only in a number read the same. New check
+    `tools/qa_text.py` (check choices, number variants, capitals after an ellipsis); it reports nothing now
+    but one long line kept on purpose.
+  - Issue 6, a small letter after an ellipsis: after an interjection or a form of address that stands alone
+    at the start of a sentence ("Hm... I think", "Sir... You"), the next word has a capital, 733 places. A
+    pause inside a sentence and a repeated word ("I... I think") keep the small letter.
+  - Issue 5, the list of a skill's targets in battle is as wide as its longest name and its dark panel lies
+    behind the whole name: rule field `listFit`. The list is tied to the right edge of the battle panel and
+    would grow to the left, over the fighters; its left edge is kept.
+  - Issue 4, the attribute tooltip with a bonus or a penalty behind the value ("8-20 (...)") stayed Chinese:
+    two patterns. Issue 3, a catch's weight or length in 两 分 尺 寸 stayed Chinese: "liang", "fen", "chi",
+    "cun" beside "jin".
+  - Issue 2, the upright plaques on the martial arts page (Martial Arts, Grand Circulation, Minor
+    Circulation) lie flat: the same picture a quarter turn round, as a tab on the upper left corner of its
+    row's frame; each row is 31 px higher for it. `src/BS_UI_EN/Arrange.cs`, named by a rule's new field
+    `arrange` ("kungfu-rows"); the game puts the rows back whenever it fills the page, so an arranged panel
+    is looked at every frame.
+  - Issue 1, "Reset" on the character menu was cut off while the mouse was not on it: 20 px in a box as wide
+    as the button.
 - Fixed text sizes on every screen (2026-11-30, the owner: no auto-sizing text): about 70 more places on 30
   screens where a box or a group of boxes chose its size by fitting now have one fixed size and a layout
   that holds the longest real text (measured with the font): the attributes page (titles, attack and defense

@@ -232,7 +232,7 @@ zh	en	category	gender	status	question	note
 老板娘	Proprietress	person		proposed		from the run: character name; c0003
 羊渡	Goat Du	person		proposed		from the run: character name; c0003
 熊安定	Bear Anding	person		proposed		from the run: character name; c0003
-侠客	Knight-Errant	person		proposed		from the run: character name; c0003
+侠客	Xia	person		proposed		from the run: character name; c0003
 阿六	A'Liu	person		proposed		from the run: character name; c0003
 凤皇	Fenghuang	person		proposed		from the run: character name; c0004
 猬三郎	Hedgehog Sanlang	person	he	proposed		from the run: character name; c0004
@@ -403,7 +403,7 @@ zh	en	category	gender	status	question	note
 狱卒	Jailer	person		proposed		from the run: character name; c0007
 甲一乐	Jia Yile	person	he	agreed		from the run: character name; c0008
 极乐宗弟子	Jile Sect Disciple	person		agreed		from the run: character name; c0008
-江湖侠客	Jianghu Hero	person		proposed		from the run: character name; c0008
+江湖侠客	Jianghu Xia	person		proposed		from the run: character name; c0008
 鼹文心	Mole Wenxin	person	she	proposed		from the run: character name; c0008
 阿豆	A'Dou	person		proposed		from the run: character name; c0008
 男孩	Boy	person		proposed		from the run: character name; c0008
@@ -674,7 +674,7 @@ zh	en	category	gender	status	question	note
 狼同生	Wolf Tongsheng	person	he	proposed		from the run: character name; c0014
 柴密达	Chai Mida	person		agreed		from the run: character name; c0014
 象铁	Elephant Tie	person		proposed		from the run: character name; c0014
-侠客甲	Swordsman A	person		proposed		from the run: character name; c0014
+侠客甲	Xia A	person		proposed		from the run: character name; c0014
 “二哥”	"Second Brother"	person		proposed		from the run: character name; c0014
 独眼瘦子	One-Eyed Skinny	person		proposed		from the run: character name; c0014
 短衫醉汉	Short-Jacket Drunk	person		proposed		from the run: character name; c0014
@@ -769,8 +769,8 @@ zh	en	category	gender	status	question	note
 牦十六	Yak Shiliu	person		proposed		from the run: character name; c0016
 海拉儿	Hai La'er	person		proposed		from the run: character name; c0016
 藏加	Zang Jia	person		proposed		from the run: character name; c0016
-侠客乙	Wanderer B	person		proposed		from the run: character name; c0016
-侠客丙	Wanderer C	person		proposed		from the run: character name; c0016
+侠客乙	Xia B	person		proposed		from the run: character name; c0016
+侠客丙	Xia C	person		proposed		from the run: character name; c0016
 年轻剑客	Young Swordsman	person		proposed		from the run: character name; c0016
 学徒厨师	Apprentice Cook	person		proposed		from the run: character name; c0016
 庄口伙计	Manor Gate Shop Hand	person		proposed		from the run: character name; c0016
@@ -888,7 +888,7 @@ zh	en	category	gender	status	question	note
 兔通	Rabbit Tong	person		proposed		from the run: character name; c0018
 歌姬	Songstress	person		proposed		from the run: character name; c0018
 千相的傀儡	Qianxiang's Puppet	person		proposed		from the run: character name; c0018
-众侠客	Assembled Heroes	person		proposed		from the run: character name; c0018
+众侠客	Assembled Xia	person		proposed		from the run: character name; c0018
 侍女翠儿	Maid Cui'er	person		proposed		from the run: character name; c0018
 奇怪的和尚	Strange Monk	person		proposed		from the run: character name; c0019
 山庄喽啰	Manor Lackey	person		proposed		from the run: character name; c0019
@@ -971,7 +971,7 @@ zh	en	category	gender	status	question	note
 狼不遇	Wolf Buyu	person		proposed		from the run: character name; c0020
 展馆门卫	Exhibition Hall Doorman	person		proposed		from the run: character name; c0020
 箱子上的字迹	Writing on the Crate	person		proposed		from the run: character name; c0020
-年轻侠客甲	Young Swordsman A	person		proposed		from the run: character name; c0020
+年轻侠客甲	Young Xia A	person		proposed		from the run: character name; c0020
 狐有德	Fox Youde	person		proposed		from the run: character name; c0020
 神秘人甲	Mysterious Man A	person		proposed		from the run: character name; c0020
 神秘人乙	Mysterious Man B	person		proposed		from the run: character name; c0020
@@ -980,12 +980,12 @@ zh	en	category	gender	status	question	note
 巨蛟帮帮众乙	Jujiao Gang Member B	person		proposed		from the run: character name; c0020
 巨蛟帮帮众丙	Jujiao Gang Member C	person		proposed		from the run: character name; c0020
 清冷的声音	Cold Voice	person		proposed		from the run: character name; c0020
-江湖侠客甲	Jianghu Hero A	person		proposed		from the run: character name; c0021
-江湖侠客乙	Jianghu Hero B	person		proposed		from the run: character name; c0021
-江湖侠客丙	Jianghu Hero C	person		proposed		from the run: character name; c0021
+江湖侠客甲	Jianghu Xia A	person		proposed		from the run: character name; c0021
+江湖侠客乙	Jianghu Xia B	person		proposed		from the run: character name; c0021
+江湖侠客丙	Jianghu Xia C	person		proposed		from the run: character name; c0021
 神秘高手甲	Mysterious Master A	person		proposed		from the run: character name; c0021
-江湖侠客丁	Jianghu Hero D	person		proposed		from the run: character name; c0021
-江湖侠客戊	Jianghu Hero E	person		proposed		from the run: character name; c0021
+江湖侠客丁	Jianghu Xia D	person		proposed		from the run: character name; c0021
+江湖侠客戊	Jianghu Xia E	person		proposed		from the run: character name; c0021
 老人拉柯	Old Man Lako	person		proposed		from the run: character name; c0021
 偷懒的家丁	Slacking Retainer	person		proposed		from the run: character name; c0021
 狸寻欢	Civet Xunhuan	person		proposed		from the run: character name; c0021
@@ -1620,7 +1620,7 @@ s狮逍	s Lion Xiao	person		proposed		from the run: character name; c0035
 狩魂人（黑衣）	Soul Hunter (Black-Clad)	person		proposed		from the run: character name; c0035
 鼠霆燔（二阶段）	Rat Tingfan (Phase Two)	person		proposed		from the run: character name; c0035
 敲山震鳞酒鬼	Mountain-Shaker Drunkard	person		proposed		from the run: character name; c0035
-敲山震鳞江湖侠客	Mountain-Shaker Jianghu Hero	person		proposed		from the run: character name; c0035
+敲山震鳞江湖侠客	Mountain-Shaker Jianghu Xia	person		proposed		from the run: character name; c0035
 敲山震鳞食客甲	Mountain-Shaker Diner A	person		proposed		from the run: character name; c0035
 敲山震鳞食客乙	Mountain-Shaker Diner B	person		proposed		from the run: character name; c0035
 敲山震鳞妇人	Mountain-Shaker Woman	person		proposed		from the run: character name; c0035
@@ -1700,8 +1700,8 @@ s狮逍	s Lion Xiao	person		proposed		from the run: character name; c0035
 x幸	Lucky X	person		proposed		from the run: character name; c0037
 少女a	Girl a	person		proposed		from the run: character name; c0037
 伙计a	Shop Hand a	person		proposed		from the run: character name; c0037
-闲聊的侠客A	Chatting Swordsman A	person		proposed		from the run: character name; c0037
-闲聊的侠客B	Chatting Swordsman B	person		proposed		from the run: character name; c0037
+闲聊的侠客A	Chatting Xia A	person		proposed		from the run: character name; c0037
+闲聊的侠客B	Chatting Xia B	person		proposed		from the run: character name; c0037
 息宁城居民A	Xining Resident A	person		proposed		from the run: character name; c0037
 息宁城居民B	Xining Resident B	person		proposed		from the run: character name; c0037
 息宁城居民C	Xining Resident C	person		proposed		from the run: character name; c0037

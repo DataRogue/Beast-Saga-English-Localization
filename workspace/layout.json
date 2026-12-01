@@ -126,6 +126,11 @@
       "fontSize": 18, "autoSize": "None", "singleLine": false, "y": -7, "height": 52, "valign": "middle"
     },
     {
+      "path": "<Battle/TargetItem> > title",
+      "fontSize": 22, "autoSize": "None", "singleLine": true, "width": 420, "listFit": 12,
+      "note": "GitHub issue 5: the list of a skill's targets is 150 px wide, made for names of three characters; 'Masked Man 1' ran out of the dark panel behind it. The list, its rows and their panels are now as wide as the longest name needs (listFit), never narrower than 150"
+    },
+    {
       "path": "<Battle/HPBar> > title",
       "fontSize": 14, "autoSize": "None", "singleLine": true,
       "note": "Health over a fighter: 1432/1432 had 11 px and 22/416 had 17"
@@ -182,7 +187,8 @@
     },
     {
       "path": "ReSetPoint<Common/EmptyBtn3> > title",
-      "fontSize": 20, "autoSize": "None", "singleLine": true, "inset": 7
+      "fontSize": 20, "autoSize": "None", "singleLine": true, "inset": 0,
+      "note": "GitHub issue 1: Reset read 'Rese' while the mouse was not on it. The word needs 44 px and the text field keeps 2 px at each end, so the 46 px box (inset 7) was too small by a hair; the title now has the whole 60 px button"
     },
     {
       "path": "BattlePrepareOver<Common/SureBtn> > title",
@@ -258,7 +264,8 @@
     {
       "path": "<KungFu/NeiPanel> > n2",
       "x": 18, "y": -4, "width": 60, "height": 46, "fontSize": 16, "autoSize": "None", "singleLine": false, "align": "center",
-      "note": "Internal Skill ran into the frame at x=89 that holds the skill's name, and on one line its ends sat under the two arrows: two short lines between them One fixed size, no shrinking (2026-11-30)."
+      "arrange": "kungfu-rows",
+      "note": "GitHub issue 2 (2026-11-30): the upright plaques of the three rows under this one (Martial Arts, Grand Circulation, Minor Circulation) lie flat, as tabs on their frames: arrange kungfu-rows, see Arrange.cs. Internal Skill ran into the frame at x=89 that holds the skill's name, and on one line its ends sat under the two arrows: two short lines between them One fixed size, no shrinking (2026-11-30)."
     },
     // Fit pass (tools/fit_check.py), 2026-11-29: measured, not yet all seen in the game.
     {

@@ -109,6 +109,64 @@ namespace BeastSagaEN
                     Say("none");
                     return;
                 }
+                case "uiprop":
+                {
+                    // uiprop <path end of a panel> | <child name, or . for the panel> | x=1 y=2 w=3 h=4 rot=-90 pivot=0.5:0.5 scale=1
+                    // A layout trial on what is on screen now, before it becomes a rule or code.
+                    var parts = arg.Split('|');
+                    if (parts.Length != 3) { Say("uiprop <path end> | <child or .> | x= y= w= h= rot= pivot=a:b scale= vis=0/1"); return; }
+                    string end = parts[0].Trim(), kid = parts[1].Trim();
+                    var inv = System.Globalization.CultureInfo.InvariantCulture;
+                    int n = 0;
+                    foreach (var o in OnScreen())
+                    {
+                        var c = o.TryCast<GComponent>();
+                        if (c == null || !Hooks.PathOf(o).EndsWith(end, StringComparison.Ordinal)) continue;
+                        GObject t = kid == "." ? o : c.GetChild(kid);
+                        if (t == null) continue;
+                        foreach (var kv in parts[2].Trim().Split(' '))
+                        {
+                            var q = kv.Split('=');
+                            if (q.Length != 2) continue;
+                            switch (q[0])
+                            {
+                                case "x": t.x = float.Parse(q[1], inv); break;
+                                case "y": t.y = float.Parse(q[1], inv); break;
+                                case "w": t.SetSize(float.Parse(q[1], inv), t.height); break;
+                                case "h": t.SetSize(t.width, float.Parse(q[1], inv)); break;
+                                case "rot": t.rotation = float.Parse(q[1], inv); break;
+                                case "vis": t.visible = q[1] == "1"; break;
+                                case "scale": { var f = float.Parse(q[1], inv); t.SetScale(f, f); break; }
+                                case "pivot": { var ab = q[1].Split(':'); t.SetPivot(float.Parse(ab[0], inv), float.Parse(ab[1], inv), false); break; }
+                            }
+                        }
+                        n++;
+                        Say("set on " + Hooks.PathOf(t) + ": at " + t.x + "," + t.y + " " + t.width + "x" + t.height + " rot " + t.rotation);
+                    }
+                    Say(n + " boxes");
+                    return;
+                }
+                case "arranged": Say("arrangements made " + Arrange.Done + " times; " + Arrange.Last); return;
+                case "fontkill": Say(Fonts.Kill()); return;
+                case "font": Say("latin font loaded again " + Fonts.Revived + " times"); return;
+                case "fit": Say("listFit changed a list " + Layout.Fitted + " times; " + Layout.FitLast); return;
+                case "convs":
+                {
+                    var db = PixelCrushers.DialogueSystem.DialogueManager.masterDatabase;
+                    int n = 0;
+                    var cs = db.conversations;
+                    for (int i = 0; i < cs.Count; i++)
+                    {
+                        var c = cs[i];
+                        if (c == null) continue;
+                        var t = c.Title ?? "";
+                        if (arg.Length > 0 && !t.Contains(arg) && c.id.ToString() != arg) continue;
+                        Say(c.id + " | " + t + " | " + c.dialogueEntries.Count + " entries");
+                        if (++n >= 80) break;
+                    }
+                    Say(n + " conversations");
+                    return;
+                }
                 case "ended": Say("layout rules with endBefore changed a width " + Layout.Ended + " times"); return;
                 case "detail": Say("detail-panel grew a panel " + DetailPanel.Grown + " times; " + DetailPanel.Last); return;
                 case "talk": Say("talk-scroll moved the box " + TalkScroll.Followed + " times; " + TalkScroll.Last); return;

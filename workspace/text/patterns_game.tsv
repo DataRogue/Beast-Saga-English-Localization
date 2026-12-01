@@ -14,6 +14,10 @@
 ([\u4e00-\u9fff]{1,6}) (\d+)	{{1}} $2
 # Attribute tooltips: the game writes the value, then the explanation in brackets.
 (\d+(?:\.\d+)?%?) \((.+)\)	$1 ({{2}})
+# The same with a bonus or a penalty behind the value, which the game colours (GitHub issue 4: Speed 8-20 stayed
+# Chinese). Brackets of either width.
+(\d+(?:\.\d+)?%?) ?((?:\[color=[^\]]+\])?[+\-－]\d+(?:\.\d+)?%?(?:\[/color\])?) ?[（(](.+)[）)]	$1$2 ({{3}})
+(\d+(?:\.\d+)?%?) ?[（(](.+)[）)]	$1 ({{2}})
 # Weapon art tooltip: level and experience, then the explanation with the art's name put in.
 (\d+)级\s+经验:(\d+)/(\d+)\n使用相应的武功时，如果(.+?)等级高于敌人的(.+?)等级，\n则可增加对敌人造成的伤害，反之则减少对敌人造成的伤害。	Level $1   EXP: $2/$3\nWhen using the matching martial art, if your {{4}} level is higher than the enemy's, you deal more damage to the enemy; if lower, you deal less damage.
 # Item notices: the game wraps the item's name in a colour tag.
@@ -80,7 +84,13 @@ LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
 ，治疗(.+?) (\d+)	, curing $2 {{1}}
 ，持续(\d+)回合	, lasting $1 turns
 (.+?)（(\d+)）	{{1}} ($2)
+# The record of a catch: number and the fish's own unit (_FishUnit: 斤 两 分 for weight, 尺 寸 for length).
+# GitHub issue 3: River Shrimp 22.5分 stayed Chinese.
 (\d+(?:\.\d+)?)斤	$1 jin
+(\d+(?:\.\d+)?)两	$1 liang
+(\d+(?:\.\d+)?)分	$1 fen
+(\d+(?:\.\d+)?)尺	$1 chi
+(\d+(?:\.\d+)?)寸	$1 cun
 使用虫饵:(.+?)×(\d+)	Bait: {{1}} ×$2
 使用虫饵:([^×]+)	Bait: {{1}}
 (\d+)\n\n\[size=(\d+)\]拥有毒性：\n(.+?)\n\[/size\]	$1\n\n[size=$2]Toxin:\n{{3}}\n[/size]
@@ -105,6 +115,10 @@ LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
 狼九思(-?[\d.]+|nil|)分	Wolf Jiusi, $1 points.
 # A step in the quest log carries a diamond in front of it.
 ◇([^◇\n]+)	◇{{1}}
+# Quest log (GitHub issue 11): a step that has an explanation is one text, the step in its colour (a finished one)
+# or plain (the current one), a line break, then the explanation in its own size and colour.
+\[color=(#[0-9a-fA-F]{6,8})\]([^\[\]]+)\[/color\]\n(\s*)\[size=(\d+)\]\[color=(#[0-9a-fA-F]{6,8})\]([^\[\]]+)\[/color\]\[/size\]	[color=$1]{{2}}[/color]\n$3[size=$4][color=$5]{{6}}[/color][/size]
+([^\[\]\n]+)\n(\s*)\[size=(\d+)\]\[color=(#[0-9a-fA-F]{6,8})\]([^\[\]]+)\[/color\]\[/size\]	{{1}}\n$2[size=$3][color=$4]{{5}}[/color][/size]
 # A notice the game glues from "not enough items" and the name of the item (seen with coins in a story check).
 道具不足(.+)	Not enough items: {{1}}
 # The art kinds a weapon fits, glued by the game from one-character words ("拳掌指" on a pair of gloves): each by itself.
@@ -115,3 +129,6 @@ LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
 (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) ?	{{1}} $2
 (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) ?	{{1}} $2, {{3}} $4
 (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) ?	{{1}} $2, {{3}} $4, {{5}} $6
+# A spoken line while a full-screen picture is up (GitHub issue 8): the game glues the speaker's name, a colon and the line
+# into one text before it asks for the language. Last in the file: every more exact shape comes first.
+([^:：\n\[\]{}]{1,12}):([\s\S]+)	{{1}}: {{2}}
