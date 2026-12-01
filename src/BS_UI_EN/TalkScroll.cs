@@ -99,6 +99,6 @@ namespace BeastSagaEN
     public class TalkScrollTick : MonoBehaviour
     {
         public TalkScrollTick(IntPtr ptr) : base(ptr) { }
-        void LateUpdate() { TalkScroll.Tick(); }
+        void LateUpdate() { long t = Perf.Start(); TalkScroll.Tick(); Perf.Stop(Perf.Talk, t); }
     }
 }

@@ -29,6 +29,7 @@ namespace BeastSagaEN
         internal static ConfigEntry<bool> LogUntranslated;
         internal static ConfigEntry<bool> LogSeen;
         internal static ConfigEntry<bool> LogOverflow;
+        internal static ConfigEntry<bool> LogPerf;
         internal static ConfigEntry<string> FontFile;
         internal static ConfigEntry<bool> SimplifiedSource;
         internal static ConfigEntry<bool> DevCommandsOn;
@@ -44,6 +45,9 @@ namespace BeastSagaEN
                 "Write every Chinese text that reaches the screen without a translation to logs/untranslated.tsv.");
             LogSeen = Config.Bind("Logs", "LogSeen", false,
                 "Also write every text the UI shows (translated or not) with its UI path to logs/seen.tsv. For mapping screens.");
+
+            LogPerf = Config.Bind("Logs", "LogPerf", false,
+                "Write to logs/perf.tsv every frame in which the mod took over 4 ms or the game over 50 ms, and once a minute what each part of the mod costs. For finding stutters.");
 
             LogOverflow = Config.Bind("Logs", "LogOverflow", false,
                 "Write every text that does not fit its place (cut, drawn small, out of its button, over its neighbour) to logs/overflow.tsv. For checking the mod: works only while Dev.Commands is on.");
@@ -78,6 +82,7 @@ namespace BeastSagaEN
                 Compat.Try("badge-icons", () => Badge.Begin(this, Path.Combine(Dir, "art", "badges")));
                 Compat.Try("mod-menu", () => Menu.Begin(this));
                 Compat.Note("files: " + Fingerprint());
+                Compat.Try("perf", () => AddComponent<PerfTick>());
                 Compat.End();
                 if (DevCommandsOn.Value)
                 {

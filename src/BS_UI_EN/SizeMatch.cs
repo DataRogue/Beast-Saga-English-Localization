@@ -342,6 +342,8 @@ namespace BeastSagaEN
             foreach (var k in dead) Groups.Remove(k);
         }
 
+        internal static string Sizes() { int n = 0; foreach (var g in Groups.Values) n += g.Members.Count; return "sizematch known " + Known.Count + " groups " + Groups.Count + " members " + n; }
+
         static void Once(Exception e)
         {
             var root = e.InnerException ?? e;
@@ -377,7 +379,7 @@ namespace BeastSagaEN
     public class SizeMatchTick : MonoBehaviour
     {
         public SizeMatchTick(IntPtr ptr) : base(ptr) { }
-        void Update() { SizeMatch.Flush(); }
-        void LateUpdate() { SizeMatch.Flush(); }
+        void Update() { long t = Perf.Start(); SizeMatch.Flush(); Perf.Stop(Perf.SizeMatch, t); }
+        void LateUpdate() { long t = Perf.Start(); SizeMatch.Flush(); Perf.Stop(Perf.SizeMatch, t); }
     }
 }

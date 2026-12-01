@@ -144,7 +144,9 @@ namespace BeastSagaEN
         public TipTick(IntPtr ptr) : base(ptr) { }
         void LateUpdate()
         {
+            long t = Perf.Start();
             try { Tip.Flush(); } catch (Exception) { }
+            Perf.Stop(Perf.Tip, t);
         }
     }
 }

@@ -202,6 +202,17 @@ namespace BeastSagaEN
         /// (and with it new materials) round the Unity picture it already has. What the game throws away at such a
         /// moment (shaders, materials, textures it finds in its panels) cannot leave a badge broken then.
         /// </summary>
+        /// <summary>The same, for broken pictures only: the game threw away the texture, the shader or a material of one.</summary>
+        internal static void Check()
+        {
+            if (Textures.Count == 0) return;
+            List<string> broken = null;
+            foreach (var kv in Textures) if (kv.Value != null && Pictures.Broken(kv.Value)) (broken ??= new List<string>()).Add(kv.Key);
+            if (broken == null) return;
+            foreach (var k in broken) { Pictures.Free(Textures[k]); Textures.Remove(k); }
+            _gen++;
+        }
+
         internal static void Renew()
         {
             if (Textures.Count == 0) return;
@@ -227,7 +238,9 @@ namespace BeastSagaEN
         public BadgeTick(IntPtr ptr) : base(ptr) { }
         void LateUpdate()
         {
+            long t = Perf.Start();
             try { Badge.Flush(); } catch (Exception) { }
+            Perf.Stop(Perf.Badge, t);
         }
     }
 }

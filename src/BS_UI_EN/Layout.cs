@@ -514,6 +514,8 @@ namespace BeastSagaEN
             if (Math.Abs(w - box.width) > 0.5f) { box.SetSize(w, box.height); Ended++; SizeMatch.Again(box); }
         }
 
+        internal static string Sizes() => "layout trailed " + Trailed.Count + " holding " + Holding.Count + " trails " + Trails.Count + " asking " + Asking.Count + " growing " + Growing.Count + " wraps " + Wraps.Count + " listbase " + ListBase.Count + " named " + Named.Count;
+
         public static void Apply(GTextField box)
         {
             if (Count == 0) return;
@@ -721,6 +723,6 @@ namespace BeastSagaEN
     public class LayoutTick : UnityEngine.MonoBehaviour
     {
         public LayoutTick(IntPtr ptr) : base(ptr) { }
-        void LateUpdate() { Layout.Flush(); Overflow.Tick(); }
+        void LateUpdate() { long t = Perf.Start(); Layout.Flush(); Perf.Stop(Perf.Layout, t); t = Perf.Start(); Overflow.Tick(); Perf.Stop(Perf.Overflow, t); }
     }
 }
