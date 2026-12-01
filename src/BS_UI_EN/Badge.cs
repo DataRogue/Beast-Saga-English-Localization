@@ -16,10 +16,13 @@ namespace BeastSagaEN
     /// </summary>
     internal static class Badge
     {
-        sealed class Icon_ { public GTextField Box; public GLoader Pic; public float Size; public string Name; }
+        sealed class Icon_ { public GTextField Box; public GLoader Pic; public float Size; public string Name; public NTexture Tex; public int Gen; }
 
         static readonly Dictionary<IntPtr, Icon_> Icons = new Dictionary<IntPtr, Icon_>();
         static readonly Dictionary<string, NTexture> Textures = new Dictionary<string, NTexture>(StringComparer.Ordinal);
+        static readonly Dictionary<string, Texture2D> Natives = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
+        /// <summary>Counts up when every picture gets a new wrapper (Renew): a badge with an older one takes the new.</summary>
+        static int _gen;
         static string _dir;
         static bool _on;
         /// <summary>False: the letters are drawn and the pictures stay hidden (the mod menu's "Badge icons").</summary>
@@ -42,23 +45,54 @@ namespace BeastSagaEN
 
         internal static bool Has(GTextField box) { return Icons.Count > 0 && box != null && Icons.ContainsKey(box.Pointer); }
 
+        /// <summary>Times a picture was made again because the game had disposed of it.</summary>
+        internal static int Rebuilt { get; private set; }
+        /// <summary>Dev: until this time nothing is made again, so the broken state can be looked at ("texkill hold").</summary>
+        internal static float HoldUntil;
+        internal static bool Holding => Time.realtimeSinceStartup < HoldUntil;
+
+        /// <summary>The game disposes of textures it finds in panels it closes, ours among them: a disposed
+        /// NTexture has no Unity texture any more and FairyGUI draws its place as a pink square (GitHub issues
+        /// 17 and 18).</summary>
+        internal static bool Dead(NTexture t)
+        {
+            if (t == null) return true;
+            try { var n = t.nativeTexture; return n == null || n.m_CachedPtr == IntPtr.Zero; }
+            catch { return true; }
+        }
+
         static NTexture Texture(string name)
         {
-            if (Textures.TryGetValue(name, out var t)) return t;
+            if (Textures.TryGetValue(name, out var t))
+            {
+                if (t == null || !Dead(t) || Holding) return t;
+                Textures.Remove(name);                         // disposed by the game: make it again below
+                Rebuilt++;
+                Plugin.L.LogWarning($"badge: the game disposed of {name}; made again ({Rebuilt})");
+            }
             t = null;
             try
             {
                 var f = Path.Combine(_dir, name + ".png");
-                if (File.Exists(f))
+                Natives.TryGetValue(name, out var tex);
+                bool alive = false;
+                try { alive = tex != null && tex.m_CachedPtr != IntPtr.Zero; } catch { }
+                if (!alive && File.Exists(f))
                 {
                     // With smaller copies of itself: the same picture is drawn from 17 to 36 px.
-                    var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true);
+                    tex = new Texture2D(2, 2, TextureFormat.RGBA32, true);
                     if (!ImageConversion.LoadImage(tex, (Il2CppStructArray<byte>)File.ReadAllBytes(f), true))
                         throw new InvalidOperationException("Unity would not read the picture");
                     tex.wrapMode = TextureWrapMode.Clamp;
                     tex.filterMode = FilterMode.Trilinear;
                     tex.hideFlags = HideFlags.HideAndDontSave;
+                    Natives[name] = tex;
+                    alive = true;
+                }
+                if (alive)
+                {
                     t = new NTexture(tex);
+                    try { t.destroyMethod = DestroyMethod.None; } catch (Exception) { }   // an Unload by the game leaves our picture alive
                 }
                 else Plugin.L.LogWarning($"badge: no picture {name}.png, the badge keeps its letters");
             }
@@ -88,7 +122,7 @@ namespace BeastSagaEN
                     ic = new Icon_ { Box = box, Pic = pic };
                     Icons[box.Pointer] = ic;
                 }
-                if (ic.Name != name) { ic.Pic.texture = tex; ic.Name = name; }
+                if (ic.Name != name || ic.Tex == null || ic.Tex.Pointer != tex.Pointer) { ic.Pic.texture = tex; ic.Name = name; ic.Tex = tex; ic.Gen = _gen; }
                 ic.Size = size;
                 Place(ic);
                 Last = name;
@@ -144,9 +178,47 @@ namespace BeastSagaEN
                 bool dead;
                 try { dead = ic.Box == null || ic.Box.isDisposed || ic.Pic == null || ic.Pic.isDisposed; } catch { dead = true; }
                 if (dead) { (gone ?? (gone = new List<IntPtr>())).Add(kv.Key); continue; }
-                try { if (ic.Box.onStage) Place(ic); } catch (Exception) { }
+                try
+                {
+                    // Off the stage while its panel is still there: the game took the badge's text out of the
+                    // picture (an emptied slot, GitHub issue 22). Our picture is a child of its own and goes with it.
+                    if (!ic.Box.onStage) { if (ic.Pic.visible) ic.Pic.visible = false; continue; }
+                    // the picture this badge shows was disposed of by the game: hand it a fresh one
+                    if (ic.Name != null && !Holding && (ic.Gen != _gen || Dead(ic.Tex)))
+                    {
+                        var fresh = Texture(ic.Name);
+                        if (fresh != null) { ic.Pic.texture = fresh; ic.Tex = fresh; }
+                        ic.Gen = _gen;
+                    }
+                    Place(ic);
+                }
+                catch (Exception) { }
             }
             if (gone != null) foreach (var g in gone) Icons.Remove(g);
+        }
+
+        /// <summary>
+        /// The game unloaded or loaded a scene or an asset bundle: every badge picture gets a new FairyGUI wrapper
+        /// (and with it new materials) round the Unity picture it already has. What the game throws away at such a
+        /// moment (shaders, materials, textures it finds in its panels) cannot leave a badge broken then.
+        /// </summary>
+        internal static void Renew()
+        {
+            if (Textures.Count == 0) return;
+            Textures.Clear();
+            _gen++;
+        }
+
+        /// <summary>Dev: dispose of every badge picture the way the game does when it closes a panel.</summary>
+        internal static string Kill(bool native = false)
+        {
+            int n = 0;
+            foreach (var t in new List<NTexture>(Textures.Values))
+            {
+                if (t == null) continue;
+                try { if (native) UnityEngine.Object.Destroy(t.nativeTexture); else t.Dispose(); n++; } catch (Exception) { }
+            }
+            return n + " badge pictures disposed of; made again so far: " + Rebuilt;
         }
     }
 

@@ -37,6 +37,40 @@ check, and the whole text and every reachable screen were swept for more of each
   chapters). The logs above list what is wrong there when someone plays it.
 - Known: "None" in an empty gu slot is drawn larger than the slot.
 
+Second pass the same evening, issues 17 to 25, again by kind:
+
+- Pictures of the mod thrown away by the game (issues 17, 18: a pink square in a battle tip, a pink
+  rectangle on the martial arts page). Both were pictures the mod makes (a badge icon, the redrawn trigram
+  figure). The game disposes of the textures of a panel it closes or a package it unloads, and the mod went
+  on using the dead picture. Every picture of the mod is now checked twice a second and made again when it
+  is gone, all are renewed on a scene or bundle change, and the game is told not to destroy them. Dev
+  commands `texkill [native] [hold]` (throws them away on purpose) and `tex` (how often they were made
+  again). On the test PC a destroyed picture shows as nothing, not as pink; the loss and the repair are
+  reproduced, the pink colour is not.
+- Things of the mod left on an object the game emptied (issue 22: names of equipped arts gone after a switch
+  of the internal skill). A badge icon stayed in an emptied slot; an icon now follows its box off the screen.
+- Slot boxes that hold two lines only (issue 23). `Arrange.KungFuRows`: each of the three boxes is as high
+  as its equipped arts (plus free slots while room is left, the fullest box first), the others give way.
+- Glued tips (issues 21, 24): "Not enough Grand Circulation slots" (`patterns_before_code.tsv`: text files
+  are read in name order, a pattern there wins over the patterns made from the game's code) and the talent
+  tips "Requires Persuasion Level 35 / effect". `make_cases.py` now makes up every talent tip from the
+  skill data (356) and the slot tips; the self test has 2,276 texts, none stays Chinese.
+- One thing, two names (issue 25): 无用短剑 was a "Dagger" while 短剑 is a short sword everywhere else; now
+  "Useless Short Sword" (7 rows). `qa_names.py` has a third check: a name that ends in a weapon word must
+  say that kind of weapon in English (no other case found; four person names and one free rendering are on
+  the accepted list). The two quests that offer the sword as a choice were read with the new
+  `tools/dialogue_context.py`, which shows a line with the nodes before it, the choices beside it and the
+  nodes after it, each with its English: a line or a choice is never reworded without that view.
+- Chinese painted into pictures (issues 19, 20). The search for signs went by the names of the pictures and
+  missed every sign whose name is its own words in pinyin. Now by content: `tools/build_maps.py` finds the
+  paper tags on the map pictures by their paper colour (19 of 188 maps carry tags, 117 tags), paints each
+  over with a piece of the map and sets an English tag in its place (`glossary/map_labels.tsv`); and 1,112
+  scene pictures with the shape of a board were looked at by eye, which found 17 more signs
+  (`build_signs.py`): the court mottos 公正廉明 "Fair and Just" and 明镜高悬 "Clear Justice", the gate
+  plaques of Hexing City and Linzhou City, five residence plaques, Academy, Martial, Juxian, One of a Kind,
+  Healing Hands, the two cloths of the cloth shop, the gambling banner, the court boards "Silence".
+  Left Chinese on purpose as before: emblems of one character, couplets, calligraphy, notices.
+
 ## 0.1.1 (test build, 2026-11-30; pre-release v0.1.1 on GitHub)
 
 The fixes for the first eleven issues reported from a second machine, and one name.

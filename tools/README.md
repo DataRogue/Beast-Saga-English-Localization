@@ -321,3 +321,21 @@ shows "head rows N".
 The game only starts a battle whose setup object (`...BBone`) is switched on in the loaded map: `find Battle_`
 lists them, and `parent` and `move` bring one that is off to the player. A martial art needs an internal skill
 equipped before it can be slotted.
+
+## Second pass of 0.1.2 (GitHub issues 17 to 25)
+
+- Map labels: `python3 tools/build_maps.py [--only map,map] [--sheet folder] [--find]` redraws the paper tags painted
+  into the map pictures (`base_ref/art/minimaps/minimap_<map>.png`, exported by texture name) from
+  `glossary/map_labels.tsv` (map, a point inside the tag, the Chinese, the English, a strip by hand where the paper
+  is shaded). `--find` lists the maps that carry tags. See one in the game: `lua GoOtherMap('禾兴城')`, key M.
+- Signs by content: a sign's picture can be named after its words (gongzhenglianming, hafu, linzhoucheng), so a
+  search by name parts (pai, bian, qi) misses it. `staged/review/sweep32.py` exports every board-shaped picture of
+  the map bundles that is not redrawn yet; look at the contact sheets, add what carries words to `build_signs.py`.
+- Context of a line: `python3 tools/dialogue_context.py <Chinese> [--depth 2] [--max 3] [--exact]` prints the nodes
+  that lead to a dialogue line or choice, the choices beside it and the nodes after it, with the current English.
+  Use it before any line or choice is translated again or reworded.
+- Pictures lost in the game: dev commands `texkill` (dispose of the mod's pictures as the game does), `texkill native`
+  (destroy the Unity textures), `texkill hold` (keep them dead for 6 s, for a screenshot), `tex` (repair counts).
+- `workspace/text/patterns_before_code.tsv`: patterns that must win over the ones made from the game's code
+  (text files are read in name order).
+- `qa_names.py` check 3 (kinds): a name ending in a weapon word must say that weapon in English.

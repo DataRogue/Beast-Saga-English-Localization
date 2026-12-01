@@ -78,6 +78,8 @@ namespace BeastSagaEN
                 int scenes = UnityEngine.SceneManagement.SceneManager.sceneCount;
                 if (bundles != _bundles || scenes != _scenes || scene != _scene)
                 {
+                    // Whatever the game threw away with the change: our pictures get new wrappers (GitHub issues 17, 18).
+                    if (_scene != null) { Badge.Renew(); Renew(); }
                     _bundles = bundles; _scenes = scenes; _scene = scene;
                     _scanAt = now + 0.2f; _scanAgainAt = now + 1.5f; _scanLateAt = now + 4f;
                 }
@@ -115,6 +117,28 @@ namespace BeastSagaEN
             }
         }
 
+        /// <summary>Times a FairyGUI picture was made again because the game had disposed of it.</summary>
+        internal static int Rebuilt { get; private set; }
+
+        /// <summary>Every swapped FairyGUI picture gets a new wrapper round the Unity picture it has; the next pass
+        /// (within half a second) puts it in place and hands it to the pictures on screen.</summary>
+        internal static void Renew()
+        {
+            foreach (var a in FguiItems) if (!a.Failed) a.Ours = null;
+        }
+
+        /// <summary>Dev: dispose of every swapped FairyGUI picture the way the game does when it unloads a package.</summary>
+        internal static string Kill(bool native = false)
+        {
+            int n = 0;
+            foreach (var a in FguiItems)
+            {
+                if (a.Ours == null) continue;
+                try { if (native) UnityEngine.Object.Destroy(a.Ours.nativeTexture); else a.Ours.Dispose(); n++; } catch (Exception) { }
+            }
+            return n + " swapped pictures disposed of; made again so far: " + Rebuilt;
+        }
+
         static void FguiPass()
         {
             List<Fgui> fresh = null;
@@ -126,6 +150,15 @@ namespace BeastSagaEN
                 var item = pkg.GetItem(a.Item);
                 if (item == null) { a.Failed = true; Plugin.L.LogWarning($"art: {a.Package} has no picture {a.Item}"); continue; }
                 var cur = item.texture;
+                // Ours, but disposed of by the game (it does that when it unloads a UI package): a disposed
+                // NTexture is drawn as a pink rectangle (GitHub issue 18). Make it again.
+                if (a.Ours != null && !Badge.Holding && Badge.Dead(a.Ours))
+                {
+                    a.Ours = null;
+                    try { if (a.Texture == null || a.Texture.m_CachedPtr == IntPtr.Zero) a.Texture = null; } catch { a.Texture = null; }
+                    Rebuilt++;
+                    Plugin.L.LogWarning($"art: the game disposed of {a.Package}/{a.Item}; made again ({Rebuilt})");
+                }
                 if (a.Ours != null && cur != null && cur.Pointer == a.Ours.Pointer) continue;   // still in place
                 try
                 {
@@ -140,7 +173,11 @@ namespace BeastSagaEN
                         if (t.width != item.width || t.height != item.height)
                             Plugin.L.LogWarning($"art: {a.Package}/{a.Item} is {t.width}x{t.height}, the game's is {item.width}x{item.height}");
                     }
-                    if (a.Ours == null) a.Ours = new NTexture(a.Texture);
+                    if (a.Ours == null)
+                    {
+                        a.Ours = new NTexture(a.Texture);
+                        try { a.Ours.destroyMethod = DestroyMethod.None; } catch (Exception) { }   // an Unload by the game leaves our picture alive
+                    }
                     item.texture = a.Ours;
                     _swappedFgui++;
                     (fresh ??= new List<Fgui>()).Add(a);

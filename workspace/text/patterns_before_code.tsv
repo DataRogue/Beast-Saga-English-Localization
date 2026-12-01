@@ -1,0 +1,4 @@
+# Patterns that must be tried before the ones made from the code (patterns_code.tsv): the files are read in
+# the order of their names, and the first pattern that fits a text wins. Regex (whole text) TAB replacement.
+# Float tip when a slot kind is full (GitHub issue 21): 大周天槽位不足. The general "(.+?)不足" gave "... Slot".
+(.+?)槽位不足	Not enough {{1}} slots

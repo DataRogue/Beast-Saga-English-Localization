@@ -17,6 +17,9 @@ Cases:
   code     a template of the game's code ({0}, {1}): a number in the blanks
   tip      an attribute explanation behind its value, in the four ways the game writes it
            (plain, coloured value, value with a bonus, value with a penalty), brackets of either width
+  talent   a skill talent's tip: the game glues "需要<life skill>等级  <level>" and the talent's effect line
+           with a line break (GitHub issue 24); every effect line of the skill data, every life skill
+  float    the float tip when a slot kind is full, "<slot kind>槽位不足" (GitHub issue 21)
 """
 import glob
 import json
@@ -91,6 +94,20 @@ def make():
             cases.append(('tip', '[color=#4a90e2]10[/color](%s)' % text))
             cases.append(('tip', '10 [color=#00ff00]+2[/color]（%s）' % text))
             cases.append(('tip', '10[color=#ff0000]-3[/color](%s)' % text))
+    scan = os.path.join(REPO, 'base_ref', 'scan', 'strings.jsonl')
+    if os.path.exists(scan):
+        effects = []
+        for line in open(scan, encoding='utf-8'):
+            if '"SkillDataSet"' in line and '"DesUI"' in line:
+                t = json.loads(line)['text']
+                if t and HAN.search(t) and t not in effects:
+                    effects.append(t)
+        for t in effects:
+            cases.append(('talent', '需要说服等级  35\\n' + fill(t, {'N': '7', 'K': '5', 'T': '3', 'M': '2'})))
+        for skill in ('说服', '医术', '开锁', '巧艺', '铁匠', '织锦', '厨艺'):
+            cases.append(('talent', '需要%s等级  20\\n买卖价格优化 5%%' % skill))
+    for slot in ('武学', '大周天', '小周天'):
+        cases.append(('float', slot + '槽位不足'))
     seen, lines = set(), []
     for kind, text in cases:
         if text in seen:

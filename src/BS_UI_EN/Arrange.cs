@@ -156,20 +156,76 @@ namespace BeastSagaEN
         const float Lift = 31f;          // the flat plaque is 45 high: 8 px were free above the frame, and it laps 6 px over it
         const float RowH = 110f, Pitch = 118f, FirstY = 60f;
 
+        const float Line = 41f;          // a slot in a row's list: 36 px and 5 px to the next
+        static readonly GComponent[] RowOf = new GComponent[3];
+        static readonly int[] Lines = new int[3];
+        static readonly int[] Slots = new int[3];
+        static readonly int[] Used = new int[3];
+
+        /// <summary>
+        /// The three rows of slots. Each row's box is as high as its slots need (GitHub issue 23: the design shows
+        /// two slots and scrolls the rest without a sign, so a third equipped art was out of sight), as far as
+        /// the panel has room: when the slots of all rows together need more lines than fit, the longest lists
+        /// give way first and scroll as the game made them.
+        /// </summary>
         static void KungFuRows(GComponent panel)
         {
-            int rows = 0, moved = 0;
-            for (int i = 1; i <= 3; i++)
+            int rows = 0, moved = 0, sum = 0;
+            for (int i = 0; i < 3; i++)
             {
-                var o = panel.GetChild("Cost" + i);
+                var o = panel.GetChild("Cost" + (i + 1));
                 var row = o == null ? null : o.TryCast<GComponent>();
+                if (row != null && row.GetChild("n2") == null) row = null;
+                RowOf[i] = row;
+                Lines[i] = 0;
+                if (row == null) continue;
+                rows++;
+                var lo = row.GetChild("List");
+                var list = lo == null ? null : lo.TryCast<GComponent>();
+                Slots[i] = list == null ? 2 : list.numChildren;
+                Used[i] = 0;
+                // The equipped arts stand first in the list; an empty slot shows its two rings and no name.
+                for (int k = 0; list != null && k < Slots[i]; k++)
+                {
+                    var item = list.GetChildAt(k).TryCast<GComponent>();
+                    var bo = item == null ? null : item.GetChild("Base");
+                    var bc = bo == null ? null : bo.TryCast<GComponent>();
+                    var no = bc == null ? null : bc.GetChild("Name");
+                    if (no != null && no.visible && no.onStage && !string.IsNullOrEmpty(no.text)) Used[i] = k + 1;
+                }
+                Lines[i] = Math.Max(1, Used[i]);
+                sum += Lines[i];
+            }
+            if (rows == 0) return;
+            // Room: three rows of two lines are the design (the third ends at 499 with the flat plaques), the panel is 558 high.
+            int budget = 2 * rows + Math.Max(0, (int)Math.Floor((panel.height - (FirstY + 3f * (Pitch + Lift) - (Pitch - RowH))) / Line));
+            // First the equipped arts (when even they need more than fits, the longest list gives way and scrolls),
+            // then the empty slots, a line at a time from the top row down, as far as the room goes.
+            while (sum > budget)
+            {
+                int big = 0;
+                for (int i = 1; i < 3; i++) if (Lines[i] > Lines[big]) big = i;
+                if (Lines[big] <= 1) break;
+                Lines[big]--; sum--;
+            }
+            for (bool any = true; any && sum < budget;)
+            {
+                any = false;
+                for (int i = 0; i < 3 && sum < budget; i++)
+                    if (RowOf[i] != null && Lines[i] < Slots[i]) { Lines[i]++; sum++; any = true; }
+            }
+            float y = FirstY, grown = 0f;
+            for (int i = 0; i < 3; i++)
+            {
+                var row = RowOf[i];
                 if (row == null) continue;
                 var tag = row.GetChild("n2");
-                if (tag == null) continue;
-                rows++;
+                float more = (Lines[i] - 2) * Line;
                 // The row first: its frame and list are tied to its size, and the rows below to its lower edge.
-                moved += Size(row, row.width, RowH + Lift);
-                moved += XY(row, row.x, FirstY + (i - 1) * (Pitch + Lift));
+                moved += Size(row, row.width, RowH + Lift + more);
+                moved += XY(row, row.x, y);
+                y += Pitch + Lift + more;
+                if (i < 2) grown += more;
                 if (Math.Abs(tag.rotation + 90f) > 0.5f)
                 {
                     tag.SetPivot(0.5f, 0.5f, false);
@@ -179,19 +235,19 @@ namespace BeastSagaEN
                 // Flat, the plaque covers 29..121 x 0..45; its box keeps its upright size and turns round its middle.
                 moved += XY(tag, 52.5f, -23.5f);
                 moved += Place(row, "n1", 0f, 14f);
-                moved += Place(row, "n3", 47f, 8f + Lift, 387f, 86f);
-                moved += Place(row, "List", 68f, 12f + Lift, 357f, 82f);
-                moved += Place(row, "n5", 225f, 82f + Lift);
-                moved += Place(row, "n8", 225f, 92f + Lift);
+                moved += Place(row, "n3", 47f, 8f + Lift, 387f, 86f + more);
+                moved += Place(row, "List", 68f, 12f + Lift, 357f, 82f + more);
+                moved += Place(row, "n5", 225f, 82f + Lift + more);
+                moved += Place(row, "n8", 225f, 92f + Lift + more);
                 moved += Place(row, "title", 122f, 21f + Lift);
-                moved += Place(row, "emptyclick2", 0f, 0f, 434f, RowH + Lift);
-                moved += Place(row, "emptyclick", 0f, 2f, 434f, RowH + Lift - 2f);
+                moved += Place(row, "emptyclick2", 0f, 0f, 434f, RowH + Lift + more);
+                moved += Place(row, "emptyclick", 0f, 2f, 434f, RowH + Lift + more - 2f);
             }
-            if (rows == 0) return;
-            // The trunk ends at the last connector: two lifts lower, less the 24 px the connector went up in its row.
+            // The trunk ends at the last connector: two lifts lower, less the 24 px the connector went up in its row,
+            // and lower by what the two rows above it grew.
             var trunk = panel.GetChild("n1");
-            if (trunk != null) moved += Size(trunk, trunk.width, 305f + 2f * Lift - 24f);
-            if (moved > 0) { Done++; Last = "kungfu-rows: " + rows + " rows, " + moved + " changes, the last: " + What; }
+            if (trunk != null) moved += Size(trunk, trunk.width, 305f + 2f * Lift - 24f + grown);
+            if (moved > 0) { Done++; Last = "kungfu-rows: " + rows + " rows, lines " + Lines[0] + "/" + Lines[1] + "/" + Lines[2] + " of " + budget + " (equipped " + Used[0] + "/" + Used[1] + "/" + Used[2] + ", slots " + Slots[0] + "/" + Slots[1] + "/" + Slots[2] + "), " + moved + " changes, the last: " + What; }
         }
 
         static int Place(GComponent row, string name, float x, float y, float w = -1f, float h = -1f)

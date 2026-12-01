@@ -245,6 +245,13 @@ namespace BeastSagaEN
                 case "hoverall": HoverAll(arg); return;
                 case "arranged": Say("arrangements made " + Arrange.Done + " times; " + Arrange.Last); Say("drop-downs widened " + Arrange.Dropped + " times; " + Arrange.DropLast); return;
                 case "fontkill": Say(Fonts.Kill()); return;
+                case "texkill":
+                    // "texkill [native] [hold]": dispose of the mod's pictures as the game does (native: destroy only the
+                    // Unity texture under them); hold: nothing is made again for 6 s, so the broken state can be seen
+                    if (arg.Contains("hold")) Badge.HoldUntil = UnityEngine.Time.realtimeSinceStartup + 6f;
+                    Say(Badge.Kill(arg.Contains("native")) + "\n" + ArtSwap.Kill(arg.Contains("native")));
+                    return;
+                case "tex": Say("badge pictures made again " + Badge.Rebuilt + " times, swapped pictures " + ArtSwap.Rebuilt + " times"); return;
                 case "font": Say("latin font loaded again " + Fonts.Revived + " times"); return;
                 case "fit": Say("listFit changed a list " + Layout.Fitted + " times; " + Layout.FitLast); return;
                 case "convs":

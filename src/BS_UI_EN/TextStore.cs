@@ -49,7 +49,11 @@ namespace BeastSagaEN
         public static void Load(string dir)
         {
             if (!Directory.Exists(dir)) { Plugin.L.LogWarning("No text folder at " + dir); return; }
-            foreach (var f in Directory.GetFiles(dir, "*.tsv"))
+            // In the order of their names, whatever order the file system gives: the first pattern that fits wins,
+            // and patterns_before_code.tsv counts on being read before patterns_code.tsv.
+            var files = Directory.GetFiles(dir, "*.tsv");
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            foreach (var f in files)
             {
                 var name = Path.GetFileName(f);
                 bool patterns = name.StartsWith("patterns", StringComparison.OrdinalIgnoreCase);

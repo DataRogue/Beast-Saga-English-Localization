@@ -1,0 +1,119 @@
+# The paper tags painted into the map pictures (minimap_<map>), read from the pictures: map, a point inside the tag (x, y from the top left),
+# the Chinese on it, the English that tools/build_maps.py draws (\n = second line). Names follow the text tables where a row exists. A sixth column gives the strip by hand (x0,y0,x1,y1) where the paper is shaded and the search by colour misses it.
+anju	223	176	官府	Government\nOffice
+anju	372	190	北集	North Market
+anju	569	250	武馆	Martial Arts\nSchool
+anju	288	418	布坊	Cloth Shop
+anju	512	414	药坊	Apothecary
+anju	631	422	铁匠铺	Smithy
+anju	153	442	客栈	Inn
+anju	372	523	南集	South Market
+anju	191	553	驿站	Relay\nStation
+anju	550	582	工匠	Craftsman
+bailingyu	251	281	静室	Quiet Room
+bailingyu	368	391	闻道阁	Wendao\nPavilion
+bailingyu	612	375	百灵后山	Bailing\nBack Mountain
+bailingyu	286	555	随缘阁	Suiyuan\nPavilion
+bibaoshanzhuang	616	197	聚义堂	Assembly\nHall
+bibaoshanzhuang	565	248	住处	Residence
+guanglincheng	288	146	官府	Government\nOffice
+guanglincheng	304	306	药坊	Apothecary
+guanglincheng	164	346	布坊	Cloth Shop
+guanglincheng	281	383	工匠	Craftsman
+guanglincheng	533	356	铁匠铺	Smithy
+guanglincheng	370	458	客栈	Inn
+guanglincheng	258	474	驿站	Relay\nStation
+hexing	1150	90	绵府	Sheep\nResidence
+hexing	981	148	当铺	Pawnshop
+hexing	770	214	铁匠铺	Smithy
+hexing	981	245	药坊	Apothecary
+hexing	238	322	哈府	Ha\nResidence
+hexing	536	376	集市	Market
+hexing	981	496	布坊	Cloth Shop
+hexing	512	533	书坊	Bookshop
+hexing	294	566	武馆	Martial Arts\nSchool
+hexing	721	575	官府	Government\nOffice
+hexing	847	660	后厨	Kitchen
+hexing	919	703	客栈	Inn
+hexing	624	903	驿站	Relay\nStation
+hexing_xiaocunzhuang	434	118	后山	Back\nMountain
+hexing_xiaocunzhuang	176	187	九思家	Jiusi's Home
+hexing_xiaocunzhuang	163	374	村长家	Village\nChief's House
+huangyugu	531	170	五福阁	Wufu\nPavilion
+huangyugu	376	213	春丹阁	Chundan\nPavilion
+huangyugu	450	197	紫霞阁	Zixia\nPavilion
+huangyugu	267	296	广善堂	Guangshan\nHall
+huangyugu	388	362	偶拾堂	Oushi Hall
+huangyugu	641	336	凤栖梧桐	Phoenix\nRoost	625,252,657,352
+kunlunshenjiao	428	62	孕蛊台	Gu Incubation\nAltar
+kunlunshenjiao	293	167	紫烟阁	Ziyan\nPavilion
+kunlunshenjiao	107	208	五毒丹室	Five Poisons\nPill Room
+kunlunshenjiao	486	250	通幽	Tongyou
+kunlunshenjiao	616	264	忘尘	Wangchen
+kunlunshenjiao	522	459	厢房	Side Room
+linzhou	1204	138	官府	Government\nOffice
+linzhou	186	162	赌坊	Gambling\nHouse
+linzhou	700	191	钱庄	Private\nBank
+linzhou	711	378	布坊	Cloth Shop
+linzhou	252	396	大梦楼	Great Dream\nTower
+linzhou	464	395	药坊	Apothecary
+linzhou	1188	420	书坊	Bookshop
+linzhou	812	608	钱府	Qian\nResidence
+linzhou	396	707	铁匠铺	Smithy
+linzhou	882	993	客栈	Inn
+linzhou	354	1082	集市	Market
+longjuchanglefang	378	146	穿山府	Pangolin\nResidence
+longjuchanglefang	91	255	灵府	Ling\nResidence
+longjuchanglefang	497	253	蜥府	Lizard\nResidence
+longjuchanglefang	92	365	犬府	Hound\nResidence
+longjuchanglefang	205	423	猖府	Chang\nResidence
+longjuchanglefang	377	441	天宁府	Tianning\nResidence
+longjudadao	248	112	官府	Government\nOffice
+longjudadao	478	115	杂货	General\nStore
+longjudadao	580	123	药坊	Apothecary
+longjudadao	581	275	铁匠铺	Smithy
+longjudadao	585	382	布坊	Cloth Shop
+longjudadao	249	401	客栈	Inn
+longjudadao	580	530	当铺	Pawnshop
+longjuhuanggong	467	23	霄殿	Lingxiao\nHall
+longjujigou	128	187	吏部	Ministry of\nPersonnel
+longjujigou	552	187	户部	Ministry of\nRevenue
+longjujigou	552	439	兵部	Ministry of\nWar
+podaotiangong	279	132	厨房	Kitchen
+podaotiangong	555	126	破道剑	Podao\nSword
+podaotiangong	85	286	住处	Residence
+podaotiangong	525	414	摘星楼	Zhaixing\nTower
+podaotiangong	639	420	观风台	Windwatch\nTerrace
+qiongkongpai	385	121	楼	Tower
+qiongkongpai	577	298	洲	Isle
+qiongkongpai	472	308	阁	Pavilion
+qiongkongpai	399	417	室	Room
+wutiancheng	587	118	官府	Government\nOffice
+wutiancheng	137	325	铁匠铺	Smithy
+wutiancheng	550	336	布坊	Cloth Shop
+wutiancheng	623	317	药坊	Apothecary
+wutiancheng	215	349	杂货	General\nStore
+wutiancheng	473	361	工匠	Craftsman
+wuzisi	393	50	大雄宝殿	Mahavira\nHall
+wuzisi	42	181	香积厨	Fragrant\nKitchen
+wuzisi	589	160	藏经阁	Scripture\nPavilion
+wuzisi	43	406	般若堂	Prajna Hall
+wuzisi	612	403	达摩院	Bodhidharma\nHall
+wuzisi	249	463	厢房	Side Room
+wuzisi	398	461	厢房	Side Room
+xining	516	68	博物	Museum
+xining	369	223	铁匠铺	Smithy
+xining	590	217	客栈	Inn
+xining	482	255	杂货	General\nStore
+xining	172	295	药坊	Apothecary
+xining	334	344	官府	Government\nOffice
+xining	585	360	驿站	Relay\nStation
+xining	178	419	赌坊	Gambling\nHouse
+yuehancheng	366	98	工匠	Craftsman
+yuehancheng	624	93	药坊	Apothecary
+yuehancheng	769	102	铁匠铺	Smithy
+yuehancheng	555	183	集市	Market
+yuehancheng	760	215	布坊	Cloth Shop
+yuehancheng	201	267	观星塔	Stargazing\nTower
+yuehancheng	358	387	官府	Government\nOffice
+yuehancheng	703	433	猪府	Pig\nResidence

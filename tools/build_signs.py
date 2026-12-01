@@ -57,6 +57,21 @@ SIGNS = {
     "damengloupaibian": (["Great Dream Tower", "Great Dream\nTower", "Great Dream"], "plaque"),
     "paibian1": ("Deshou Hall", "plaque"),
     "zhenhuloupaibian": ("Zhenhu Tower", "plaque"),
+    # the motto over the government offices, 公正廉明 (found by content, issue 19: its name says the words, not "plaque")
+    "gongzhenglianming": (["Just and Upright", "Fair and Just", "Justice"], "plaque"),
+    "mingjinggaoxuan": (["Clear-Eyed Justice", "Clear Justice"], "plaque"),
+    # more plaques whose names are their words in pinyin (found by looking at 1,112 scene pictures, 2026-11-30)
+    "hafu": (res("Ha"), "plaque"),
+    "tufu": (res("Rabbit"), "plaque"),
+    "mianfu": (res("Sheep"), "plaque"),
+    "qianfu": (res("Qian"), "plaque"),
+    "juxiantang": (["Juxian Hall", "Juxian"], "plaque"),
+    "dushuyizhi": (["One of a Kind"], "plaque"),
+    "miaoshouhuichuan": (["Healing Hands"], "plaque"),
+    "shuyuan": ("Academy", "plaque"),
+    "wuguan": (["Martial Arts School", "Martial Hall", "Martial"], "plaque"),
+    "hexincheng": ("Hexing City", "plaque"),
+    "linzhoucheng": ("Linzhou City", "plaque"),
     "jileloubian": (["Jile Tower", "Jile"], "plaque"),
     "kezhanbian": ("Inn", "plaque"),
     "xiangfangbian": (["Side Room", "Side\nRoom"], "plaque"),
@@ -94,6 +109,7 @@ BOXES = {
     "changjiepaibian": (139, 51, 277, 101),
     "zhenhuloupaibian": (47, 22, 232, 68),
     "paibian_htct": (18, 26, 316, 85),
+    "miaoshouhuichuan": (10, 8, 298, 69),
 }
 
 
@@ -301,6 +317,11 @@ OTHER = {
     "dangtiezi": [("Pawn", (14, 14, 56, 54), False, "disc")],
     "bianmoyunshanghang": [("Moyun", (51, 29, 91, 97), True)],
     "kezhandiaopai": [("Inn", (12, 59, 33, 126), True, "light")],
+    # found by looking at the pictures (2026-11-30): the two cloths of the cloth shop, the gambling banner, the court boards 肃静
+    "bufang": [("Cloth", (20, 14, 92, 58), False), ("Shop", (126, 14, 198, 58), False)],
+    "dujignqi1": [("Bets", (94, 20, 182, 106), False, "disc light")],
+    "shujing": [("Silence", (18, 20, 52, 92), True, "light")],
+    "sujing": [("Silence", (18, 20, 52, 92), True, "light")],
     # door curtains of the side rooms (one character on each) and of the gambling house (half of one large
     # character on each curtain of a pair: a word on each instead). A fifth entry is the place for the English.
     # Fourth entry, words: "disc", "light" (thick letters cover most of the box: the ground is its lighter part),

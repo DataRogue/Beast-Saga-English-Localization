@@ -10,6 +10,9 @@ translated apart (two halves of one manual with different words, a place with tw
 2. Twins: short names that differ in one character must share their English words but for at most two.
    Many twins are honest (two different things); those stand in glossary/qa_names_accepted.tsv, so the
    check fails only for a group that is new or whose English changed.
+3. Kinds: a short name that ends in a weapon word (剑 刀 匕首 枪 棍 鞭 弓 斧 锤 戟) must say that kind of weapon in
+   English (无用短剑 was a "Dagger" while 短剑 is a short sword everywhere else: GitHub issue 25). A person's name
+   that ends in such a character and a free rendering that was looked at stand in the accepted list as "kind ...".
 """
 import glob, re, collections, sys, os
 
@@ -79,9 +82,26 @@ def twins(r):
     return sorted(bad)
 
 
+KINDS = {'匕首': ['dagger'], '剑': ['sword'], '刀': ['saber', 'blade', 'knife', 'cleaver', 'broadsword', 'machete', 'scalpel', 'razor'],
+         '枪': ['spear', 'lance'], '棍': ['staff', 'rod', 'cudgel', 'stick', 'club'], '鞭': ['whip', 'lash'], '弓': ['bow'],
+         '斧': ['axe'], '锤': ['hammer', 'mallet', 'mace'], '戟': ['halberd']}
+
+
+def kinds(r):
+    out = []
+    for zh, en in sorted(r.items()):
+        if not (2 <= len(zh) <= 7 and re.match(r'^[一-鿿]+$', zh)): continue
+        for h in sorted(KINDS, key=len, reverse=True):
+            if zh.endswith(h):
+                if not any(w in en.lower() for w in KINDS[h]): out.append('kind %s = %s' % (zh, en))
+                break
+    return out
+
+
 def main():
     r = rows()
     s, t = sets(r), twins(r)
+    t += kinds(r)
     if '--accept' in sys.argv:
         with open(ACCEPTED, 'w', encoding='utf-8', newline='\n') as o:
             o.write('# Twin names looked at and found to be right (tools/qa_names.py --accept writes this file).\n')
