@@ -244,3 +244,33 @@
 支	Side
 杂	Misc
 角	Char
+# Names a script gives a speaker in the middle of a conversation (ChangeActorName, GitHub issue 35). No table of
+# the game holds them; tools/qa_script_names.py lists the ones without a row.
+香儿	Xiang'er
+福伯	Uncle Fu
+守宫叔达	Gecko Shuda
+“阿六”	'A'Liu'
+# Names a script gives a story save (SaveNoteData), in case the load screen shows them.
+墨云商行地下病坊	Moyun Trading House Underground Sickhouse
+碧水庄水下迷宫	Bishui Manor Underwater Maze
+鲲鹏教据点前	Before the Kunpeng Cult Outpost
+禾兴城地下抉择	The Choice Under Hexing City
+对战枯冢	The Fight with Kuzhong
+鲲鹏教总部	Kunpeng Cult Headquarters
+武林盟主	Wulin Alliance Leader
+终局	Endgame
+封印仪式	The Sealing Ritual
+狼萤离开	Wolf Ying Leaves
+进浔河庄前	Before Entering Xunhe Manor
+# Texts inside the FairyGUI packages that the game's own language file does not hold (GitHub issue 38: "价格" in the
+# sort list of the bag). tools/qa_fgui_strings.py reads every package's string table and lists what has no row.
+价格	Price
+是否删除记录点	Delete this map marker?
+销毁{t0=灵气珠}	Destroy {t0=灵气珠}
+资源正在解压中…	Unpacking resources...
+资源正在解压中……	Unpacking resources...
+道具的使用装配	Use and Equip Items
+修改生活技能经验	Edit Life Skill EXP
+快速测试对话	Quick Dialogue Test
+获得武功(全)	Get Martial Arts (All)
+获得队友武功(全)	Get Companion Martial Arts (All)

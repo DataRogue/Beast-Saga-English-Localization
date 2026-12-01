@@ -370,7 +370,7 @@ Since 0.1.4 (GitHub issues 26 to 28):
   digits. Size boxes with the largest value the game can show, measured in the game (dev command
   `uiset <path end> = <a real game text with 100>`), never with a sample of one digit.
 
-Since 0.1.5 (GitHub issues 29 to 34):
+Since 0.1.5 (GitHub issues 29 to 40):
 
 - Painted Chinese is looked for in every map picture, whatever its shape. `staged/review/sweep35.py` exports the
   map pictures of 24 to 700 px a side that no sweep exported before into `base_ref/art/sweep35` and makes contact
@@ -385,4 +385,21 @@ Since 0.1.5 (GitHub issues 29 to 34):
 - A layout made on the player's page is tried on a companion's page too (dev command
   `lua FriendAdd("langyuan")`, then the companion's name on the character page), and a list or a name is tried
   with the longest value the game has (`uiset <path end> = <a real game text>`).
+- A text that a script command shows is no row of any database: `python3 tools/qa_script_names.py` reads the
+  script of every dialogue entry and lists the shown texts without English (`--all`: every command with Chinese
+  arguments); add a command to `SHOWN` when the game shows its argument. In the release gate.
+- `python3 tools/qa_fgui_strings.py` reads the whole string table of every FairyGUI package and lists texts with
+  Chinese and no English; `glossary/fgui_not_shown.tsv` (optional) holds what is never shown. In the release gate.
+- A row whose Chinese begins or ends with a space is also known by its bare form (`TextStore.ByCore`), because
+  the cutter of glued texts cuts at spaces. A line that is glued from such words gets a pattern in
+  `patterns_game.tsv` when the pieces would not read as a sentence (the battle log).
+- A layout is tried in every state of its row: with and without points to spend, with and without an equipped
+  art. `overflow` lists as UNDER a text that overlaps a button or a control that is hidden at the moment
+  (known by design: the effect lines `<Common/SkillText> > title`, which the game switches between two forms).
+- A box whose content the game counts shows the game's count. The slot boxes of the martial arts page are as
+  high as their slots; the panel is a scroll pane, the lists in it are not (dev command `uikids <path end>`
+  prints "scrolls: at … of …, view …" for a scroll pane). To try: `lua AwardInKongFu("5太极心法")` gives a skill
+  with 7 / 3 / 5 slots, click it in the list, Equip.
+- `lua AwardPro("悟性", 1)` shows the notice of an attribute going up; `lua AwardExp(30000)` the level-up notice.
+  The light patch behind a line of the notice holds about 175 px of dark text.
 - `tools/build_code_patterns.py`: before a mark goes into `DEBUG`, read every template it throws out.

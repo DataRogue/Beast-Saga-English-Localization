@@ -2,7 +2,7 @@
 
 ## 0.1.5 (test build, 2026-12-01)
 
-Issues 29 to 34, and the kind of problem behind each.
+Issues 29 to 40, and the kind of problem behind each.
 
 - A text of the game filed as a debug message (issue 29: the banner on reaching a new place stayed Chinese,
   "发现" and the place). `tools/build_code_patterns.py` leaves out the templates of the game's code that are
@@ -40,6 +40,41 @@ Issues 29 to 34, and the kind of problem behind each.
   room for a number of three digits. A name that does not fit takes a second line with the number behind its
   last word, the row grows, and the five values under the list follow it. `Arrange.cs`, arrangement
   "attack-list"; seen in the game with three of the longest names at once.
+- A text a script command hands to the screen (issue 35: a girl's line and her name stayed Chinese). The
+  speaker's name came from `ChangeActorName("…", "香儿")` in a dialogue entry's script, which no table held, and
+  the talk box writes name and line as one text, so the unknown name cost the whole line. The scripts of all
+  entries were read for commands that show their argument: 10 names (4 had no English) and 14 names of story
+  saves (11 had none). They have rows now (Xiang'er, Uncle Fu, Gecko Shuda, 'A'Liu'), `tools/qa_script_names.py`
+  finds the next one and is part of the release gate, and `TextStore.TrySpoken` gives a line its English even
+  when the name before the colon is unknown.
+- A line the game glues from words with their own spaces (issue 36: a battle log line stayed Chinese). The rows
+  of such words carry the spaces (" 施展了 ", " 对 "), the cutter of glued texts threw the spaces away and found
+  no row. 207 rows have a space at an edge. `TextStore` knows them by their bare form as well (`ByCore`), the
+  battle log has patterns of its own in `patterns_game.tsv` (13, with any number of result clauses behind), and
+  13 fragments were reworded so that the line reads as a sentence: "Poisoner unleashed Jianghu Demonic Sound on
+  Poisoner, restoring 454 Health".
+- A text moved onto a control that was hidden when the layout was tried (issue 37: the plus buttons of the
+  attribute points lay over the values). The value box was moved to the right end of its row with no points to
+  spend, where the plus button is hidden. The value ends left of the button now (`layout.json`,
+  `<StateBag/Point> > Txt`). The dev command `overflow` has a new kind UNDER: a text that overlaps a button or
+  a control hidden at the moment. Character pages, bag and shop were looked through with it: no other case
+  (the effect lines of a detail panel are listed by design, the game switches them between two forms).
+- Texts inside the FairyGUI packages (issue 38: "价格" in the bag's sort list). The game's language file does not
+  hold them all, and the inventory took only texts of text boxes. `tools/qa_fgui_strings.py` reads the whole
+  string table of all 52 packages: 671 texts with Chinese, 10 had no English (Price, the question before a map
+  marker is deleted, three more a player can meet, the rest a developers' panel). It is part of the release gate.
+- One attribute with two English names (issue 39: "Insight" in the level-up notice, "Comprehension" on the
+  attributes page). 13 rows said Insight or another word for 悟性; all say Comprehension now, and
+  `glossary/terms_one_name.tsv` holds the name so that `qa_terms.py` stops the next one. The notice reads
+  "Comprehension Up" (34 px on one line inside the gold ring) and "Comprehension + 1". The other six attributes
+  have one name each.
+- Slot boxes that did not follow the number of slots (issue 40: a skill that gives 4 / 3 / 2 slots showed boxes
+  of 3 / 2 / 2 lines). The three boxes shared seven lines, a number from the panel's own height, and the game
+  shows no count. Each box is as high as its slots now. Up to nine lines fit (the frame has more room than the
+  panel used); with more, the whole column scrolls with the wheel as the game made it, and "Scroll for more"
+  stands under it while there is more below. Beside each plaque stands the game's own count, "1/4": slots in
+  use and slots given (an empty slot is drawn as two rings, so the rings alone do not say it). `Arrange.cs`,
+  `KungFuRows`.
 
 ## 0.1.4 (test build, 2026-12-01)
 

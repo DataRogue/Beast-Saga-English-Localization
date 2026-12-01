@@ -224,20 +224,31 @@ namespace BeastSagaEN
         const float RowH = 110f, Pitch = 118f, FirstY = 60f;
 
         const float Line = 41f;          // a slot in a row's list: 36 px and 5 px to the next
+        // GitHub issue 40: the frame behind the panel has room for 612 px, the panel itself is 558 high and cuts
+        // what goes beyond (it is a scroll pane: the whole column scrolls). Eight lines fit as they are (the third
+        // box ends at 565), nine when the rows start 6 px higher and the slots stand 3 px apart (594). With more
+        // than nine the column scrolls, and a line under it says so while there is more below.
+        const int Roomy = 8, Most = 9;
+        const float TightFirstY = 54f, TightLine = 39f;
+        const float PanelHeight = 558f, TightHeight = 612f, ScrollHeight = 590f;
+        const int HintSize = 16;
+        const int CountSize = 18;        // "1/4" beside the plaque: the game's own count of used and given slots
         static readonly GComponent[] RowOf = new GComponent[3];
         static readonly int[] Lines = new int[3];
         static readonly int[] Slots = new int[3];
         static readonly int[] Used = new int[3];
 
         /// <summary>
-        /// The three rows of slots. Each row's box is as high as its slots need (GitHub issue 23: the design shows
-        /// two slots and scrolls the rest without a sign, so a third equipped art was out of sight), as far as
-        /// the panel has room: when the slots of all rows together need more lines than fit, the longest lists
-        /// give way first and scroll as the game made them.
+        /// The three rows of slots. Each row's box is as high as its slots (GitHub issue 23: the design shows two
+        /// slots and hides the rest without a sign, so a third equipped art was out of sight; GitHub issue 40: a
+        /// share of the room for each box showed 3 / 2 / 2 lines for a skill that gives 4 / 3 / 2). The lists do
+        /// not scroll, the panel does: when the slots need more lines than fit, the column scrolls as the game
+        /// made it. Beside each plaque stands the game's own count (an empty slot is drawn as two rings, so the
+        /// boxes alone do not say how many slots a skill gives).
         /// </summary>
         static void KungFuRows(GComponent panel)
         {
-            int rows = 0, moved = 0, sum = 0;
+            int rows = 0, moved = 0, want = 0;
             for (int i = 0; i < 3; i++)
             {
                 var o = panel.GetChild("Cost" + (i + 1));
@@ -260,34 +271,26 @@ namespace BeastSagaEN
                     var no = bc == null ? null : bc.GetChild("Name");
                     if (no != null && no.visible && no.onStage && !string.IsNullOrEmpty(no.text)) Used[i] = k + 1;
                 }
-                Lines[i] = Math.Max(1, Used[i]);
-                sum += Lines[i];
+                Lines[i] = Math.Max(1, Slots[i]);
+                want += Lines[i];
             }
             if (rows == 0) return;
-            // Room: three rows of two lines are the design (the third ends at 499 with the flat plaques), the panel is 558 high.
-            int budget = 2 * rows + Math.Max(0, (int)Math.Floor((panel.height - (FirstY + 3f * (Pitch + Lift) - (Pitch - RowH))) / Line));
-            // First the equipped arts (when even they need more than fits, the longest list gives way and scrolls),
-            // then the empty slots, a line at a time from the top row down, as far as the room goes.
-            while (sum > budget)
-            {
-                int big = 0;
-                for (int i = 1; i < 3; i++) if (Lines[i] > Lines[big]) big = i;
-                if (Lines[big] <= 1) break;
-                Lines[big]--; sum--;
-            }
-            for (bool any = true; any && sum < budget;)
-            {
-                any = false;
-                for (int i = 0; i < 3 && sum < budget; i++)
-                    if (RowOf[i] != null && Lines[i] < Slots[i]) { Lines[i]++; sum++; any = true; }
-            }
-            float y = FirstY, grown = 0f;
+            // The tight measures only when they are needed; past nine lines the panel scrolls.
+            bool tight = want > Roomy, over = want > Most;
+            float line = tight ? TightLine : Line, first = tight ? TightFirstY : FirstY;
+            moved += Size(panel, panel.width, over ? ScrollHeight : tight ? TightHeight : PanelHeight);
+            moved += Hint(panel, over);
+            float y = first, grown = first - FirstY;
             for (int i = 0; i < 3; i++)
             {
                 var row = RowOf[i];
                 if (row == null) continue;
                 var tag = row.GetChild("n2");
-                float more = (Lines[i] - 2) * Line;
+                float more = (Lines[i] - 2) * line;
+                var lo = row.GetChild("List");
+                var gl = lo == null ? null : lo.TryCast<GList>();
+                int gap = tight ? 3 : 5;
+                if (gl != null && gl.lineGap != gap) { gl.lineGap = gap; moved++; }
                 // The row first: its frame and list are tied to its size, and the rows below to its lower edge.
                 moved += Size(row, row.width, RowH + Lift + more);
                 moved += XY(row, row.x, y);
@@ -309,12 +312,85 @@ namespace BeastSagaEN
                 moved += Place(row, "title", 122f, 21f + Lift);
                 moved += Place(row, "emptyclick2", 0f, 0f, 434f, RowH + Lift + more);
                 moved += Place(row, "emptyclick", 0f, 2f, 434f, RowH + Lift + more - 2f);
+                moved += Count(row, i);
             }
             // The trunk ends at the last connector: two lifts lower, less the 24 px the connector went up in its row,
             // and lower by what the two rows above it grew.
             var trunk = panel.GetChild("n1");
             if (trunk != null) moved += Size(trunk, trunk.width, 305f + 2f * Lift - 24f + grown);
-            if (moved > 0) { Done++; Last = "kungfu-rows: " + rows + " rows, lines " + Lines[0] + "/" + Lines[1] + "/" + Lines[2] + " of " + budget + " (equipped " + Used[0] + "/" + Used[1] + "/" + Used[2] + ", slots " + Slots[0] + "/" + Slots[1] + "/" + Slots[2] + "), " + moved + " changes, the last: " + What; }
+            if (moved > 0) { Done++; Last = "kungfu-rows: " + rows + " rows, lines " + Lines[0] + "/" + Lines[1] + "/" + Lines[2] + (over ? ", the panel scrolls" : tight ? ", tight" : "") + " (equipped " + Used[0] + "/" + Used[1] + "/" + Used[2] + ", slots " + Slots[0] + "/" + Slots[1] + "/" + Slots[2] + "), " + moved + " changes, the last: " + What; }
+        }
+
+        // The game keeps a count in each row ("1/4": slots in use and slots given) and never shows it. Ours stands
+        // right of the plaque.
+        static int Count(GComponent row, int i)
+        {
+            var ho = row.GetChild("title");
+            var hint = ho == null ? null : ho.TryCast<GTextField>();
+            string said = hint == null ? "" : (hint.text ?? "").Trim();
+            if (said.Length == 0 || said.Length > 9) said = Used[i] + "/" + Slots[i];
+            var co = row.GetChild("bs_count");
+            var count = co == null ? null : co.TryCast<GTextField>();
+            int n = 0;
+            if (count == null)
+            {
+                count = new GTextField();
+                count.name = "bs_count";
+                count.touchable = false;
+                count.singleLine = true;
+                count.autoSize = AutoSizeType.None;
+                var f = count.textFormat;
+                f.size = CountSize;
+                f.color = new UnityEngine.Color(0.72f, 0.72f, 0.72f, 1f);
+                if (hint != null) f.font = hint.textFormat.font;
+                count.textFormat = f;
+                count.SetSize(290f, 26f);
+                row.AddChild(count);                    // last child: no place the game counts on changes
+                n++;
+            }
+            if (count.text != said) { count.text = said; n++; }
+            n += XY(count, 128f, 9f);
+            return n;
+        }
+
+        // "Scroll for more" under the column, in the panel's parent (the panel's own children scroll), while the
+        // column goes on below the panel's lower edge.
+        static int Hint(GComponent panel, bool over)
+        {
+            var host = panel.parent;
+            if (host == null) return 0;
+            var ho = host.GetChild("bs_scroll");
+            var hint = ho == null ? null : ho.TryCast<GTextField>();
+            var pane = panel.scrollPane;
+            bool more = over && pane != null && pane.posY + pane.viewHeight < pane.contentHeight - 2f;
+            int n = 0;
+            if (hint == null)
+            {
+                if (!more) return 0;
+                hint = new GTextField();
+                hint.name = "bs_scroll";
+                hint.touchable = false;
+                hint.singleLine = true;
+                hint.autoSize = AutoSizeType.None;
+                hint.align = AlignType.Center;
+                var f = hint.textFormat;
+                f.size = HintSize;
+                f.color = new UnityEngine.Color(0.72f, 0.72f, 0.72f, 1f);
+                for (int i = 0; i < 3; i++)
+                {
+                    var to = RowOf[i] == null ? null : RowOf[i].GetChild("title");
+                    var t = to == null ? null : to.TryCast<GTextField>();
+                    if (t != null) { f.font = t.textFormat.font; break; }
+                }
+                hint.textFormat = f;
+                hint.SetSize(387f, 22f);
+                hint.text = "Scroll for more";
+                host.AddChild(hint);                    // last child: no place the game counts on changes
+                n++;
+            }
+            if (hint.visible != more) { hint.visible = more; n++; }
+            n += XY(hint, panel.x + 47f, panel.y + ScrollHeight);
+            return n;
         }
 
         // ---- attack-list ----

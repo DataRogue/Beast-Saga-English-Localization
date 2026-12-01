@@ -20,6 +20,10 @@ namespace BeastSagaEN
     {
         static readonly Dictionary<string, string> BySource = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly Dictionary<string, string> ByKey = new Dictionary<string, string>(StringComparer.Ordinal);
+        // Fragments: rows whose Chinese begins or ends with a space (" 施展了 ", " 对 "), by the text without it.
+        // The game glues a line of its battle log from such words; cut at its spaces, the words come without them.
+        static readonly Dictionary<string, string> ByCore = new Dictionary<string, string>(StringComparer.Ordinal);
+        public static int CoreCount => ByCore.Count;
         static readonly List<KeyValuePair<Regex, string>> Patterns = new List<KeyValuePair<Regex, string>>();
         static readonly Regex GroupToken = new Regex(@"\{\{(\d+)(/?)\}\}", RegexOptions.CultureInvariant);
         static readonly Dictionary<string, string> PatternCache = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -84,6 +88,15 @@ namespace BeastSagaEN
                     n++;
                 }
                 Plugin.L.LogInfo($"text/{name}: {n} rows");
+            }
+            foreach (var kv in BySource)
+            {
+                int kl = kv.Key.Length;
+                if (kl > 1 && kl <= 16 && (kv.Key[0] == ' ' || kv.Key[kl - 1] == ' ') && HasHan(kv.Key))
+                {
+                    var core = kv.Key.Trim();
+                    if (core.Length > 0 && !BySource.ContainsKey(core) && !ByCore.ContainsKey(core)) ByCore[core] = kv.Value.Trim();
+                }
             }
             foreach (var kv in BySource)
             {
@@ -189,7 +202,35 @@ namespace BeastSagaEN
             if (!string.IsNullOrEmpty(src) && (src[src.Length - 1] == ' ' || src[src.Length - 1] == '\u3000') && TryList(src, true, out en)) return true;
             if (Known(src, out en)) return true;
             if (string.IsNullOrEmpty(src) || !HasHan(src)) return false;
-            return TryPieces(src, out en);
+            if (TryPieces(src, out en)) return true;
+            return TrySpoken(src, out en);
+        }
+
+        static readonly Regex Spoken = new Regex(@"^([^:：\n\[\]{}<>]{1,12})[:：](\s*)([\s\S]+)$", RegexOptions.CultureInvariant);
+        public static int SpokenDone { get; private set; }
+
+        /// <summary>
+        /// The last resort for "name:line", the shape of a spoken line in the talk box: the line is a row, the
+        /// speaker's name has no English (GitHub issue 35: a name a script gave the speaker in the middle of a
+        /// conversation, ChangeActorName, which no table of the game holds). A name without English must not
+        /// cost the line: the line is given in English behind the name as it is, and the name goes to
+        /// logs/untranslated.tsv.
+        /// </summary>
+        static bool TrySpoken(string src, out string en)
+        {
+            en = null;
+            if (src.Length < 4 || src.Length > 1200) return false;
+            int c = src.IndexOf(':'), d = src.IndexOf('：');
+            if (c < 0 || (d >= 0 && d < c)) c = d;
+            if (c < 1 || c > 12) return false;
+            var m = Spoken.Match(src);
+            if (!m.Success) return false;
+            var line = m.Groups[3].Value;
+            if (!HasHan(line) || !Known(line, out var said)) return false;
+            en = m.Groups[1].Value + ":" + (m.Groups[2].Length > 0 ? m.Groups[2].Value : " ") + said;
+            SpokenDone++;
+            if (!Quiet) SeenLog.Untranslated("speaker", m.Groups[1].Value, null);
+            return true;
         }
 
         /// <summary>Exact match first, then a match that ignores outer whitespace and keeps it, then the patterns.</summary>
@@ -393,6 +434,8 @@ namespace BeastSagaEN
                 return all;
             }
             if (Words(s, out var words)) { Join(sb, words); return true; }
+            // a word the game glues in with its own spaces around it: the row is " 施展了 "
+            if (ByCore.TryGetValue(s, out var frag)) { Join(sb, frag); return true; }
             (missing ??= new List<string>()).Add(s);
             return false;
         }
@@ -486,6 +529,7 @@ namespace BeastSagaEN
             if (Known(src, out en)) return "shape";
             PieceCache.Remove(src);
             if (TryPieces(src, out en)) return "pieces";
+            if (TrySpoken(src, out en)) return "spoken";
             en = "";
             return "none";
         }

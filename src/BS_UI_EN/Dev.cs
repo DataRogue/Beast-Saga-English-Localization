@@ -184,6 +184,7 @@ namespace BeastSagaEN
                         var c = o.TryCast<GComponent>();
                         if (c == null || !Hooks.PathOf(o).EndsWith(arg.Trim(), StringComparison.Ordinal)) continue;
                         Say(Hooks.PathOf(o) + " " + c.width + "x" + c.height);
+                        if (c.scrollPane != null) Say("  scrolls: at " + c.scrollPane.posY + " of " + c.scrollPane.contentHeight + ", view " + c.scrollPane.viewHeight);
                         for (int i = 0; i < c.numChildren; i++)
                         {
                             var k = c.GetChildAt(i);

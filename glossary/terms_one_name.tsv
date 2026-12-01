@@ -42,6 +42,7 @@ case	宰相	Chancellor
 case	神兽之气	Divine Beast Qi	
 case	辩经大会	Sutra Debate Assembly	
 case	嚣的胆	Xiao's Gall	
+悟性	Comprehension	the attribute (GitHub issue 39: it was also Insight); the aptitude in a sentence has the same word
 case	代掌门	Acting Sect Leader	
 # ok: a text that is right as it stands, by the first 12 hex digits of the SHA-1 of its Chinese (no story text in this file).
 ok	e50499bbecc4	a plain wedge is meant; the hero hears his title in it

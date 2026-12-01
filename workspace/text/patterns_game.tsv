@@ -132,6 +132,22 @@ LV:(\d+) 【(.+)】	Lv. $1 [{{2}}]
 (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) ?	{{1}} $2
 (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) ?	{{1}} $2, {{3}} $4
 (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) (内功|轻功|绝技|刀法|剑法|拳法|棍法|腿法|鞭法|掌法|指法|魔音|力道|体魄|感知|经脉|灵巧|速度|悟性)(\d+) ?	{{1}} $2, {{3}} $4, {{5}} $6
+# The battle log (GitHub issue 36): the game glues a line from words with their own spaces (" 施展了 ", " 对 ") and
+# clauses ("，回复 {0} 气血"), so no template of the code has the shape of the whole line. A clause at the end is
+# taken off and the rest is looked up again, so any number of clauses in any order reads as one sentence.
+(.+?) *，回复 ?(\d\S*?) ?气血	{{1}}, restoring $2 Health
+(.+?) *，回复 ?(\d\S*?) ?护甲	{{1}}, restoring $2 Armor
+(.+?) *，回复 ?(\d\S*?) ?真气	{{1}}, restoring $2 True Qi
+(.+?) *，所有武功冷却减 ?(\d\S*)	{{1}}, reducing all martial arts cooldowns by $2
+(.+?) *，持续 ?(\d+) ?回合	{{1}}, lasting $2 turns
+(.+?) 使用了 召唤武功 (.+)	{{1}} used the summoning art {{2}}
+(.+?) 施展了 (.+?) 对 (.+)	{{1}} unleashed {{2}} on {{3}}
+(.+?) 使用了 (.+?) 对 (.+)	{{1}} used {{2}} on {{3}}
+(.+?) 施展了 (.+)	{{1}} unleashed {{2}}
+(.+?) 使用了 (.+)	{{1}} used {{2}}
+(.+?) 待机	{{1}} stands by
+(.+?) 加入队伍	{{1}} joined the party
+(.+?) 离开队伍	{{1}} left the party
 # A spoken line while a full-screen picture is up (GitHub issue 8): the game glues the speaker's name, a colon and the line
 # into one text before it asks for the language. Last in the file: every more exact shape comes first.
 ([^:：\n\[\]{}]{1,12}):([\s\S]+)	{{1}}: {{2}}

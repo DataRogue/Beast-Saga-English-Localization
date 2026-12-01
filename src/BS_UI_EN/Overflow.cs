@@ -18,6 +18,9 @@ namespace BeastSagaEN
     ///   OVER     two texts of one panel lie over each other
     ///   GROW     a box of fixed size holds a name and a small number ("Lockpicking 1") and would cut the
     ///            number once it has three digits (GitHub issue 26: Lockpicking 25 showed as Lockpicking 2)
+    ///   UNDER    a text lies under a small control of the same panel: a button, or a control that is hidden
+    ///            now and shows in another state of the page (GitHub issue 37: the plus buttons of the attributes
+    ///            are hidden until there is a point to spend, and a layout rule had moved the numbers to their place)
     /// </summary>
     internal static class Overflow
     {
@@ -117,6 +120,25 @@ namespace BeastSagaEN
                 if (t.pivotAsAnchor) { dx -= t.pivotX * w; dy -= t.pivotY * h; }
                 if (!byParent.TryGetValue(parent.Pointer, out var list)) byParent[parent.Pointer] = list = new List<Box>();
                 list.Add(new Box { T = t, X = dx, Y = dy, W = dw, H = dh, Text = text });
+                int kids = parent.numChildren;
+                if (kids > 80) continue;
+                for (int i = 0; i < kids; i++)
+                {
+                    var s = parent.GetChildAt(i);
+                    if (s == null || s.Pointer == t.Pointer || s.TryCast<GTextField>() != null) continue;
+                    float sw = s.width * Math.Abs(s.scaleX), sh = s.height * Math.Abs(s.scaleY);
+                    if (sw < 6f || sh < 6f || sw > 120f || sh > 120f) continue;
+                    var sd = s.displayObject;
+                    bool hidden = !s.visible || s.alpha <= 0.01f || sd == null || sd.parent == null;
+                    if (!hidden && s.TryCast<GButton>() == null) continue;
+                    float sx = s.pivotAsAnchor ? s.x - s.pivotX * sw : s.x, sy = s.pivotAsAnchor ? s.y - s.pivotY * sh : s.y;
+                    float ox = Math.Min(dx + dw, sx + sw) - Math.Max(dx, sx);
+                    float oy = Math.Min(dy + dh, sy + sh) - Math.Max(dy, sy);
+                    if (ox < 6f || oy < Math.Max(6f, 0.35f * dh)) continue;
+                    // what covers the whole text is its background or the zone that takes the pointer, not a neighbour
+                    if (ox * oy > 0.9f * dw * dh) continue;
+                    Note(hidden ? "UNDER (hidden control)" : "UNDER", t, text, $"{ox:0}x{oy:0} px under {s.name} at {sx:0},{sy:0} {sw:0}x{sh:0} | text at {dx:0},{dy:0} {dw:0}x{dh:0}");
+                }
             }
             foreach (var list in byParent.Values)
             {

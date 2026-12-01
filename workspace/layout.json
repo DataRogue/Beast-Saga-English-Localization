@@ -245,9 +245,15 @@
       "note": "Stat names (Strength:, Comprehension:) were cut after five letters in a 70 px box One fixed size, no shrinking (2026-11-30). Comprehension: is 122 px at 18. Comprehension: measured 127 px in the game."
     },
     {
+      "path": "Point_6<StateBag/Point> > Txt",
+      "x": 142, "width": 62, "fontSize": 22, "autoSize": "None", "singleLine": true, "align": "right",
+      "note": "Comprehension has no plus button and the longest name (127 px, ends at 147): its value ends where the plus buttons of the other rows end, and three digits start at 166."
+    },
+    {
       "path": "<StateBag/Point> > Txt",
-      "x": 158, "width": 50, "fontSize": 22, "autoSize": "None", "singleLine": true,
-      "note": "The stat value moves right to make room for the longer name One fixed size, no shrinking (2026-11-30)."
+      "x": 112, "width": 62, "fontSize": 22, "autoSize": "None", "singleLine": true, "align": "right",
+      "also": [{"name": "Add", "x": 176}],
+      "note": "GitHub issue 37: the value had been moved to x 158 for the longer names, onto the plus button (Add at 135, 30 px), which is hidden until there is a point to spend. Now name (the longest with a button is Perception:, ends at 109), value right-aligned to 174, plus button 176 to 206 in the 210 px row. One fixed size, no shrinking."
     },
     {
       "path": "<Common/QuitTip> > title",
@@ -821,13 +827,13 @@
     },
     {
       "path": "<Tip/WuxingUpPanel> > n8",
-      "x": 84, "y": 131, "width": 326, "height": 84, "fontSize": 64, "autoSize": "None", "align": "Center",
-      "note": "Insight Up at 82 px was 407 px wide and stuck out of the gold ring on the right"
+      "x": 98, "y": 150, "width": 326, "height": 46, "fontSize": 34, "autoSize": "None", "singleLine": true, "align": "Center",
+      "note": "The gold ring holds 326 px. GitHub issue 39: the attribute has one name, Comprehension, so the heading is Comprehension Up, which is 297 px wide at 34 px on one line (at the 64 px of Level Up it broke into two lines and was cut); the box stands 14 px further right, round the middle of the ring"
     },
     {
       "path": "<Tip/TextTran> > title",
       "fontSize": 18, "autoSize": "None", "singleLine": true,
-      "note": "Level-up notice: Insight Points, Attribute Points and Trait Points sit in three containers and came out at 22, 20 and 26 px One fixed size, no shrinking (2026-11-30)."
+      "note": "Level-up notice: Insight Points, Attribute Points and Trait Points sit in three containers and came out at 22, 20 and 26 px. One fixed size, no shrinking (2026-11-30). The light patch behind the dark text is about 175 px wide, so a text may be 165 px at most: Comprehension + N (GitHub issue 39; Comprehension Points + N was 197 px and its first letter stood on the dark)."
     },
     {
       "path": "<Smith/ListItemTag> > title",
