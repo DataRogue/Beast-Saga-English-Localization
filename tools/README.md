@@ -233,8 +233,8 @@ page is seen in the game by giving its item (`lua AwardItem('书_牛大力的日
 
 A fourth check, for sameness (GitHub issues 6 and 7): `python3 tools/qa_text.py` writes `staged/qa/report.tsv` with
 (1) check choices (`（判定：X N）`) whose English differs before "(Check: ...)" or from the plain sentence, (2) texts that
-differ only in a number and read differently, (3) a small letter after an interjection or a form of address that
-stands alone before an ellipsis at the start of a sentence; `--apply-ellipsis` writes the capitals of (3). Run it
+differ only in a number and read differently, (3) a small letter after an ellipsis, anywhere (strict since 0.1.4, GitHub issue 27: no exception for a pause
+inside a sentence); `--apply-ellipsis` writes the capitals of (3). Run it
 after any change to the tables; it should report 0, 1 (one long line kept on purpose) and 0.
 
 A fifth check, for names (GitHub issues 13 and 16): `python3 tools/qa_names.py` (`--list`, `--accept`). Names that
@@ -353,4 +353,19 @@ what the review found, with a backup and a change list (`staged/review/ctx33_cha
   holds the Chinese name must hold its English name. `python3 tools/qa_terms.py <Chinese>` shows how the texts
   word a name now, to choose the name before it goes into the list.
 - `tools/qa_text.py` rule 4: a check result reads (Check passed), (Check failed), (Stat succeeded), (Stat failed).
-- `tools/release.py` gate 5 runs check_coverage, qa_text, qa_names, qa_terms and wants a fresh self test.
+- `tools/release.py` gate 5 runs check_coverage, qa_text, qa_names, qa_terms, qa_choices and wants a fresh self test.
+
+Since 0.1.4 (GitHub issues 26 to 28):
+
+- `python3 tools/qa_choices.py` reads every choice that starts with a bracket: inside the brackets only the first
+  word and names keep a capital. Names are the glossary names whose Chinese stands in the same text, quoted
+  spans, and the lines of `glossary/choice_case_keep.tsv` (`word`, `name`, `rx`). `--apply` writes the small
+  letters and logs them to `staged/qa/choices_applied.tsv`; read that log, a name the lists do not know is
+  lowered too.
+- `glossary/terms_one_name.tsv` has two more kinds of row. `case<TAB>Chinese<TAB>English`: wherever the Chinese
+  stands, the English keeps exactly these capitals (Censor, Wedge, Dragon Qi: terms the game highlights).
+  `ok<TAB>hash`: this text is right as it is (the first 12 hex digits of the SHA-1 of its Chinese). `staged/review/em34_scan.py` lists highlighted terms that
+  are written with other capitals somewhere; plain words among them (docks, starlight) are not for the list.
+- Overflow kind GROW: a fixed box with "name + number" of one or two digits whose text would be cut with three
+  digits. Size boxes with the largest value the game can show, measured in the game (dev command
+  `uiset <path end> = <a real game text with 100>`), never with a sample of one digit.

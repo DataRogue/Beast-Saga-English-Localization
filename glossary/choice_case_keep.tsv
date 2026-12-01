@@ -1,0 +1,53 @@
+# What tools/qa_choices.py leaves in capitals inside the square brackets of a choice.
+# word<TAB>capital words that are names   |   rx<TAB>a regular expression: a text that matches stays as it is
+rx	Order[:\]]
+rx	^Hand in \[
+rx	^\[(Wanted Notice|Herb Bounty|Subjugation Order|Scene [A-Z]\w+|Great Fortune|Minor Fortune|Great Misfortune|Minor Misfortune|Fortune|Misfortune)\]
+rx	\[(Empty Save|Load Save|Quick Save \d+|Autosave \d+|Save \d+|Start New Game\+)\]
+rx	^\[Redeem .* Manual\]
+rx	^\[Entry::|^\[zszs|^\[Add All Teammates\]
+rx	^\[\w+ Bounty\]|^\[Affinity \d+ Event\]|^\[Important\]|^\[Jianghu Martial Arts\]
+rx	^\[(A Precious Mirror for a Fair Lady|Book Theft at Bailingyu|Flawless Azure Jade|How Many Blossoms Fell|Lamp Dims, River City Maple|Moon Lights Half the Window|Pagoda Suppresses River Demon|Picking Chrysanthemums at Ling Residence|Recover the Land Deed|Stealing Jade, Stealing Fragrance|Strong-Arming the Next Chapter|Teaching the Disobedient Swallow a Lesson|The Great Ledger Show|The Landlady's Woes|Three Immortals Return to the Cave|Wind Brushes Lotus Pond Fragrance|Wind Sends Butterfly First to Know|Divide and Rule; Division Makes It Possible|Justice Falls from Heaven!|Supreme Sage Slash!|Silver Tongue)\]$
+rx	^\[(Path of Chivalry|Be a Great Thief|Be a Mighty Thief)\]
+word	Fox Ya's Pig Hengha An'an An'an's Boa Goat Qingcheng Grandpa's Grandfather Huang Liang Leopard Duoqing Lizard Yinlin Bagua Clove King's Nutgrass Qiaoyun's Linzhou Gudao Qingmenyin Hualai Hualai's Qian Xiang'er Cat Tutu's Snake Baihui Yingxiang Dragon's Grade Tier Erjing Sanli's
+name	Little Black Rabbit
+name	Little White Rabbit
+name	Third Assassin Under Heaven
+name	Plain Tea Caddy
+name	Plain Tea Caddies
+name	Mountain Azalea
+name	Chatty Water
+name	Tortoise Shell
+name	Big Sister
+name	Senior Sister
+name	Senior Brother
+name	Junior Brother
+name	Manor Lord's
+name	Copper Coins
+name	Internal Force
+name	Internal Skill
+name	Acupoint Seal
+name	Yin-Yang Jades
+name	Great Immortal Wolf
+name	Rabbit Residence
+name	Qiyao Underground Palace
+name	Kunpeng Cult Headquarters
+name	Classic of the Way
+name	Podao Sword Plaza
+name	Huoyao Palace
+name	Uncle Bat Er
+name	Second Uncle Bat's
+name	Burnt Tail Zither
+name	Yingru Tail
+name	Boss Donkey
+name	Old Ox
+name	Miss Zhe
+name	Miss Yue'er
+name	Senior Hong
+name	Bear Qi's
+name	Bear Anding's Head and Finger
+name	Pig Shangshu's Ring Finger and Sachet
+name	Hundred Birds Hail the Phoenix Flute
+name	Eldest Senior Brother
+name	Dragon-Trapping Lock Shard
+word	Lord

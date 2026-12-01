@@ -172,7 +172,7 @@ def check_report(ver, ship):
 def text_checks():
     """Gate 5. Returns the list of what failed."""
     bad = []
-    for tool in ("check_coverage.py", "qa_text.py", "qa_names.py", "qa_terms.py"):
+    for tool in ("check_coverage.py", "qa_text.py", "qa_names.py", "qa_terms.py", "qa_choices.py"):
         r = subprocess.run([sys.executable, str(REPO / "tools" / tool)], cwd=str(REPO), capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             tail = (r.stdout or r.stderr).strip().splitlines()[-1:] or [""]

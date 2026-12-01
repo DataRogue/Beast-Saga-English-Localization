@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.1.4 (test build, 2026-12-01)
+
+Issues 26 to 28, and the kind of problem behind each.
+
+- A number that outgrows its box (issue 26: Lockpicking 25 read "Lockpicking 2"). The skill boxes of the
+  attributes page were sized with a level of one digit, so a second digit was cut. Both skill grids are 16 px
+  now and the life skill columns are wider; measured in the game with level 100 (Demonic Sound 100, Blacksmithing
+  100, Lockpicking 100 all fit). So that a screenshot is not needed for the next one: `Overflow.cs` has a new
+  kind, GROW. A fixed box that holds "name + number" of one or two digits is listed in `logs/overflow.tsv` when
+  the same text with three digits would be cut. A tour of the character pages, shop, quest log, gu, fishing and
+  battle listed no other box.
+- A capital after every ellipsis (issue 27). Rule 3 of `tools/qa_text.py` kept a small letter where the ellipsis
+  was a pause inside a sentence; the owner reads that as a mistake, in choices above all. The rule is strict
+  now: the first letter after "..." is a capital, everywhere. 6,339 places in 5,637 texts.
+- Bracket choices in sentence case. The context review of 0.1.3 fixed the Title Case choices it happened to
+  read. New check `tools/qa_choices.py` reads every choice that starts with a bracket: inside the brackets only
+  the first word and names keep a capital ("[Pick the lock]", "[Check failed]"). Names come from the glossary
+  and from `glossary/choice_case_keep.tsv`. 93 rows. It is a gate of the release tool.
+- A highlighted term keeps its capital (issue 28). The game highlights Censor, Wedge and Dragon Qi as terms;
+  the lines around them wrote "a censor", "the 'wedge'", "dragon qi", "the dragon's qi". The token of the
+  Censor's office had three names (Censor's Order, Censor's token, Censor's order) and is the Censor's Order
+  everywhere, like the item. A sweep of all 466 highlighted terms for the same thing added Chancellor, Acting
+  Sect Leader, Yin-Yang Jade, Divine Beast Qi, Sutra Debate Assembly and Xiao's Gall. 147 rows.
+  `tools/qa_terms.py` holds it: "case" rows in `glossary/terms_one_name.tsv` name the terms whose capitals
+  must stand wherever the Chinese stands, "ok" rows name the texts that are right as they are (the three lines
+  that play on a plain wedge).
+- By hand, six rows: Nutgrass (was Cyperus in one choice, the item is Nutgrass), three labels "Lockpicking"
+  (was "Lockpick"), "[Perception succeeded]", "[Persuasion failed] Damn your mother!".
+
+Not done: the small unit sheet (`RoleInfo/Label1`) has boxes of 90 and 70 px for "attribute + number" and
+"art + number"; it was never seen in the game, so it is not measured. Words the game highlights that are also
+plain words (snow mountain, docks, starlight) keep the small letter outside the highlight.
+
 ## 0.1.3 (test build, 2026-11-30)
 
 The context review. The owner's rule is that a line or a choice is translated with the lines before it, the

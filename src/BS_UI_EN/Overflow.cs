@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using FairyGUI;
 
 namespace BeastSagaEN
@@ -15,10 +16,14 @@ namespace BeastSagaEN
     ///   SMALL    a shrinking box, the text is drawn at under 80% of its size
     ///   OUT      the text of a button or label reaches beyond the button
     ///   OVER     two texts of one panel lie over each other
+    ///   GROW     a box of fixed size holds a name and a small number ("Lockpicking 1") and would cut the
+    ///            number once it has three digits (GitHub issue 26: Lockpicking 25 showed as Lockpicking 2)
     /// </summary>
     internal static class Overflow
     {
         static readonly HashSet<string> Seen = new HashSet<string>(StringComparer.Ordinal);
+        static readonly Regex GrowRx = new Regex(@"^[^\d\n]+[ :](\d{1,2})$", RegexOptions.Compiled);
+        const float DigitWidth = 0.56f; // of the text size, measured with the game's font (Lockpicking 1 and 100 at 18 px: 105 and 125)
         static StreamWriter _w;
         static int _frame;
         static bool _failed;
@@ -87,6 +92,12 @@ namespace BeastSagaEN
                 else if (auto == AutoSizeType.Shrink && tf._fontSizeScale > 0f && tf._fontSizeScale < 0.8f) kind = "SMALL";
                 else if ((parent.TryCast<GButton>() != null || parent.TryCast<GLabel>() != null) && parent.width > 8f
                     && (left < -4f || left + w > parent.width + 4f) && (auto == AutoSizeType.Both || auto == AutoSizeType.Height)) kind = "OUT";
+                if (kind == null && auto == AutoSizeType.None)
+                {
+                    var gm = GrowRx.Match(text);
+                    if (gm.Success && tw + (3 - gm.Groups[1].Length) * DigitWidth * size > w + 3f)
+                        Note(shows ? "GROW" : "GROW (hidden)", t, text, $"size {size} box {w:0}x{h:0} text {tw:0} now, {tw + (3 - gm.Groups[1].Length) * DigitWidth * size:0} with three digits");
+                }
                 if (kind != null) Note(shows ? kind : kind + " (hidden)", t, text, $"size {size} scale {tf._fontSizeScale:0.00} box {w:0}x{h:0} text {tw:0}x{th:0} in {parent.width:0}x{parent.height:0} at {t.x:0},{t.y:0} {auto}");
                 // the drawn text, not the box: a box of fixed size is often wider than its text
                 float dw = Math.Min(tw, auto == AutoSizeType.None || auto == AutoSizeType.Shrink ? w : tw), dh = Math.Min(th, Math.Max(h, size));

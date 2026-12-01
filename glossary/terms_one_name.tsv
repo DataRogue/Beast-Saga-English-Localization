@@ -1,6 +1,6 @@
 # One thing, one English name inside sentences. tools/qa_terms.py reads this list: every text that holds the Chinese
 # must hold one of the English forms (letter case aside). Chinese, English forms separated by |, note.
-# A text that is right without the name (a pronoun, a short form) goes into the third list of qa_terms.py by its Chinese.
+# A text that is right without the name goes into an "ok" row by its Chinese; "case" rows hold capitals (both at the end).
 决云剑	Cloud-Splitting Sword|the sword sinks	a famous sword; was written five ways
 无痕仙子	Traceless Fairy	epithet, translated
 毒娘子	Poison Lady	Rat Sanniang's epithet
@@ -25,3 +25,25 @@
 狗哈叔叔	Uncle Dog Ha
 熊猫仙人	Panda Immortal
 极乐真君	True Lord Jile
+御史令	Censor's Order	the token of his office: 御史令, 御史令牌 and 御史腰牌 are one thing (issue 28)
+御史腰牌	Censor's Order
+龙气	Dragon Qi
+# case: Chinese, English with its capitals. Every time the English stands in a text with that Chinese, it keeps them.
+case	御史	Censor	his office; the game highlights the term (issue 28)
+case	楔子	Wedge	his title
+case	新楔	Wedge	
+case	楔主	Wedge Lord	
+case	楔官	Wedge Officer	
+case	龙气	Dragon Qi	
+case	御史令	Censor's Order	
+case	御史腰牌	Censor's Order	
+case	阴阳玉	Yin-Yang Jade	
+case	宰相	Chancellor	
+case	神兽之气	Divine Beast Qi	
+case	辩经大会	Sutra Debate Assembly	
+case	嚣的胆	Xiao's Gall	
+case	代掌门	Acting Sect Leader	
+# ok: a text that is right as it stands, by the first 12 hex digits of the SHA-1 of its Chinese (no story text in this file).
+ok	e50499bbecc4	a plain wedge is meant; the hero hears his title in it
+ok	575a19644ee1	a plain wedge is meant; the hero hears his title in it
+ok	bda3b3ed9390	a plain wedge is meant; the hero hears his title in it

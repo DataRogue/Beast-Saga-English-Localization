@@ -35,48 +35,48 @@
     },
     {
       "path": "<StateBag/Label3> > T0<StateBag/BtnTxt> > title",
-      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "fontSize": 16, "autoSize": "None", "singleLine": true, "inset": 0,
       "parent": {"x": 52, "width": 94},
-      "note": "Kinds of art on the attributes page: 18 px, the third column starts further left so Demonic Sound 10 (138 px) ends inside the frame. They had 13 px, the size the longest of the nine needed in 100 px"
+      "note": "Kinds of art on the attributes page: 16 px, the size at which Demonic Sound 100 (138 px by the game's own measure) ends inside its 140 px. At 18 px a level of two digits was cut (GitHub issue 26). They had 13 px, the size the longest of the nine needed in 100 px"
     },
     {
       "path": "<StateBag/Label3> > T1<StateBag/BtnTxt> > title",
-      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "fontSize": 16, "autoSize": "None", "singleLine": true, "inset": 0,
       "parent": {"x": 150, "width": 94}
     },
     {
       "path": "<StateBag/Label3> > T2<StateBag/BtnTxt> > title",
-      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "fontSize": 16, "autoSize": "None", "singleLine": true, "inset": 0,
       "parent": {"x": 248, "width": 140}
     },
     {
       "path": "<StateBag/Label3> > T3<StateBag/BtnTxt> > title",
-      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "fontSize": 16, "autoSize": "None", "singleLine": true, "inset": 0,
       "parent": {"x": 52, "width": 94}
     },
     {
       "path": "<StateBag/Label3> > T4<StateBag/BtnTxt> > title",
-      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "fontSize": 16, "autoSize": "None", "singleLine": true, "inset": 0,
       "parent": {"x": 150, "width": 94}
     },
     {
       "path": "<StateBag/Label3> > T5<StateBag/BtnTxt> > title",
-      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "fontSize": 16, "autoSize": "None", "singleLine": true, "inset": 0,
       "parent": {"x": 248, "width": 140}
     },
     {
       "path": "<StateBag/Label3> > T6<StateBag/BtnTxt> > title",
-      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "fontSize": 16, "autoSize": "None", "singleLine": true, "inset": 0,
       "parent": {"x": 52, "width": 94}
     },
     {
       "path": "<StateBag/Label3> > T7<StateBag/BtnTxt> > title",
-      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "fontSize": 16, "autoSize": "None", "singleLine": true, "inset": 0,
       "parent": {"x": 150, "width": 94}
     },
     {
       "path": "<StateBag/Label3> > T8<StateBag/BtnTxt> > title",
-      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "fontSize": 16, "autoSize": "None", "singleLine": true, "inset": 0,
       "parent": {"x": 248, "width": 140}
     },
     {
@@ -866,50 +866,50 @@
     },
     {
       "path": "<StateBag/Label4> > T0<StateBag/BtnTxt> > title",
-      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
-      "parent": {"x": 146, "y": 16, "width": 128, "scale": 1},
-      "note": "Life skills on the attributes page: eight names in four columns that used 70 px each of the 90 there are (the game shows them at 0.7), which made Blacksmithing 10 px One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
+      "inset": 0, "fontSize": 16, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 144, "y": 16, "width": 130, "scale": 1},
+      "note": "Life skills on the attributes page: eight names in four columns that used 70 px each of the 90 there are (the game shows them at 0.7), which made Blacksmithing 10 px. 16 px since issue 26 (Lockpicking 25 showed as Lockpicking 2 at 18 px): Blacksmithing 100 is 125 px in 130, Lockpicking 100 is 111 px in 116, measured in the game. One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T1<StateBag/BtnTxt> > title",
-      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
-      "parent": {"x": 146, "y": 52, "width": 128, "scale": 1},
+      "inset": 0, "fontSize": 16, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 144, "y": 52, "width": 130, "scale": 1},
       "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T2<StateBag/BtnTxt> > title",
-      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
-      "parent": {"x": 146, "y": 88, "width": 128, "scale": 1},
+      "inset": 0, "fontSize": 16, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 144, "y": 88, "width": 130, "scale": 1},
       "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T3<StateBag/BtnTxt> > title",
-      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
-      "parent": {"x": 146, "y": 124, "width": 128, "scale": 1},
+      "inset": 0, "fontSize": 16, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 144, "y": 124, "width": 130, "scale": 1},
       "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T4<StateBag/BtnTxt> > title",
-      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
-      "parent": {"x": 278, "y": 16, "width": 112, "scale": 1},
+      "inset": 0, "fontSize": 16, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 276, "y": 16, "width": 116, "scale": 1},
       "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T5<StateBag/BtnTxt> > title",
-      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
-      "parent": {"x": 278, "y": 52, "width": 112, "scale": 1},
+      "inset": 0, "fontSize": 16, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 276, "y": 52, "width": 116, "scale": 1},
       "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T6<StateBag/BtnTxt> > title",
-      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
-      "parent": {"x": 278, "y": 88, "width": 112, "scale": 1},
+      "inset": 0, "fontSize": 16, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 276, "y": 88, "width": 116, "scale": 1},
       "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T7<StateBag/BtnTxt> > title",
-      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
-      "parent": {"x": 278, "y": 124, "width": 112, "scale": 1},
+      "inset": 0, "fontSize": 16, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 276, "y": 124, "width": 116, "scale": 1},
       "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
