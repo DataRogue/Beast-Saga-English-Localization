@@ -37,6 +37,7 @@
 (.+?)不足	Not enough {{1}}
 体魄(.+)	Physique {{1}}
 力道(.+)	Strength {{1}}
+发现(.+)	Discovered {{1}}
 存档(.+)	Save {{1}}
 感知(.+)	Perception {{1}}
 灵巧(.+)	Agility {{1}}

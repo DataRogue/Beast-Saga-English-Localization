@@ -25,8 +25,10 @@ HAN = re.compile(r'[\u3400-\u4dbf\u4e00-\u9fff]')
 BLANK = re.compile(r'\{(\d)\}')
 # marks of messages meant for the game's makers, never shown to a player
 DEBUG = ('失败', '出错', '丢失', '不存在', '并未存在', '重复', 'ECS', 'UI对象', 'GUID', '恢复值', '减少值',
-         '减血值', '完成{', '时间{', '地图{', '信息{', '发现{', '文件', '请求', '线程', '参数', '注册', '监控',
+         '减血值', '完成{', '时间{', '地图{', '信息{', '文件', '请求', '线程', '参数', '注册', '监控',
          '道具为', '提供护甲', '山海录伤害', 'InfoFormat', '步骤', '任务控制', '自动化任务')
+# '发现{' stood in this list for the ECS messages ("发现ID [{0}] 重复的实体"), which 'ECS' and 'GUID' catch anyway. It also
+# threw out "发现{0}", the banner the player sees on reaching a new place (GitHub issue 29).
 
 
 def english():

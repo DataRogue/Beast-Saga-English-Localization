@@ -1101,6 +1101,17 @@
       "note": "Hold Z to Melt Down at the head of a weapon's detail panel: the box grew to the right, over the heart that marks a favourite. It ends where the Chinese ended (135 px into its 150 px frame) and grows to the left, where the panel is empty above the name"
     },
     {
+      "path": "<StateBag/Label1Value> > List > <StateBag/KFItem> > title",
+      "arrange": "attack-list",
+      "note": "GitHub issue 34 (2026-12-01): an equipped art's name and its attack power share one row of 324 px; a long English name pushed the number out of the row. A name that does not fit with its number goes on two lines and the row grows: arrange attack-list, see Arrange.cs. The size stays 22 px, the size of the values under the list."
+    },
+    {
+      "path": "<StateBag/Label4> > Txt<StateBag/ScrooleTxt> > title",
+      "fontSize": 16, "autoSize": "Height", "singleLine": false, "align": "left", "valign": "top",
+      "arrange": "companion",
+      "note": "GitHub issue 32 (2026-12-01): a companion's sects and usable weapons, which the game writes into the Life panel where the player has two round buttons. It lay over the Life skills (the English two-column layout was made on the player's page) and shrank to fit. 16 px fixed, the size of the skills; the sects stand above the Life skills (which begin at the left, where the buttons are not) and the weapons under the kinds of art: arrange companion, see Arrange.cs."
+    },
+    {
       "path": "<KungFu/KFBase> > Name",
       "singleLine": false, "breakOver": 22, "fontSize": 18, "autoSize": "None", "valign": "middle",
       "note": "A row of the list of martial arts: one long name (Drunken Eight Immortals Staff Technique) on one line made every row 11 px; the box is 65 px high and holds two lines One fixed size, no shrinking (2026-11-30)."

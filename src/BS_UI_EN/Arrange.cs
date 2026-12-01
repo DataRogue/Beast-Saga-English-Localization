@@ -18,6 +18,21 @@ namespace BeastSagaEN
     ///   Arts) each open a narrow drop-down made for words of two to four Chinese characters: its rows are 94 to
     ///   132 px wide and "Fist Technique" was cut to "Fist Tec". A drop-down becomes as wide as its longest word
     ///   needs, and stays in the middle under its button. The rule is on the title of a row.
+    ///
+    ///   "attack-list" (GitHub issue 34). On the attributes page every equipped art is a row of 324 px: its
+    ///   picture, its name, and behind the name its attack power. 22 px were set for names of two to six
+    ///   characters; an English name of 30 letters left no room and the number was cut at the row's end. A name
+    ///   that does not fit on the line with its number takes a second line, with the number behind its last word
+    ///   (one text for the two); the row is as high as its lines, and the five values under the list (Accuracy to
+    ///   Crit Multiplier) follow the list. The rule is on the name of a row.
+    ///
+    ///   "companion" (GitHub issue 32). For a companion the game shows a text in the Life panel of the
+    ///   attributes page, where the player has two round buttons: the sects whose arts the companion can learn
+    ///   and the weapons it can use, as long as seven sect names and nine weapons. The English layout of the Life
+    ///   skills (two columns of four beside the buttons) was made on the player's page and lay under that text.
+    ///   On a companion's page the sects stand above the Life skills, whose four rows take the height that is
+    ///   left, and the weapons stand under the nine kinds of art in the Arts panel beside it, whose rows move
+    ///   together a little. The player's page is as it was. The rule is on that text.
     /// </summary>
     internal static class Arrange
     {
@@ -38,6 +53,28 @@ namespace BeastSagaEN
                     if (drop == null) return;
                     if (!Drops.ContainsKey(drop.Pointer)) Drops[drop.Pointer] = new Drop { Panel = drop, PanelW = drop.width, PanelX = drop.x, ListW = list.width };
                     FilterDrop(Drops[drop.Pointer]);
+                    return;
+                }
+                if (what == "attack-list")
+                {
+                    // box: the name of a row; row, list, the panel with the list and the five values
+                    var row = box.parent;
+                    var lst = row == null ? null : row.parent;
+                    var pan = lst == null ? null : lst.parent;
+                    if (pan == null) return;
+                    Attacks[pan.Pointer] = pan;
+                    AttackList(pan);
+                    return;
+                }
+                if (what == "companion")
+                {
+                    // box: the text; the scroll box around it, the Life panel, the page
+                    var txt = box.parent;
+                    var life = txt == null ? null : txt.parent;
+                    var page = life == null ? null : life.parent;
+                    if (page == null) return;
+                    if (!Companions.ContainsKey(life.Pointer)) Companions[life.Pointer] = new Companion_ { Life = life, Page = page };
+                    Companion(Companions[life.Pointer]);
                     return;
                 }
                 if (what != "kungfu-rows") return;
@@ -130,6 +167,36 @@ namespace BeastSagaEN
                     catch (Exception e) { Gone.Add(kv.Key); DropLast = "watch failed: " + e.GetType().Name + ": " + e.Message; }
                 }
                 foreach (var g in Gone) Drops.Remove(g);
+                Gone.Clear();
+            }
+            if (Attacks.Count > 0)
+            {
+                foreach (var kv in Attacks)
+                {
+                    try
+                    {
+                        var p = kv.Value;
+                        if (p == null || p.isDisposed) { Gone.Add(kv.Key); continue; }
+                        if (p.parent != null) AttackList(p);
+                    }
+                    catch (Exception e) { Gone.Add(kv.Key); AttackLast = "watch failed: " + e.GetType().Name + ": " + e.Message; }
+                }
+                foreach (var g in Gone) Attacks.Remove(g);
+                Gone.Clear();
+            }
+            if (Companions.Count > 0)
+            {
+                foreach (var kv in Companions)
+                {
+                    try
+                    {
+                        var p = kv.Value.Life;
+                        if (p == null || p.isDisposed) { Gone.Add(kv.Key); continue; }
+                        if (p.parent != null) Companion(kv.Value);
+                    }
+                    catch (Exception e) { Gone.Add(kv.Key); CompanionLast = "watch failed: " + e.GetType().Name + ": " + e.Message; }
+                }
+                foreach (var g in Gone) Companions.Remove(g);
                 Gone.Clear();
             }
             if (Watched.Count == 0) return;
@@ -248,6 +315,221 @@ namespace BeastSagaEN
             var trunk = panel.GetChild("n1");
             if (trunk != null) moved += Size(trunk, trunk.width, 305f + 2f * Lift - 24f + grown);
             if (moved > 0) { Done++; Last = "kungfu-rows: " + rows + " rows, lines " + Lines[0] + "/" + Lines[1] + "/" + Lines[2] + " of " + budget + " (equipped " + Used[0] + "/" + Used[1] + "/" + Used[2] + ", slots " + Slots[0] + "/" + Slots[1] + "/" + Slots[2] + "), " + moved + " changes, the last: " + What; }
+        }
+
+        // ---- attack-list ----
+
+        static readonly System.Collections.Generic.Dictionary<IntPtr, GComponent> Attacks = new System.Collections.Generic.Dictionary<IntPtr, GComponent>();
+        sealed class Line_ { public string Key, Name, Flow; public bool Two; }
+        static readonly System.Collections.Generic.Dictionary<IntPtr, Line_> AttackRows = new System.Collections.Generic.Dictionary<IntPtr, Line_>();
+        public static int AttackDone { get; private set; }
+        public static string AttackLast = "";
+
+        // <StateBag/Label1Value> (324x355): heading n2 at 0,-1; List at 0,30, as high as its rows of 30; T1 to T5
+        // under it, 32 px each. A row <StateBag/KFItem> (324x30): icon 0,0 30x30; title at 40,-3; T1 5 px behind it.
+        const float NameX = 40f, NumberGap = 5f, RowLine = 30f, ValuePitch = 32f;
+        const int LineTight = -4;        // the lines of a name on two lines: 26 px apart, as far as the rows of one line
+
+        static void AttackList(GComponent panel)
+        {
+            var lo = panel.GetChild("List");
+            var list = lo == null ? null : lo.TryCast<GComponent>();
+            if (list == null) return;
+            int rows = list.numChildren, moved = 0, two = 0;
+            float y = 0f;
+            for (int i = 0; i < rows; i++)
+            {
+                var row = list.GetChildAt(i).TryCast<GComponent>();
+                if (row == null) continue;
+                var to = row.GetChild("title");
+                var title = to == null ? null : to.TryCast<GTextField>();
+                var no = row.GetChild("T1");
+                var number = no == null ? null : no.TryCast<GTextField>();
+                if (title == null || title._textField == null) { y += row.height; continue; }
+                if (!AttackRows.TryGetValue(row.Pointer, out var st)) AttackRows[row.Pointer] = st = new Line_();
+                // the name as the game wrote it: what stands in the box, unless that is our own name with its number
+                string shown = title.text ?? "", power = number == null ? "" : number.text ?? "";
+                string name = st.Flow != null && shown == st.Flow ? st.Name : shown;
+                string key = name + "\u0001" + power;
+                if (st.Key != key)
+                {
+                    // a new name or number: the widths of the two on one line decide
+                    if (title.autoSize != AutoSizeType.Both) title.autoSize = AutoSizeType.Both;
+                    if (!title.singleLine) title.singleLine = true;
+                    if (shown != name) title.text = name;
+                    float numberW = number == null || number._textField == null || power.Length == 0 ? 0f : number._textField.textWidth + 4f;
+                    st.Two = power.Length > 0 && NameX + title._textField.textWidth + 4f + NumberGap + numberW > row.width + 0.5f;
+                    st.Key = key; st.Name = name; st.Flow = null;
+                    if (st.Two)
+                    {
+                        // On two lines the number is part of the text, so that it stands behind the name's last
+                        // word as it does on one line. When it does not fit there it takes a line of its own, whole:
+                        // the engine would break "65 (No Weapon)" in its middle (a no-break space does not hold).
+                        if (!title.UBBEnabled) title.UBBEnabled = true;
+                        title.singleLine = false;
+                        title.autoSize = AutoSizeType.Height;
+                        var fmt = title.textFormat;
+                        if (fmt.lineSpacing != LineTight) { fmt.lineSpacing = LineTight; title.textFormat = fmt; }
+                        float w0 = (float)Math.Floor(row.width - NameX);
+                        if (Math.Abs(title.width - w0) > 0.5f) title.SetSize(w0, title.height);
+                        float alone = title._textField.textHeight;
+                        string behind = name + " " + power;
+                        title.text = behind;
+                        if (title._textField.textHeight <= alone + 1f) st.Flow = behind;
+                        else
+                        {
+                            // A name that fills one line: its last word goes down to the number ("Crimson Refined
+                            // Divine" / "Palm 292"), so the number is not alone under the name.
+                            st.Flow = name + "\n" + power;
+                            int cut = name.LastIndexOf(' ');
+                            if (cut > 0 && alone < 40f)
+                            {
+                                string down = name.Substring(0, cut) + "\n" + name.Substring(cut + 1) + " " + power;
+                                title.text = down;
+                                if (title._textField.textHeight <= 2f * alone + 1f) st.Flow = down;
+                            }
+                        }
+                    }
+                    if (AttackRows.Count > 64) { AttackRows.Clear(); AttackRows[row.Pointer] = st; }
+                }
+                float rowH = RowLine;
+                if (st.Two)
+                {
+                    two++;
+                    if (title.singleLine) title.singleLine = false;
+                    if (title.autoSize != AutoSizeType.Height) title.autoSize = AutoSizeType.Height;
+                    if (title.text != st.Flow) { title.text = st.Flow; moved++; }
+                    float w = (float)Math.Floor(row.width - NameX);
+                    if (Math.Abs(title.width - w) > 0.5f) { title.SetSize(w, title.height); moved++; }
+                    rowH = Math.Max(RowLine, (float)Math.Ceiling(title._textField.textHeight) + 2f);
+                    if (number != null && number.visible) { number.visible = false; moved++; }
+                }
+                else if (number != null)
+                {
+                    if (!number.visible) { number.visible = true; moved++; }
+                    moved += XY(number, (float)Math.Round(NameX + title._textField.textWidth + 4f + NumberGap), number.y);
+                }
+                moved += Size(row, row.width, rowH);
+                moved += XY(row, row.x, y);
+                y += rowH;
+            }
+            if (rows == 0) return;
+            moved += Size(list, list.width, y);
+            // the five values follow the list; closer together when the box has no room for 32 px each
+            float room = panel.height - list.y - y;
+            float pitch = Math.Max(24f, Math.Min(ValuePitch, (float)Math.Floor(room / 5f)));
+            for (int k = 1; k <= 5; k++)
+            {
+                var v = panel.GetChild("T" + k);
+                if (v != null) moved += XY(v, v.x, list.y + y + (k - 1) * pitch);
+            }
+            if (moved > 0) { AttackDone++; AttackLast = "attack-list: " + rows + " rows, " + two + " on two lines, list " + y + " high, values " + pitch + " apart, " + moved + " changes, the last: " + What; }
+        }
+
+        // ---- companion ----
+
+        sealed class Companion_ { public GComponent Life, Page; public GTextField Weapons; public string Whole = ""; public bool On; }
+        static readonly System.Collections.Generic.Dictionary<IntPtr, Companion_> Companions = new System.Collections.Generic.Dictionary<IntPtr, Companion_>();
+        public static int CompanionDone { get; private set; }
+        public static string CompanionLast = "";
+
+        // The Life panel <StateBag/Label4> (400x170): heading n2 in the left 61 px; the eight skills T0 to T7 in two
+        // columns at x 144 and 276, rows at y 16 and every 36 (layout rules); the text Txt at 42,24 348x96.
+        // The Arts panel <StateBag/Label3> (398x170) beside it: nine kinds T0 to T8 in three columns, rows at y 31, 73, 115.
+        const int CompanionSize = 16;
+        const float LifeX = 64f, LifeW = 328f, LifeTop = 6f, LifeLast = 134f;
+        static readonly float[] ArtsRow = { 31f, 73f, 115f }, ArtsRowNear = { 12f, 44f, 76f };
+
+        static bool Shown(GObject o) => o != null && o.visible && o.displayObject != null && o.displayObject.parent != null;
+
+        static void Companion(Companion_ c)
+        {
+            var life = c.Life;
+            var txo = life.GetChild("Txt");
+            var txt = txo == null ? null : txo.TryCast<GComponent>();
+            var to = txt == null ? null : txt.GetChild("title");
+            var title = to == null ? null : to.TryCast<GTextField>();
+            var ao = c.Page.GetChild("Pane_2");
+            var arts = ao == null ? null : ao.TryCast<GComponent>();
+            if (title == null) return;
+            bool on = Shown(txt) && !string.IsNullOrEmpty(title.text);
+            int moved = 0;
+            if (on)
+            {
+                // The game writes both lines into the one box: the sects stay, the weapons go under the kinds of art.
+                string now = title.text;
+                int cut = now.IndexOf('\n');
+                if (cut >= 0)
+                {
+                    c.Whole = now;
+                    string sects = now.Substring(0, cut).Trim(), weapons = now.Substring(cut + 1).Trim();
+                    if (arts != null)
+                    {
+                        if (c.Weapons == null || c.Weapons.isDisposed)
+                        {
+                            c.Weapons = new GTextField();
+                            c.Weapons.name = "bs_weapons";
+                            c.Weapons.touchable = false;
+                            c.Weapons.singleLine = false;
+                            c.Weapons.autoSize = AutoSizeType.Height;
+                            var f = c.Weapons.textFormat;
+                            var tf = title.textFormat;
+                            f.size = CompanionSize; f.color = tf.color; f.font = tf.font;
+                            c.Weapons.textFormat = f;
+                            c.Weapons.SetSize(336f, 40f);
+                            arts.AddChild(c.Weapons);               // last child: no place the game counts on changes
+                        }
+                        c.Weapons.text = weapons;
+                        title.text = sects;
+                    }
+                    moved++;
+                }
+                if (title.singleLine) title.singleLine = false;
+                if (title.autoSize != AutoSizeType.Height) title.autoSize = AutoSizeType.Height;
+                moved += XY(txt, LifeX, LifeTop);
+                if (Math.Abs(title.width - LifeW) > 0.5f) { title.SetSize(LifeW, title.height); moved++; }
+                moved += XY(title, 0f, 0f);
+                float high = title._textField == null ? 20f : (float)Math.Ceiling(title._textField.textHeight) + 4f;
+                moved += Size(txt, LifeW, high);
+                // four rows of skills between the sects and the panel's lower edge
+                float top = LifeTop + high - 2f;
+                float pitch = Math.Max(21f, Math.Min(36f, (float)Math.Floor((LifeLast - top) / 3f)));
+                top = Math.Min(top, LifeLast - 3f * pitch);
+                for (int i = 0; i < 8; i++)
+                {
+                    var t = life.GetChild("T" + i);
+                    if (t != null) moved += XY(t, i < 4 ? LifeX : 232f, (float)Math.Round(top + (i % 4) * pitch));
+                }
+            }
+            else if (c.On)
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    var t = life.GetChild("T" + i);
+                    if (t != null) moved += XY(t, i < 4 ? 144f : 276f, 16f + (i % 4) * 36f);
+                }
+            }
+            if (arts != null && (on || c.On))
+            {
+                bool near = on && c.Weapons != null && !c.Weapons.isDisposed && !string.IsNullOrEmpty(c.Weapons.text);
+                for (int i = 0; i < 9; i++)
+                {
+                    var t = arts.GetChild("T" + i);
+                    if (t != null) moved += XY(t, t.x, (near ? ArtsRowNear : ArtsRow)[i / 3]);
+                }
+                if (c.Weapons != null && !c.Weapons.isDisposed)
+                {
+                    if (c.Weapons.visible != near) { c.Weapons.visible = near; moved++; }
+                    if (near)
+                    {
+                        float h = c.Weapons._textField == null ? 20f : (float)Math.Ceiling(c.Weapons._textField.textHeight) + 4f;
+                        // one line stands in the middle of the room under the rows, two fill it
+                        moved += XY(c.Weapons, 52f, (float)Math.Round(110f + Math.Max(0f, (48f - h) / 2f)));
+                    }
+                }
+            }
+            c.On = on;
+            if (moved > 0) { CompanionDone++; CompanionLast = "companion: " + (on ? "on" : "off") + ", " + moved + " changes, the last: " + What; }
         }
 
         static int Place(GComponent row, string name, float x, float y, float w = -1f, float h = -1f)

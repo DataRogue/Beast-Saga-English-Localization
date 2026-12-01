@@ -185,6 +185,8 @@ namespace BeastSagaEN
         /// </summary>
         public static bool TryTranslate(string src, out string en)
         {
+            // before the patterns: "感知{0}" would take "感知18 拳法10 " as one value
+            if (!string.IsNullOrEmpty(src) && (src[src.Length - 1] == ' ' || src[src.Length - 1] == '\u3000') && TryList(src, true, out en)) return true;
             if (Known(src, out en)) return true;
             if (string.IsNullOrEmpty(src) || !HasHan(src)) return false;
             return TryPieces(src, out en);
@@ -228,6 +230,60 @@ namespace BeastSagaEN
                 return true;
             }
             return false;
+        }
+
+        // ---- lists: what the game wrote in a loop, each item with a space or two behind it ----
+
+        static readonly Regex ListCut = new Regex(@"[ \u3000]+", RegexOptions.CultureInvariant);
+        static readonly Regex NameNumber = new Regex(@"^([^\d\s]+?)(\d+(?:\.\d+)?%?)$", RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// A list the game builds in a loop: every item followed by one or two spaces, the last one too
+        /// ("感知18 拳法10 " as what a manual requires, "剑  腿  指  " as the weapons a companion can use). In
+        /// Chinese the items stand apart by themselves; English names are several words, and a space between
+        /// two names is no longer a border (GitHub issue 31: "Serpent Belly Crawl Physique 25"). The items come
+        /// out with ", " between them. Only a text of names and numbers is a list, and every item must be a
+        /// row, fit a pattern, or be a row with a number behind it. With "loop" false, three names or more
+        /// with spaces between them count as a list without the space at the end.
+        /// </summary>
+        static bool TryList(string src, bool loop, out string en)
+        {
+            en = null;
+            int n = src.Length;
+            if (n < 4 || n > 200) return false;
+            bool trailing = src[n - 1] == ' ' || src[n - 1] == '\u3000';
+            if (loop && !trailing) return false;
+            bool han = false, gap = false;
+            for (int i = 0; i < n; i++)
+            {
+                char c = src[i];
+                if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF)) { han = true; continue; }
+                if (c == ' ' || c == '\u3000') { if (i > 0 && i < n - 1) gap = true; continue; }
+                if ((c >= '0' && c <= '9') || c == '%' || c == '.') continue;
+                return false;
+            }
+            if (!han || !gap) return false;
+            var core = src.Trim(' ', '\u3000');
+            if (BySource.ContainsKey(src) || BySource.ContainsKey(core)) return false;      // a row of its own
+            var items = ListCut.Split(core);
+            if (items.Length < (trailing ? 2 : 3)) return false;
+            var sb = new StringBuilder(n * 3);
+            foreach (var item in items)
+            {
+                if (item.Length == 0 || item.Length > 14 || !HasHan(item)) return false;
+                string e;
+                if (!Known(item, out e))
+                {
+                    var m = NameNumber.Match(item);
+                    if (!m.Success || !BySource.TryGetValue(m.Groups[1].Value, out var name)) return false;
+                    e = name + " " + m.Groups[2].Value;
+                }
+                if (sb.Length > 0) sb.Append(", ");
+                sb.Append(e.Trim());
+            }
+            en = sb.ToString();
+            if (!Quiet) SeenLog.Glued(src, en);
+            return true;
         }
 
         static readonly Regex Big = new Regex(@"^(\d+(?:\.\d+)?)(千|万|亿)$", RegexOptions.CultureInvariant);
@@ -309,6 +365,7 @@ namespace BeastSagaEN
             if (s.Length == 0) return true;
             if (!HasHan(s)) { Join(sb, Punct(s)); return true; }
             if (Known(s, out var whole)) { Join(sb, whole); return true; }
+            if (level <= 3 && TryList(s, false, out var list)) { Join(sb, list); return true; }
             for (int l = level; l < Cuts.Length; l++)
             {
                 var parts = Cuts[l].Split(s);

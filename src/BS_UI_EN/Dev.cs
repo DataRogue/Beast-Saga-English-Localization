@@ -243,7 +243,7 @@ namespace BeastSagaEN
                     return;
                 }
                 case "hoverall": HoverAll(arg); return;
-                case "arranged": Say("arrangements made " + Arrange.Done + " times; " + Arrange.Last); Say("drop-downs widened " + Arrange.Dropped + " times; " + Arrange.DropLast); return;
+                case "arranged": Say("arrangements made " + Arrange.Done + " times; " + Arrange.Last); Say("drop-downs widened " + Arrange.Dropped + " times; " + Arrange.DropLast); Say("attack list " + Arrange.AttackDone + " times; " + Arrange.AttackLast); Say("companion page " + Arrange.CompanionDone + " times; " + Arrange.CompanionLast); return;
                 case "fontkill": Say(Fonts.Kill()); return;
                 case "texkill":
                     // "texkill [native] [hold]": dispose of the mod's pictures as the game does (native: destroy only the

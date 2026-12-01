@@ -369,3 +369,20 @@ Since 0.1.4 (GitHub issues 26 to 28):
 - Overflow kind GROW: a fixed box with "name + number" of one or two digits whose text would be cut with three
   digits. Size boxes with the largest value the game can show, measured in the game (dev command
   `uiset <path end> = <a real game text with 100>`), never with a sample of one digit.
+
+Since 0.1.5 (GitHub issues 29 to 34):
+
+- Painted Chinese is looked for in every map picture, whatever its shape. `staged/review/sweep35.py` exports the
+  map pictures of 24 to 700 px a side that no sweep exported before into `base_ref/art/sweep35` and makes contact
+  sheets; `staged/review/ruler35.py <out.png> <names>` shows pictures enlarged with a pixel ruler, to read the
+  box of the letters for `OTHER` in `tools/build_signs.py`; `staged/review/pairs35.py <out.png> <names>` shows
+  before and after. New option word "dark" in `OTHER`: the ink is the dark part of what was found (cloth with
+  bright folds). A sign is painted only when its capitals reach about 6 px on the map screen; the comment in
+  `OTHER` lists what was left for that reason.
+- When a map tag, a place name and a sign name the same building, they carry the same English word. To compare:
+  the tags in `glossary/map_labels.tsv`, the place names in the text tables, the sign words in `build_signs.py`
+  by map (the texture scan says which map holds which sign).
+- A layout made on the player's page is tried on a companion's page too (dev command
+  `lua FriendAdd("langyuan")`, then the companion's name on the character page), and a list or a name is tried
+  with the longest value the game has (`uiset <path end> = <a real game text>`).
+- `tools/build_code_patterns.py`: before a mark goes into `DEBUG`, read every template it throws out.

@@ -288,6 +288,7 @@ def redraw(name, english, kind, box=None):
 # Signs without a flat framed panel (cloth banners, stone markers, boards): texture name -> list of
 # (English or list of wordings, rough box of the cloth or stone around the letters, turned). A turned text reads
 # downwards (the way a book's spine does). The letters are found in the box as what differs from its main colour.
+CURTAIN = (16, 12, 82, 62)      # the cloth inside the gold border of a door curtain of 99x88
 OTHER = {
     "baozipai": [("Buns", (16, 78, 58, 152), True)],
     "dangpuqizizi": [("Pawn", (17, 46, 46, 134), True)],
@@ -325,7 +326,7 @@ OTHER = {
     # door curtains of the side rooms (one character on each) and of the gambling house (half of one large
     # character on each curtain of a pair: a word on each instead). A fifth entry is the place for the English.
     # Fourth entry, words: "disc", "light" (thick letters cover most of the box: the ground is its lighter part),
-    # "soft" (letters only a little darker than the ground).
+    # "soft" (letters only a little darker than the ground), "dark" (the ink is the dark part of what was found).
     "klsjmenlian5": [("Side", (20, 10, 82, 60), False, "soft")],
     "klsjmenlian4": [("Room", (20, 10, 82, 60), False, "soft")],
     "menlian3_2": [("Place", (8, 14, 104, 135), True, "", (56, 34, 104, 130))],
@@ -337,6 +338,64 @@ OTHER = {
     "dongnanxibeii_dong": [("E", (8, 7, 43, 41), False, "disc")],
     "dongnanxibeii_nan": [("S", (8, 7, 43, 41), False, "disc")],
     "dongnanxibeii_xi": [("W", (8, 7, 43, 41), False, "disc")],
+    # GitHub issue 30 (2026-12-01): the squarish pictures. The sweeps before took boards (1.6 to 7 times as wide
+    # as high) and the names of known signs; a second picture of a known sign (yizhanqi2, dangtiezi2) and every
+    # cloth or curtain about as wide as high were never looked at. staged/review/sweep35.py exported the 2,172
+    # map pictures left, and these carry writing. A name with two spaces at its end is the game's own.
+    "yizhanqi2": [(["Relay Station", "Relay\nStation"], (22, 36, 60, 114), True)],
+    "dang": [("Pawn", (62, 48, 188, 178), False)],
+    "bufangbu1  ": [("Cloth", (14, 44, 96, 122), False, "soft")],
+    "bufangbu2": [("Shop", (14, 40, 94, 108), False, "soft")],
+    # shop cloths with one character in a round field
+    "fangbu": [("Shop", (20, 15, 70, 65), False, "disc")],
+    "danbu": [("Pills", (25, 14, 75, 63), False, "disc")],
+    "tianbu": [("Sweet", (20, 15, 70, 65), False, "disc")],
+    "yangbu": [("Lamb", (20, 15, 70, 65), False, "disc")],
+    "yaobu": [("Herbs", (23, 14, 71, 62), False, "disc")],
+    "zhibu": [("Weave", (20, 15, 71, 65), False, "disc")],
+    "xinpin": [("New", (37, 34, 77, 91), "best")],
+    "bazhe": [("Sale", (37, 34, 77, 91), "best")],
+    "ya": [("Yamen", (10, 10, 56, 56), False, "disc")],
+    # door curtains with one character each, hung side by side: two or three make a shop's name (铁 匠 铺), so each
+    # has a word that reads with its neighbours in the Chinese order: Iron Craft Shop, Fine Craft Shop, Sundry
+    # Goods Shop, Cloth Shop, Herbs Shop, Mix Herbs Room
+    "wtcbulian": [("Cloth", CURTAIN, False, "dark")],
+    "wtcfanglian": [("Shop", CURTAIN, False, "dark")],
+    "wtchuolian": [("Goods", CURTAIN, False, "dark")],
+    "wtcjianglian": [("Craft", CURTAIN, False, "dark")],
+    "wtcpuian": [("Shop", CURTAIN, False, "dark")],
+    "wtcqiaolian": [("Fine", CURTAIN, False, "dark")],
+    "wtctielian": [("Iron", CURTAIN, False, "dark")],
+    "wtcyaolian": [("Herbs", CURTAIN, False, "dark")],
+    "wtczalian": [("Sundry", CURTAIN, False, "dark")],
+    "yhcjianglian": [("Craft", CURTAIN, False, "dark")],
+    "yhcpulian": [("Shop", CURTAIN, False, "dark")],
+    "yhcqiaolian": [("Fine", CURTAIN, False, "dark")],
+    "yhcyaolian": [("Herbs", CURTAIN, False, "dark")],
+    "lianzipei": [("Mix", CURTAIN, False, "dark")],
+    "lianzipei2": [("Mix", CURTAIN, False, "dark")],
+    "lianziyao": [("Herbs", CURTAIN, False, "dark")],
+    "lianziyao2": [("Herbs", CURTAIN, False, "dark")],
+    "shilian": [("Room", (16, 12, 84, 62), False, "dark")],
+    "duliian": [("Poison", (16, 12, 84, 62), False, "dark")],
+    # one large character across a pair of cloths, half on each: the word on both
+    "huo1": [("Goods", (60, 40, 101, 130), True, "soft", (22, 24, 90, 132))],
+    "huo2": [("Goods", (7, 28, 52, 130), True, "soft", (20, 22, 92, 128))],
+    "tie1": [("Iron", (50, 42, 100, 126), True, "soft", (22, 24, 90, 132))],
+    "tie2": [("Iron", (7, 32, 68, 120), True, "soft", (20, 22, 92, 128))],
+    "diaoqidu": [("Bets", (24, 16, 76, 58), False)],
+    # court stones, carpets, market canopies. Left as they are, because no English word reaches a size one can read
+    # on them (capitals under 6 px on the map screen): the second pawn diamond dangtiezi2, the eight gambling flags
+    # qiyi..qida (two sayings, a character on each), the pennant diaoqi2, the roof ornaments wudinghua*, the seven
+    # stones of the elements biaoji_*, the office screens and blinds pingfeng11/12 and lianzi3_1/2, the inn's small
+    # flag kezhanqizhi, the labels on jars, and the ink rings wu and wumaobizi1.
+    "li": [("Honor", (14, 16, 102, 96), False, "soft")],
+    "lian": [("Honesty", (14, 16, 102, 96), False, "soft")],
+    "zhong": [("Loyalty", (14, 16, 102, 96), False, "soft")],
+    "ditan13": [("Martial", (170, 130, 332, 292), False, "disc")],
+    "ditan22": [("Arena", (170, 130, 332, 292), False, "disc")],
+    "bupengzi1": [("Iron", (205, 120, 392, 268), False)],
+    "bupengzi3": [("Herbs", (84, 72, 242, 194), False, "disc")],
 }
 
 
@@ -443,6 +502,9 @@ def repaint(name, choice=None):
         region[grown & solid] = patch[grown & solid]
         lv = far[letters]
         ink = np.median(sub[letters & (far >= np.percentile(lv, 50))], axis=0)
+        if "dark" in opts:       # dark letters on cloth with bright folds: the folds are not the ink
+            lum_ = sub.sum(axis=2)
+            ink = np.median(sub[letters & (lum_ <= np.percentile(lum_[letters], 40))], axis=0)
         ys, xs = np.where(letters)
         # the English goes where the letters were: their box with a little air, inside the given box
         ly0, ly1 = int(np.percentile(ys, 1)), int(np.percentile(ys, 99)) + 1

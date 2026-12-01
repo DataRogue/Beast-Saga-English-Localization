@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.1.5 (test build, 2026-12-01)
+
+Issues 29 to 34, and the kind of problem behind each.
+
+- A text of the game filed as a debug message (issue 29: the banner on reaching a new place stayed Chinese,
+  "发现" and the place). `tools/build_code_patterns.py` leaves out the templates of the game's code that are
+  messages for its developers; one of its marks also fit the banner's template. The mark is gone, the banner
+  reads "Discovered Guanglin Relay Station". The other 83 templates left out were read again: none is shown to
+  the player.
+- Pictures the sweeps never looked at (issue 30: the hanging banner of the relay stations). The sweeps for
+  painted Chinese took boards (1.6 to 7 times as wide as high) and the names of signs already known. A second
+  picture of a known sign and every cloth, curtain or banner about as wide as high was never seen. All 2,172
+  map pictures left were exported and looked through (`staged/review/sweep35.py`): 44 more are in English, in
+  `tools/build_signs.py`: the relay banner, the framed pawn sign, shop cloths (Cloth, Shop, Pills, Sweet, Lamb,
+  Herbs, Weave), 21 door curtains with one character each (they hang side by side, so each has a word that
+  reads with its neighbours: Iron Craft Shop, Sundry Goods Shop, Mix Herbs Room), the pairs of cloths with one
+  large character across both, the boards New and Sale, the yamen's disc, the gambling pennant, the three
+  court stones, two carpets and two market canopies. 30 small pictures stay as they are, because no English
+  word reaches a readable size on them (capitals under 6 px on the map screen): the gambling flags, roof
+  ornaments, the stones of the five elements, office screens and blinds, labels on jars, two ink rings.
+- A list the game builds with only a space after each item (issue 31: "Required: Serpent Belly Crawl Physique
+  25"). In Chinese the items stand apart by themselves; English names are several words. `TextStore.TryList`:
+  a text of names and numbers with a space or two after every item is a list, and its items come out with
+  ", " between them: "Perception 18, Fist Technique 10". The same for a companion's sects and usable weapons.
+- A page of the game the English layout was never tried on (issue 32). For a companion the game writes the
+  sects and the usable weapons into the Life panel of the attributes page, where the player has two round
+  buttons; the two-column layout of the Life skills, made on the player's page, lay under that text, and the
+  text shrank to fit. On a companion's page the sects stand above the Life skills, the weapons under the kinds
+  of art in the panel beside it, both 16 px fixed; measured with the longest lists the game has (seven sects,
+  nine weapons). `Arrange.cs`, arrangement "companion".
+- One place with two English names (issue 33). The game calls the building a money house (钱庄) on the map
+  and in its place name and paints a pawn sign on it; the English had "Private Bank" on the map and "Pawnshop"
+  on the plaque. By the owner's word it is the Pawnshop: the map tag of Linzhou, the place name, and Xining's
+  (Xining Pawnshop, its building carries the pawn signs too). A bank in a sentence stays a private bank. Map
+  tags, place names and sign words of every town were laid side by side: no other pair differs in kind.
+- A name and its number on one line (issue 34: the attack power behind "Crimson Refined Divine Palm" was cut).
+  An equipped art's row is 324 px for its picture, name and attack power; 89 of the 334 art names leave no
+  room for a number of three digits. A name that does not fit takes a second line with the number behind its
+  last word, the row grows, and the five values under the list follow it. `Arrange.cs`, arrangement
+  "attack-list"; seen in the game with three of the longest names at once.
+
 ## 0.1.4 (test build, 2026-12-01)
 
 Issues 26 to 28, and the kind of problem behind each.
