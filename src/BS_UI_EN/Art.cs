@@ -71,6 +71,13 @@ namespace BeastSagaEN
 
         void Step()
         {
+            if (_pending != null)
+            {
+                long t = Perf.Start();
+                try { ScanSome(); }
+                catch (Exception e) { _pending = null; Plugin.L.LogWarning("art (textures): " + e.GetType().Name + ": " + e.Message); }
+                finally { Perf.Stop(Perf.Extra, t); }
+            }
             if (++_tick % 30 != 0) return;
             try { FguiPass(); }
             catch (Exception e) { Plugin.L.LogWarning("art (FairyGUI): " + e.GetType().Name + ": " + e.Message); }
@@ -107,15 +114,36 @@ namespace BeastSagaEN
             try { TexturePassBody(); } finally { Perf.Stop(Perf.Extra, __t); }
         }
 
+        // The textures of one look, worked through a few at a time: one pass over all of them (1,200 to 1,800, each
+        // name read through the interop, a picture decoded for each match) took 25 to 60 ms in one frame after every
+        // map change, and the game may load in the middle of a cutscene.
+        static Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<UnityEngine.Object> _pending;
+        static int _at;
+        const double Budget = 2.0;                 // ms of one frame
+        // Every texture whose name was read once (a name does not change): a later look skips it.
+        static readonly HashSet<int> Looked = new HashSet<int>();
+
         static void TexturePassBody()
         {
+            if (_pending != null) return;          // a look is still going on
             var all = Resources.FindObjectsOfTypeAll(Il2CppType.Of<Texture2D>());
-            if (all == null) return;
-            foreach (var o in all)
+            if (all == null || all.Length == 0) return;
+            _pending = all; _at = 0;
+            ScanSome();
+        }
+
+        static void ScanSome()
+        {
+            var all = _pending;
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            double tick = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            while (_at < all.Length)
             {
+                if ((System.Diagnostics.Stopwatch.GetTimestamp() - t0) * tick > Budget) return;
+                var o = all[_at++];
                 if (o == null) continue;
                 int id = o.GetInstanceID();
-                if (DoneTextures.Contains(id)) continue;
+                if (DoneTextures.Contains(id) || !Looked.Add(id)) continue;
                 var name = o.name;
                 if (string.IsNullOrEmpty(name) || !TextureFiles.TryGetValue(name, out var file)) continue;
                 DoneTextures.Add(id);
@@ -134,6 +162,7 @@ namespace BeastSagaEN
                 }
                 catch (Exception e) { Plugin.L.LogWarning($"art: texture {name} stays as it was: {e.GetType().Name}: {e.Message}"); }
             }
+            _pending = null;
         }
 
         internal static int Renews;
