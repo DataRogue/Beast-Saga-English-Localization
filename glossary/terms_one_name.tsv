@@ -1,0 +1,27 @@
+# One thing, one English name inside sentences. tools/qa_terms.py reads this list: every text that holds the Chinese
+# must hold one of the English forms (letter case aside). Chinese, English forms separated by |, note.
+# A text that is right without the name (a pronoun, a short form) goes into the third list of qa_terms.py by its Chinese.
+决云剑	Cloud-Splitting Sword|the sword sinks	a famous sword; was written five ways
+无痕仙子	Traceless Fairy	epithet, translated
+毒娘子	Poison Lady	Rat Sanniang's epithet
+龙大爷	Master Dragon	the chinchilla who owns the Linzhou gambling house; the dragon joke needs the word
+甲字号	Jia rank|Jia-rank|Jia and Ding	sect ranking; also 乙 Yi, 丙 Bing, 丁 Ding
+乙字号	Yi rank|Yi-rank
+丙字号	Bing rank|Bing-rank
+丁字号	Ding rank|Ding-rank|Jia and Ding
+大掌柜	Head Shopkeeper
+盗王	Thief King|[var=
+商凭	Merchant Voucher|voucher
+阳春面	yangchun noodles|the noodles
+拾遗公	Lord Gleaner|Lords Gleaner|Gleaners|trouble you all|not one of you	plural: Lords Gleaner
+梁上伯	Rafter Earl
+夜行侯	Night Marquis
+空空子	Kongkongzi
+狸子老师	Teacher Civet	老师 is Teacher, 师父 is Master
+悦来客栈	Yuelai Inn
+土蝼	Tulou
+黑市	Black Market
+熊吉大人	Lord Bear Ji
+狗哈叔叔	Uncle Dog Ha
+熊猫仙人	Panda Immortal
+极乐真君	True Lord Jile

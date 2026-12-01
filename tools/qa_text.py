@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Consistency checks on the English text (workspace/text/strings_*.tsv). Run from the repository folder.
 
-  python3 tools/qa_text.py                 report the three checks, lists in staged/qa/
+  python3 tools/qa_text.py                 report the four checks, lists in staged/qa/
   python3 tools/qa_text.py --apply-ellipsis  capitalise after an opener + ellipsis (rule 3), then report
 
 1. check-choices   Choices that differ only in their check, "...（判定：力道9）", must read the same up to
@@ -10,7 +10,8 @@
 3. ellipsis        After an interjection ("Hm...", "Ah...") or a form of address ("Young Lord...") that stands
                    alone at the start of a sentence, the next word starts with a capital. A pause inside a
                    sentence ("I... don't know"), a repeated word ("Ow... ow") stay as they are.
-The rules came from the owner's issue reports of 2026-11-30 (GitHub issues 6 and 7).
+4. result tags     A check result reads one way: (Check passed), (Check failed), (Perception succeeded), (Agility failed).
+The rules came from the owner's issue reports of 2026-11-30 (GitHub issues 6 and 7); rule 4 from the context review of the same day.
 """
 import glob, os, re, sys, collections
 
@@ -113,15 +114,23 @@ def main():
     for f, i, z, e in R:
         _, done = fix_ellipsis(e, people)
         if done: bad3.append((f, i, done))
+    # 4: a check result tag reads one way: (Check passed) / (Check failed), (Stat succeeded) / (Stat failed)
+    bad4 = []
+    for f, i, z, e in R:
+        for m in re.finditer(r'（([^（）]{0,6})(成功|失败)）', z):
+            want = (r'\(Check passed\)' if m.group(2) == '成功' else r'\(Check failed\)') if m.group(1) in ('判定', '判断', '检定', '') else (r'\([A-Z][A-Za-z\' -]* succeeded\)' if m.group(2) == '成功' else r'\([A-Z][A-Za-z\' -]* failed\)')
+            if not re.search(want, e): bad4.append((f, i, z, e)); break
     with open('staged/qa/report.tsv', 'w', encoding='utf-8') as o:
         for k, v in bad1:
             for f, i, z, e in v: o.write('check-choices\t%s\t%d\t%s\t%s\n' % (os.path.basename(f), i + 1, z, e))
         for k, v in bad2:
             for f, i, z, e in v: o.write('numbers\t%s\t%d\t%s\t%s\n' % (os.path.basename(f), i + 1, z, e))
         for f, i, done in bad3: o.write('ellipsis\t%s\t%d\t%s\n' % (os.path.basename(f), i + 1, '; '.join('%s... %s' % x for x in done)))
+        for f, i, z, e in bad4: o.write('result-tags\t%s\t%d\t%s\t%s\n' % (os.path.basename(f), i + 1, z, e))
     print('texts', len(R), '| check-choices: groups that differ', len(bad1), '| numbers: groups that differ', len(bad2),
-          '| ellipsis: texts with an opener followed by a small letter', len(bad3), '(%d places)' % sum(len(x[2]) for x in bad3))
+          '| ellipsis: texts with an opener followed by a small letter', len(bad3), '(%d places)' % sum(len(x[2]) for x in bad3),
+          '| result tags in another form', len(bad4))
     print('list: staged/qa/report.tsv')
-    return 1 if (bad1 or bad3) else 0
+    return 1 if (bad1 or bad3 or bad4) else 0
 
 if __name__ == '__main__': sys.exit(main())

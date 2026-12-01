@@ -17,7 +17,7 @@ Gates (any failure refuses to package):
      packages themselves.
   4. The BepInEx zip in _vendor is the pinned official file.
   5. The text checks pass: check_coverage.py (no text of the game without English), qa_text.py (the same
-     choice reads the same, a capital after an ellipsis), qa_names.py (one thing, one English name), and
+     choice reads the same, a capital after an ellipsis), qa_names.py and qa_terms.py (one thing, one English name), and
      the self test of the number texts ran in the game after the last change to the text tables and left
      nothing Chinese (tools/make_cases.py, the dev command "selftest", tools/make_cases.py --read).
 
@@ -172,7 +172,7 @@ def check_report(ver, ship):
 def text_checks():
     """Gate 5. Returns the list of what failed."""
     bad = []
-    for tool in ("check_coverage.py", "qa_text.py", "qa_names.py"):
+    for tool in ("check_coverage.py", "qa_text.py", "qa_names.py", "qa_terms.py"):
         r = subprocess.run([sys.executable, str(REPO / "tools" / tool)], cwd=str(REPO), capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             tail = (r.stdout or r.stderr).strip().splitlines()[-1:] or [""]

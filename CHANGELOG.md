@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.1.3 (test build, 2026-11-30)
+
+The context review. The owner's rule is that a line or a choice is translated with the lines before it, the
+lines after it and every choice beside it in view. The full run gave that view to 77,890 of its 83,082 story
+lines; 5,192 lines (5,189 texts) had a part of it missing, mostly the other choices at a branch.
+
+- All 5,189 texts were read again in their place: 3,089 points of the story, each with what leads to it, every
+  line or choice offered there and what follows each (`staged/review/ctx33_make.py` builds the sheets from
+  `staged/qa/context_gaps.tsv`). The reviewers proposed 149 changes, 136 were taken after a second look, 13
+  turned down. What was wrong: who is spoken to or about (a line said to Wolf Jiusi read as if about a third
+  person), "hand it to" where the choice means "leave it to", he for she, a choice that no longer matched the
+  choices beside it, a word that the reply plays on, and about thirty choices in Title Case.
+- One thing, one name, also inside sentences. The review showed names that whole-name checks cannot see: one
+  sword written five ways (now the Cloud-Splitting Sword everywhere), the Traceless Fairy, the Poison Lady,
+  Master Dragon (the chinchilla whose name the dragon joke needs), the Thief King, the Head Shopkeeper, the
+  Merchant Voucher, yangchun noodles, the ranks Kongkongzi / Rafter Earl / Night Marquis / Lord Gleaner
+  (plural Lords Gleaner) and Jia / Yi / Bing rank, Teacher Civet, Uncle Dog Ha, Lord Bear Ji. 172 rows.
+  New check `tools/qa_terms.py` with the list `glossary/terms_one_name.tsv`: every text that holds a listed
+  Chinese name must hold its English name. It is a gate of the release tool.
+- A check result reads one way: (Check passed), (Check failed), (Perception succeeded), (Agility failed).
+  103 rows had "success", "failure", "check passed" or a full stop inside the brackets. `tools/qa_text.py`
+  checks it (rule 4).
+
+Not done: the names in the new list are the ones this review happened to show. Other names may still be
+worded apart inside sentences; `python3 tools/qa_terms.py <Chinese>` shows how the texts word one.
+
 ## 0.1.2 (test build, 2026-11-30)
 
 The causes behind issues 1 to 16, not the sixteen cases: each kind of problem is now caught by the mod or by a

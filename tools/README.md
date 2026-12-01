@@ -339,3 +339,18 @@ equipped before it can be slotted.
 - `workspace/text/patterns_before_code.tsv`: patterns that must win over the ones made from the game's code
   (text files are read in name order).
 - `qa_names.py` check 3 (kinds): a name ending in a weapon word must say that weapon in English.
+
+## The context review (0.1.3)
+
+The owner's rule: a line or a choice is translated with the lines before it, the lines after it and every choice
+beside it in view. `staged/review/context_audit32.py` lists the story lines the full run translated without that
+view (`staged/qa/context_gaps.tsv`). `staged/review/ctx33_make.py` turns the list into review sheets, one block per
+point of a conversation (before / here / then, each line with its English); `staged/review/ctx33_apply.py` applies
+what the review found, with a backup and a change list (`staged/review/ctx33_changes.tsv`).
+
+- `python3 tools/dialogue_context.py <Chinese>` shows one line in its place.
+- `python3 tools/qa_terms.py` checks the names of `glossary/terms_one_name.tsv` inside sentences: every text that
+  holds the Chinese name must hold its English name. `python3 tools/qa_terms.py <Chinese>` shows how the texts
+  word a name now, to choose the name before it goes into the list.
+- `tools/qa_text.py` rule 4: a check result reads (Check passed), (Check failed), (Stat succeeded), (Stat failed).
+- `tools/release.py` gate 5 runs check_coverage, qa_text, qa_names, qa_terms and wants a fresh self test.
