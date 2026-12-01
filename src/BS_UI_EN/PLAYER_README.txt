@@ -51,6 +51,11 @@ In the game: Settings (title screen, or Esc in a game) has a tab "English Mod".
   Entrance arrows              a gold arrow over the door of every building or cave you can enter:
                                Off (the default), Inspect Mode (while the highlight key, Alt, is held)
                                or Always On
+  Shop filter by kind          a Kind box under the tabs on both sides of a shop: show only one kind
+                               of thing (Fist Technique, Tools, Swords, Headwear); off by default
+  Shop Buy All button          puts every row the shop lists right now (after tab, Kind and Search)
+                               into the trade, as much as your money covers; you still pay with the
+                               game's Trade button and its Confirm; off by default
   English signs and pictures   map signs, plaques and other pictures in English (acts at the next start)
   Log untranslated text        keeps the untranslated.tsv log
 

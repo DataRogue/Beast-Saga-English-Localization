@@ -18,7 +18,7 @@ namespace BeastSagaEN
     /// </summary>
     internal static class Menu
     {
-        internal static ConfigEntry<bool> BadgeIcons, HoverNames, FilmSubtitles, EnglishPictures;
+        internal static ConfigEntry<bool> BadgeIcons, HoverNames, FilmSubtitles, EnglishPictures, ShopKinds, ShopBuyAll;
         internal static ConfigEntry<string> EntranceArrows;
         static readonly string[] ArrowModes = { "Off", "Inspect", "Always" };
 
@@ -43,7 +43,7 @@ namespace BeastSagaEN
         internal static int Built { get; private set; }
         internal static string State => _host == null ? (_failed ? "failed, see the log" : "not built yet (open Settings once)") :
             $"built {Built}x, tab {(_tab != null && !_tab.isDisposed ? (_tab.selected ? "chosen" : "not chosen") : "gone")}, page {(_open ? "open" : "closed")}; " +
-            $"icons {BadgeIcons.Value}, hover {HoverNames.Value}, film {FilmSubtitles.Value}, arrows {EntranceArrows.Value}, pictures {EnglishPictures.Value}, log {Plugin.LogUntranslated.Value}";
+            $"icons {BadgeIcons.Value}, hover {HoverNames.Value}, film {FilmSubtitles.Value}, arrows {EntranceArrows.Value}, shop kinds {ShopKinds.Value}, buy all {ShopBuyAll.Value}, pictures {EnglishPictures.Value}, log {Plugin.LogUntranslated.Value}";
 
         /// <summary>The options exist from the start, so every feature can read its own before it begins.</summary>
         internal static void Bind(ConfigFile c)
@@ -54,6 +54,8 @@ namespace BeastSagaEN
             EntranceArrows = c.Bind("Menu", "EntranceArrowMode", "Off", new ConfigDescription(
                 "A small gold arrow over the door of every building or cave you can walk into. Off; Inspect = while the game's highlight key (Alt) is held; Always = all the time.",
                 new AcceptableValueList<string>(ArrowModes)));
+            ShopKinds = c.Bind("Menu", "ShopKindFilter", false, "A Kind box under the tabs on both sides of a shop: show only one kind of thing (Fist Technique, Tools, Swords).");
+            ShopBuyAll = c.Bind("Menu", "ShopBuyAll", false, "A Buy All button in shops: puts everything the shop lists right now into the trade; the game's Trade button pays.");
             EnglishPictures = c.Bind("Menu", "EnglishPictures", true, "Pictures with Chinese painted in (map signs, plaques, the logo) are swapped for English ones. Read when the game starts.");
             Rows.Clear();
             Rows.Add(new Row_ { Label = "Badge icons", Note = "Off: the first three letters of the name", Entry = BadgeIcons, Apply = v => Badge.Show = v });
@@ -61,6 +63,8 @@ namespace BeastSagaEN
             Rows.Add(new Row_ { Label = "Film subtitles", Note = "English lines under the opening film", Entry = FilmSubtitles, Apply = v => FilmSubs.On = v });
             Rows.Add(new Row_ { Label = "Entrance arrows", Note = "Inspect Mode: while the highlight key (Alt) is held", Choice = EntranceArrows,
                 Values = ArrowModes, Names = new[] { "Off", "Inspect Mode", "Always On" }, ApplyChoice = i => Doors.Mode = i });
+            Rows.Add(new Row_ { Label = "Shop filter by kind", Note = "A Kind box under the tabs on both sides of a shop", Entry = ShopKinds, Apply = v => { Shop.KindOn = v; Shop.Apply(); } });
+            Rows.Add(new Row_ { Label = "Shop Buy All button", Note = "Puts everything listed into the trade; Trade pays", Entry = ShopBuyAll, Apply = v => { Shop.BuyAllOn = v; Shop.Apply(); } });
             Rows.Add(new Row_ { Label = "English signs and pictures *", Note = "Map signs, plaques and the logo", Entry = EnglishPictures, Apply = null });
             Rows.Add(new Row_ { Label = "Log untranslated text", Note = "Chinese that still shows is listed in logs/untranslated.tsv", Entry = Plugin.LogUntranslated, Apply = null });
             foreach (var r in Rows) { if (r.Choice != null) r.ApplyChoice?.Invoke(r.Index); else r.Apply?.Invoke(r.Entry.Value); }

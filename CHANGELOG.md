@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased (branch shop-qol, on top of entrance-arrows)
+
+Two shop helpers, each an option in the English Mod tab, both Off by default (`Shop.cs`).
+
+- Shop filter by kind (`[Menu] ShopKindFilter`). A "Kind" box under the tabs on each side of a shop. The
+  game's own tabs are wide groups (Manuals, Items, Equipment, Materials); the box lists the kinds under the
+  chosen tab with how many of each, and a click shows only that kind. Kinds: the kind of martial art for
+  manuals (the game's own names: Fist Technique, Qinggong, Ultimate Art...), slot for clothes (Headwear,
+  Clothing, Trousers, Accessories), the art a weapon serves (Sabers, Swords, Staves, Footwear...), the craft
+  of a blueprint or recipe, the life skill of a material, Tools / Medicine / Food / Hidden Weapons / Books
+  for items. It works after the game's tab and Search; a new shop or a finished trade starts at All, like
+  the game's tabs. The tab list ends above the box, so a long list of tabs scrolls instead of running under it.
+- Shop Buy All button (`[Menu] ShopBuyAll`). Beside the shop's side, under its list. It puts every row the
+  shop lists right now (after tab, Kind and Search) into the trade with its whole stock, as each row's own
+  "All" button would. It pays nothing: the trade shows the total and the game's Trade button and Confirm
+  pay. Rows the money cannot cover (after what the trade already costs) are left out, and a line beside the
+  button says how many ("Not enough money for 2 items"); a second press adds nothing more.
+- Dev commands `shop` (both sides, kinds, the trade's balance), `kinds` (the game's names of the kinds of
+  martial art and recipe groups), `buyall`. `tools/dev/idle.ps1` prints how long the PC has been idle and what
+  is in front, to check before driving the game.
+
 ## 0.1.4 (test build, 2026-12-01)
 
 Issues 26 to 28, and the kind of problem behind each.

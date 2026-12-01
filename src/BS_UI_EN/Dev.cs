@@ -283,6 +283,9 @@ namespace BeastSagaEN
                 case "uishow": UiShow(arg); return;
                 case "baselines": Baselines(arg); return;
                 case "menu": Say("mod menu: " + Menu.State); return;
+                case "shop": Say(Shop.Dump()); return;
+                case "kinds": Say(Shop.Kinds()); return;
+                case "buyall": Shop.BuyAll(); Say(Shop.Last); return;
                 case "doors": Say(Doors.Dump(arg.Trim())); return;
                 case "doorsre": Doors.Reset(); Say("arrows made again"); return;
                 case "tips": Say("badges with a name: " + Tip.Count + "; shown " + Tip.Shown + " times; last: " + Tip.Last + "; badges with a picture: " + Badge.Count + " (" + Badge.Files + " files); last: " + Badge.Last); return;
