@@ -59,6 +59,22 @@ namespace BeastSagaEN
             _missing.WriteLine(where + "\t" + p + "\t" + Esc(text));
         }
 
+        static readonly HashSet<string> GluedSeen = new HashSet<string>(StringComparer.Ordinal);
+        static StreamWriter _glued;
+
+        /// <summary>logs/glued.tsv: a text the game put together at run time that got its English from its
+        /// pieces, not from a row or a pattern of its own. Readable, but the wording was not checked.</summary>
+        public static void Glued(string text, string english)
+        {
+            if (!Plugin.LogUntranslated.Value || _dir == null || IsTypewriterStep(text) || !GluedSeen.Add(text)) return;
+            if (_glued == null)
+            {
+                _glued = new StreamWriter(Path.Combine(_dir, "glued.tsv"), false, new UTF8Encoding(false)) { AutoFlush = true };
+                _glued.WriteLine("text\tenglish");
+            }
+            _glued.WriteLine(Esc(text) + "\t" + Esc(english));
+        }
+
         public static void Shown(string where, string shown, string source, Func<string> path)
         {
             if (_seen == null || IsTypewriterStep(shown)) return;

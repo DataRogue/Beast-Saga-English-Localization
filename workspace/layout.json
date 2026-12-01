@@ -119,7 +119,8 @@
     },
     {
       "path": "<KungFu/MBtnFilter> > title",
-      "fontSize": 18, "autoSize": "None", "singleLine": true
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "arrange": "filter-drop",
+      "note": "The rows of the five filter drop-downs on the martial arts page. At a fixed 18 px the words were cut at the 58 to 96 px of the row (Fist Tec, Grand Circu): each drop-down is now as wide as its longest word (Arrange.cs, filter-drop). Found by the overflow log, 2026-11-30"
     },
     {
       "path": "<Common/KFBaseSound> > Name",
@@ -156,7 +157,9 @@
     },
     {
       "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > E_T",
-      "autoSize": "None"
+      "autoSize": "None", "x": 1385, "width": 355,
+      "also": [{"name": "E_FT", "x": 1391}],
+      "note": "The enemy gu's values and toxins: in the designed 225 px a second toxin ran down under Concede and the skill buttons (overflow log, 2026-11-30). The block starts 72 px further left, beside the insect, and is 355 px wide; its element badge moves with it"
     },
     {
       "path": "<AmbrosiaBeetle/PotPanel> > Info",
@@ -940,6 +943,21 @@
       "path": "<Options/ShortcutKeyPanel> > Change2<Common/EmptyBtn3> > title",
       "whenText": "Reset to Default", "text": "Defaults", "fontSize": 24, "autoSize": "None", "inset": 7, "singleLine": true,
       "note": "Reset to Default held the four key binding buttons at 17 px; with Defaults the row is 22 px"
+    },
+    {
+      "path": "<Common/ListItemFood> > n6",
+      "whenText": "Remaining", "text": "Left",
+      "note": "Row of the replace-food panel: the label stands at x 347 of a 400 px row with the count behind it; Remaining (102 px) reached 49 px beyond the row (overflow log, 2026-11-30)."
+    },
+    {
+      "path": "<Common/ItemBeetle> > m_empty",
+      "fontSize": 24, "autoSize": "None", "x": 0, "y": 12, "width": 100, "height": 68, "align": "center", "valign": "middle", "singleLine": true,
+      "note": "None in an empty gu slot: one 51 px character in Chinese; the word was 117 px wide from x 22 in the 100 px slot (overflow log, 2026-11-30). Centred in the slot at 24 px."
+    },
+    {
+      "path": "<Options/ShortcutKeyPanel> > Change0<Common/EmptyBtn3> > title",
+      "fontSize": 24, "autoSize": "None", "inset": 4, "singleLine": true,
+      "note": "Confirm of the key binding page: 88 px of text in the 84 px the plain button rule leaves (overflow log, 2026-11-30)"
     },
     {
       "path": "<Options/ScreenPanel> > Sure<Common/EmptyBtn3> > title",

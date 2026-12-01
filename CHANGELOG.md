@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.1.2 (test build, 2026-11-30)
+
+The causes behind issues 1 to 16, not the sixteen cases: each kind of problem is now caught by the mod or by a
+check, and the whole text and every reachable screen were swept for more of each kind.
+
+- Text the game glues together at run time (issues 3, 4, 8, 11, 12, 14, 15). The mod knew whole rows and
+  hand-written patterns only. `TextStore.TryPieces` is the fallback for everything else: the text is cut along
+  marks, brackets, colons, spaces, numbers and punctuation, every Chinese piece is looked up, and the English
+  is put together in the same order (all pieces or nothing). A label that holds its own colon or brackets
+  ("Sect:" in front of a value, in either width of colon) is found with it. Every text made this way goes to
+  `logs/glued.tsv`, so a place where a pattern would word it better is listed without a screenshot.
+  Issue 15: "Level 25: <talent>" and "Requires <skill> Level 3" are patterns.
+- Number texts. Rows with a number slot failed when a minus sign stood before the slot or the row ended in a
+  space; counts the game shortens with 千 / 万 / 亿 were never translated (5K, 15K). `tools/make_cases.py`
+  writes 1,917 made-up filled texts, the dev command `selftest` sends them through the real lookup in the
+  game: none stays Chinese.
+- Boxes too small for English (issues 1, 2, 5). `Overflow.cs` measures every text with the game's own text
+  engine and writes what is cut, shrunk below 80 %, outside its button or over another text to
+  `logs/overflow.tsv` (config `Logs / LogOverflow`). `tools/dev/tour.ps1 -hover` puts the pointer over
+  everything on every screen it visits. Found and fixed this way: the three filter drop-downs of the martial
+  arts page (rows as wide as the longest title, arrangement `filter-drop`), the toxin text of the gu battle,
+  Confirm on the key binding page.
+- One thing, two English names (issues 13, 16). New check `tools/qa_names.py`: names that differ only in a
+  part mark must have one English shape, and twin names must share their words (accepted twins in
+  `glossary/qa_names_accepted.tsv`). 138 rows changed (`staged/review/names31_fix.py`): the two halves of
+  the staff manual are "Fragmentary Staff Technique (Part One / Part Two)"; the offices of Qiyao Palace are
+  pinyin everywhere (Muyao, Shuiyao, Huoyao, Tuyao, Yueyao like Jinyao; was Wood Luminary and others in 34
+  rows); a form of address uses the name as the name plate writes it (Great Hero Erjing, Xiaoxue, Xiaowu);
+  Phantom Fiend Mound, Moon Lake Bridge, Zhexian Poetry Gathering and Zhexian Inn (like Zhexian Tower),
+  Deathbringer Nail (like Deathbringer Fingers), Taoist Sanxian, and the chapter path names in one shape.
+- `tools/release.py` gate 5: no package unless check_coverage, qa_text, qa_names and the self test pass.
+- Dev commands: `tr <text>` (which way a text is translated, quiet), `pieces`, `overflow`, `hoverall`,
+  `selftest`.
+- Not reached by the sweep: screens that need a save further into the game (a companion's sheet, later
+  chapters). The logs above list what is wrong there when someone plays it.
+- Known: "None" in an empty gu slot is drawn larger than the slot.
+
 ## 0.1.1 (test build, 2026-11-30; pre-release v0.1.1 on GitHub)
 
 The fixes for the first eleven issues reported from a second machine, and one name.

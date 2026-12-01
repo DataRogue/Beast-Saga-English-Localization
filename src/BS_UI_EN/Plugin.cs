@@ -21,13 +21,14 @@ namespace BeastSagaEN
     public class Plugin : BasePlugin
     {
         public const string Id = "bs.ui.en";
-        public const string Version = "0.1.1";
+        public const string Version = "0.1.2";
 
         internal static ManualLogSource L;
         internal static string Dir;          // BepInEx/plugins/BS_UI_EN
         internal static ConfigEntry<bool> Enabled;
         internal static ConfigEntry<bool> LogUntranslated;
         internal static ConfigEntry<bool> LogSeen;
+        internal static ConfigEntry<bool> LogOverflow;
         internal static ConfigEntry<string> FontFile;
         internal static ConfigEntry<bool> SimplifiedSource;
         internal static ConfigEntry<bool> DevCommandsOn;
@@ -43,6 +44,9 @@ namespace BeastSagaEN
                 "Write every Chinese text that reaches the screen without a translation to logs/untranslated.tsv.");
             LogSeen = Config.Bind("Logs", "LogSeen", false,
                 "Also write every text the UI shows (translated or not) with its UI path to logs/seen.tsv. For mapping screens.");
+
+            LogOverflow = Config.Bind("Logs", "LogOverflow", true,
+                "Write every text that does not fit its place (cut, drawn small, out of its button, over its neighbour) to logs/overflow.tsv.");
 
             FontFile = Config.Bind("Font", "File", "Alegreya-Regular.bundle",
                 "Latin font bundle in the plugin's fonts folder, used for text without Chinese characters. Empty = keep the game's font.");

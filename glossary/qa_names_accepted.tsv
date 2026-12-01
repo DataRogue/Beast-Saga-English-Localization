@@ -1,0 +1,140 @@
+# Twin names looked at and found to be right (tools/qa_names.py --accept writes this file).
+# One group per line; a group that changes or a new one makes the check fail until it is fixed or accepted.
+0一品灵蕴 = 0 Tier 0 Spirit Essence | 0七品灵蕴 = 0Tier 0 Spirit Essence | 0三品灵蕴 = 0Tier 0 Spirit Essence | 0二品灵蕴 = 0Tier 0 Spirit Essence | 0五品灵蕴 = 0Tier 0 Spirit Essence | 0六品灵蕴 = 0Tier 0 Spirit Essence | 0四品灵蕴 = 0Tier 0 Spirit Essence
+0凤凰琴配方 = 0 Phoenix Zither Recipe | 0凤头琴配方 = 0 Phoenix-Head Zither Recipe
+0双蚕丝 = 0Twin Silkworm Silk | 0柞蚕丝 = 0Tussah Silk
+0皓月束配方 = 0 Bright Moon Hair Tie Recipe | 0皓月衣配方 = 0 Bright Moon Robe Recipe | 0皓月裤配方 = 0 Bright Moon Trousers Recipe
+0粗铜锭配方 = 0 Rough Copper Ingot Recipe | 0纯铜锭配方 = 0 Pure Copper Ingot Recipe | 0青铜锭配方 = 0 Bronze Ingot Recipe | 0黄铜锭配方 = 0 Brass Ingot Recipe
+0粗铜零件配方 = 0 Rough Copper Parts Recipe | 0纯铜零件配方 = 0 Pure Copper Parts Recipe | 0青铜零件配方 = 0 Bronze Parts Recipe | 0黄铜零件配方 = 0 Brass Parts Recipe
+0红铜矿 = 0Red Copper Ore | 0纯铜矿 = 0Pure Copper Ore | 0黄铜矿 = 0Brass Ore
+0青冥束配方 = 0 Azure Heaven Hair Tie Recipe | 0青冥衣配方 = 0 Azure Heaven Robe Recipe | 0青冥裤配方 = 0 Azure Heaven Trousers Recipe
+0龙泉配方 = 0 Longquan Recipe | 0龙魂配方 = 0 Dragon Soul Recipe
+万珍阁厨房 = Wanzhen Pavilion Kitchen | 万珍阁账房 = Wanzhen Pavilion Counting Room
+中毒减伤 = Poison Guard | 中毒增伤 = Poison Damage Boost
+中毒增伤 = Poison Damage Boost | 中毒增效 = Poison Potency
+中毒珠0 = Poison Bead 0 | 抗毒珠0 = Poison Resist Bead 0
+中毒珠0图纸 = Poison Bead 0 Blueprint | 抗毒珠0图纸 = Poison Resist Bead 0 Blueprint
+中毒珠0配方 = Poison Bead 0 Recipe | 抗毒珠0配方 = Poison Resist Bead 0 Recipe
+临州布坊 = Linzhou Cloth Shop | 临州药坊 = Linzhou Apothecary | 临州赌坊 = Linzhou Gambling House
+临州赌场 = Linzhou Casino | 临州赌坊 = Linzhou Gambling House
+乡火村口 = Xianghuo Village Entrance | 乡火村外 = Outside Xianghuo Village | 乡火村西 = Xianghuo Village West | 乡火村郊 = Xianghuo Village Outskirts
+书铺老板 = Bookshop Owner | 布铺老板 = Cloth Shop Owner | 粥铺老板 = Congee Shop Owner | 花铺老板 = Flower Shop Owner
+五子寺内功 = Wuzi Temple Internal Skill | 五子寺轻功 = Wuzi Temple Qinggong
+五子寺内功0 = Wuzi Temple Internal Skill 0 | 五子寺轻功0 = Wuzi Temple Qinggong 0
+五子寺大殿 = Wuzi Temple Main Hall | 五子寺大门 = Wuzi Temple Gate
+伞摊老板 = Umbrella Stall Owner | 地摊老板 = Stall Owner | 布摊老板 = Cloth Stall Owner | 粥摊老板 = Congee Stall Owner | 花摊老板 = Flower Stall Owner | 酒摊老板 = Wine Stall Owner
+免伤珠0 = Damage Reduction Bead 0 | 反伤珠0 = Reflect Bead 0 | 增伤珠0 = Damage Boost Bead 0
+免伤珠0图纸 = Damage Reduction Bead 0 Blueprint | 反伤珠0图纸 = Reflect Bead 0 Blueprint | 增伤珠0图纸 = Damage Boost Bead 0 Blueprint
+免伤珠0配方 = Damage Reduction Bead 0 Recipe | 反伤珠0配方 = Reflect Bead 0 Recipe | 增伤珠0配方 = Damage Boost Bead 0 Recipe
+凤凰琴图纸 = Phoenix Zither Blueprint | 凤头琴图纸 = Phoenix-Head Zither Blueprint
+千年人参 = Thousand-Year Ginseng | 千年雪参 = Thousand-Year Snow Ginseng
+南湖大桥 = Nanhu Bridge | 月湖大桥 = Moon Lake Bridge
+南路撤离 = South Road Escape | 水路撤离 = Waterway Escape
+原来如此 = I see | 向来如此 = Always Been This Way
+古朴钥匙 = Archaic Key | 古铜钥匙 = Old Bronze Key
+古铜钥匙 = Old Bronze Key | 青铜钥匙 = Bronze Key
+吸血珠0 = Lifesteal Bead 0 | 抗血珠0 = Bleed Resist Bead 0 | 气血珠0 = Health Bead 0 | 流血珠0 = Bleed Bead 0
+吸血珠0图纸 = Lifesteal Bead 0 Blueprint | 抗血珠0图纸 = Bleed Resist Bead 0 Blueprint | 气血珠0图纸 = Health Bead 0 Blueprint | 流血珠0图纸 = Bleed Bead 0 Blueprint
+吸血珠0配方 = Lifesteal Bead 0 Recipe | 抗血珠0配方 = Bleed Resist Bead 0 Recipe | 气血珠0配方 = Health Bead 0 Recipe | 流血珠0配方 = Bleed Bead 0 Recipe
+命值万钱 = A Life Worth Ten Thousand Coins | 命值几钱 = What a Life Is Worth
+嗜血之气 = Bloodlust Qi | 嗜血入气 = Bloodthirst into Qi
+土行珠0 = Earth Bead 0 | 土防珠0 = Earth Defense Bead 0
+土行珠0图纸 = Earth Bead 0 Blueprint | 土防珠0图纸 = Earth Defense Bead 0 Blueprint
+土行珠0配方 = Earth Bead 0 Recipe | 土防珠0配方 = Earth Defense Bead 0 Recipe
+大葱种子 = Scallion Seeds | 小葱种子 = Spring Onion Seeds
+天山山脉 = Tianshan Range | 天山山脚 = Foot of Tianshan
+太上忘情诀 = Supreme Detachment Art | 太上炼情诀 = Supreme Heart-Refining Art
+奇怪的山洞 = Strange Cave | 奇怪的树洞 = Strange Tree Hollow
+客栈厢房 = Inn Side Room | 客栈厨房 = Inn Kitchen
+客栈大娘 = Inn Auntie | 客栈大爷 = Inn Old-Timer
+客栈文人 = Inn Literatus | 客栈糙人 = Inn Rough Fellow | 客栈老人 = Inn Old Man
+小村村长 = Village Chief | 泾村村长 = Jing Village Chief
+山庄厢房中的信件 = Letter in the Manor Side Room | 山庄闺房中的信件 = Letter in the Manor Boudoir
+岳汉布坊 = Yuehan Cloth Shop | 岳汉药坊 = Yuehan Apothecary
+已到上限 = Limit reached | 已到下限 = Lower limit reached
+已经学会了该内功 = Internal Skill already learned | 已经学会了该武功 = Martial art already learned | 已经学会了该轻功 = Qinggong already learned
+年轻的剑客 = Young Swordsman | 年轻的参客 = Young Ginseng Trader
+幻妖冢伍 = Phantom Fiend Mound 0 | 幻妖冢叁 = Phantom Fiend Mound 0 | 幻妖冢壹 = Phantom Fiend Mound 0 | 幻妖冢捌 = Phantom Fiend Mound 0 | 幻妖冢柒 = Phantom Fiend Mound 0 | 幻妖冢肆 = Phantom Demon Tomb Shop | 幻妖冢贰 = Phantom Fiend Mound 0 | 幻妖冢陆 = Phantom Fiend Mound 0
+必报山庄内功 = Requital Manor Internal Skill | 必报山庄武功 = Requital Manor Martial Arts | 必报山庄轻功 = Requital Manor Qinggong
+必报山庄内功0 = Requital Manor Internal Skill 0 | 必报山庄武功0 = Requital Manor Martial Skill 0 | 必报山庄轻功0 = Requital Manor Qinggong 0
+抗毒珠0 = Poison Resist Bead 0 | 抗火珠0 = Burn Resist Bead 0 | 抗穴珠0 = Acupoint Seal Resist Bead 0 | 抗血珠0 = Bleed Resist Bead 0
+抗毒珠0图纸 = Poison Resist Bead 0 Blueprint | 抗火珠0图纸 = Burn Resist Bead 0 Blueprint | 抗穴珠0图纸 = Acupoint Seal Resist Bead 0 Blueprint | 抗血珠0图纸 = Bleed Resist Bead 0 Blueprint
+抗毒珠0配方 = Poison Resist Bead 0 Recipe | 抗火珠0配方 = Burn Resist Bead 0 Recipe | 抗穴珠0配方 = Acupoint Seal Resist Bead 0 Recipe | 抗血珠0配方 = Bleed Resist Bead 0 Recipe
+抗火珠0 = Burn Resist Bead 0 | 着火珠0 = Burn Bead 0
+抗火珠0图纸 = Burn Resist Bead 0 Blueprint | 着火珠0图纸 = Burn Bead 0 Blueprint
+抗火珠0配方 = Burn Resist Bead 0 Recipe | 着火珠0配方 = Burn Bead 0 Recipe
+抗穴珠0 = Acupoint Seal Resist Bead 0 | 点穴珠0 = Acupoint Seal Bead 0
+抗穴珠0图纸 = Acupoint Seal Resist Bead 0 Blueprint | 点穴珠0图纸 = Acupoint Seal Bead 0 Blueprint
+抗穴珠0配方 = Acupoint Seal Resist Bead 0 Recipe | 点穴珠0配方 = Acupoint Seal Bead 0 Recipe
+无名山东 = Nameless Mountain East | 无名山庄 = Nameless Manor | 无名山洞 = Nameless Cave
+无名山庄和虎直打喽啰 = Nameless Manor: Fight Minions with Tiger Zhi | 无名山庄无虎直打喽啰 = Nameless Manor, Without Tiger Zhi: Fight Minions
+昆仑神教丹房 = Kunlun Divine Cult Alchemy Room | 昆仑神教厢房 = Kunlun Divine Cult Side Room | 昆仑神教厨房 = Kunlun Divine Cult Kitchen
+昆仑神教内功 = Kunlun Divine Cult Internal Skill | 昆仑神教武功 = Kunlun Divine Cult Martial Arts | 昆仑神教轻功 = Kunlun Divine Cult Qinggong
+昆仑神教内功0 = Kunlun Divine Cult Internal Skill 0 | 昆仑神教武功0 = Kunlun Divine Cult Martial Skill 0 | 昆仑神教轻功0 = Kunlun Divine Cult Qinggong 0
+星光图纸 = Starlight Blueprint | 浮光图纸 = Floating Light Blueprint | 返光图纸 = Returning Light Blueprint
+木行珠0 = Wood Bead 0 | 木防珠0 = Wood Defense Bead 0
+木行珠0图纸 = Wood Bead 0 Blueprint | 木防珠0图纸 = Wood Defense Bead 0 Blueprint
+木行珠0配方 = Wood Bead 0 Recipe | 木防珠0配方 = Wood Defense Bead 0 Recipe
+杀人犯獐三 = Murderer Roe San | 杀人狂獐三 = Maniacal Killer Roe San
+武学困难 = Martial Arts: Hard | 武学极难 = Martial Arts: Very Hard
+水行珠0 = Water Bead 0 | 水防珠0 = Water Defense Bead 0
+水行珠0图纸 = Water Bead 0 Blueprint | 水防珠0图纸 = Water Defense Bead 0 Blueprint
+水行珠0配方 = Water Bead 0 Recipe | 水防珠0配方 = Water Defense Bead 0 Recipe
+江湖侠客 = Jianghu Xia | 江湖刀客 = Jianghu Saber Wielder | 江湖豪客 = Jianghu Rover | 江湖鞭客 = Jianghu Whip Fighter
+江湖拳师 = Jianghu Boxer | 江湖拳法 = Jianghu Fist Technique
+江湖棍侠 = Jianghu Staff Fighter | 江湖豪侠 = Jianghu Hero
+治疗中毒 = Cure Poison | 治疗中蛊 = Cure Gu Infestation
+流血增伤 = Bleed Damage Boost | 流血增效 = Bleed Potency
+浔河庄厢房 = Xunhe Manor Side Room | 浔河庄厨房 = Xunhe Manor Kitchen | 浔河庄库房 = Xunhe Manor Storeroom
+火行珠0 = Fire Bead 0 | 火防珠0 = Fire Defense Bead 0
+火行珠0图纸 = Fire Bead 0 Blueprint | 火防珠0图纸 = Fire Defense Bead 0 Blueprint
+火行珠0配方 = Fire Bead 0 Recipe | 火防珠0配方 = Fire Defense Bead 0 Recipe
+獾邱帮厢房 = Badger Qiu Gang Side Room | 獾邱帮牢房 = Badger Qiu Gang Cells
+獾邱帮山上 = Badger Qiu Gang Mountainside | 獾邱帮山门 = Badger Qiu Gang Mountain Gate
+白芷种子 = Angelica Dahurica Seeds | 白菜种子 = Cabbage Seeds
+百灵御内功 = Bailingyu Internal Skill | 百灵御武功 = Bailingyu Martial Arts | 百灵御轻功 = Bailingyu Qinggong
+百灵御内功0 = Bailingyu Internal Skill 0 | 百灵御武功0 = Bailingyu Martial Skill 0 | 百灵御轻功0 = Bailingyu Qinggong 0
+百灵御山下 = Foot of Bailingyu Mountain | 百灵御山脚 = Foot of Bailingyu
+皇羽谷丹房 = Huangyu Valley Alchemy Room | 皇羽谷厢房 = Huangyu Valley Side Room | 皇羽谷厨房 = Huangyu Valley Kitchen
+皇羽谷内功 = Huangyu Valley Internal Skill | 皇羽谷武功 = Huangyu Valley Martial Arts | 皇羽谷轻功 = Huangyu Valley Qinggong
+皇羽谷内功0 = Huangyu Valley Internal Skill 0 | 皇羽谷武功0 = Huangyu Valley Martial Skill 0 | 皇羽谷轻功0 = Huangyu Valley Qinggong 0
+皓月束图纸 = Bright Moon Hair Tie Blueprint | 皓月衣图纸 = Bright Moon Robe Blueprint | 皓月裤图纸 = Bright Moon Trousers Blueprint
+盗墓者乙 = Tomb Robber B | 盗猎者乙 = Poacher B
+盗墓者甲 = Tomb Robber A | 盗猎者甲 = Poacher A
+着火减伤 = Burn Guard | 着火增伤 = Burn Damage Boost
+着火增伤 = Burn Damage Boost | 着火增效 = Burn Potency
+破道天宫内功 = Podao Heavenly Palace Internal Skill | 破道天宫武功 = Podao Heavenly Palace Martial Arts | 破道天宫轻功 = Podao Heavenly Palace Qinggong
+破道天宫内功0 = Podao Heavenly Palace Internal Skill 0 | 破道天宫武功0 = Podao Heavenly Palace Martial Skill 0 | 破道天宫轻功0 = Podao Heavenly Palace Qinggong 0
+禾兴书坊 = Hexing Bookshop | 禾兴布坊 = Hexing Cloth Shop | 禾兴药坊 = Hexing Apothecary
+禾兴当铺 = Hexing Pawnshop | 禾兴花铺 = Hexing Flower Shop
+穹空派内功 = Qiongkong Sect Internal Skill | 穹空派武功 = Qiongkong Sect Martial Arts | 穹空派轻功 = Qiongkong Sect Qinggong
+穹空派内功0 = Qiongkong Sect Internal Skill 0 | 穹空派武功0 = Qiongkong Sect Martial Arts 0 | 穹空派轻功0 = Qiongkong Sect Qinggong 0
+粗铜锭图纸 = Rough Copper Ingot Blueprint | 纯铜锭图纸 = Pure Copper Ingot Blueprint | 青铜锭图纸 = Bronze Ingot Blueprint | 黄铜锭图纸 = Brass Ingot Blueprint
+粗铜零件 = Rough Copper Parts | 纯铜零件 = Pure Copper Parts | 青铜零件 = Bronze Parts | 黄铜零件 = Brass Parts
+粗铜零件图纸 = Rough Copper Parts Blueprint | 纯铜零件图纸 = Pure Copper Parts Blueprint | 青铜零件图纸 = Bronze Parts Blueprint | 黄铜零件图纸 = Brass Parts Blueprint
+红色小丸 = Red Pellet | 蓝色小丸 = Little Blue Pill | 黄色小丸 = Yellow Pellet
+练剑的师姐 = Sword-Practicing Senior Sister | 练功的师姐 = Training Senior Sister
+羊成宝库 = Goat Cheng's Vault | 羊成秘库 = Goat Cheng's Secret Vault
+花椒种子 = Sichuan Pepper Seeds | 花菇种子 = Shiitake Spores
+花椒种子 = Sichuan Pepper Seeds | 辣椒种子 = Chili Seeds
+请选择虫饵 = Select a bug bait | 请选择鱼饵 = Select a lure
+请选择鱼竿 = Select a fishing rod | 请选择鱼饵 = Select a lure
+豌豆种子 = Pea Seeds | 黄豆种子 = Soybean Seeds | 黑豆种子 = Black Bean Seeds
+路易的布坊 = Luyi's Cloth Shop | 鹿易的布坊 = Deer Yi's Cloth Shop
+近卫银兜 = Guard Silver Cap | 近卫银裤 = Guard Silver Trousers | 近卫银铠 = Royal Guard Silver Armor
+进入房间 = Enter the Room | 进出房间 = Entering and leaving rooms
+采矿大师 = Mining Master | 采药大师 = Herb Gathering Master | 采集大师 = Gathering Master
+金行珠0 = Metal Bead 0 | 金防珠0 = Metal Defense Bead 0
+金行珠0图纸 = Metal Bead 0 Blueprint | 金防珠0图纸 = Metal Defense Bead 0 Blueprint
+金行珠0配方 = Metal Bead 0 Recipe | 金防珠0配方 = Metal Defense Bead 0 Recipe
+钱家护院 = Qian Family Household Guard | 鳄家护院 = Crocodile Household Guard
+钱府厢房门 = Qian Residence Side Room Door | 钱府库房门 = Qian Residence Storeroom Door
+钱府客房钥匙 = Qian Residence Guest Room Key | 钱府库房钥匙 = Qian Residence Storeroom Key
+青冥束图纸 = Azure Heaven Hair Tie Blueprint | 青冥衣图纸 = Azure Heaven Robe Blueprint | 青冥裤图纸 = Azure Heaven Trousers Blueprint
+鲲鹏教众 = Kunpeng Cult Member | 鲲鹏教徒 = Kunpeng Cultist
+鲲鹏教教众 = Kunpeng Cult Follower | 鲲鹏教教徒 = Kunpeng Cultist
+鹿无双屋 = Deer Wushuang's House | 鹿无双留 = Left by Deer Wushuang
+龙居城久安坊书铺 = Longju City Jiuan Ward Bookshop | 龙居城久安坊布铺 = Longju City Jiuan Ward Cloth Shop | 龙居城久安坊粥铺 = Longju City Jiuan Ward Congee Shop
+龙居官差 = Longju Official | 龙居官府 = Longju Government Office
+龙泉图纸 = Longquan Blueprint | 龙魂图纸 = Dragon Soul Blueprint
+（摇头） = (Shakes head) | （点头） = (Nods)

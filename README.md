@@ -5,7 +5,7 @@ An English localization mod for **Beast Saga** (Unity 2021.3.1f1, IL2CPP), built
 This repository is the maintainer's `BS_Localization` folder, which lives inside the game folder:
 `<game>/BS_Localization`. The tools assume that place. Set `BS_GAME` if the game is somewhere else.
 
-Status: version 0.1.1, a test build (pre-releases v0.1.0 and v0.1.1 on GitHub). The whole game text is translated and runs in the game; `CHANGELOG.md` lists the known gaps. `tools/release.py` packages it, `docs/UPDATE.md` is the routine for game patches.
+Status: version 0.1.2, a test build (pre-releases v0.1.0 and v0.1.1 on GitHub). The whole game text is translated and runs in the game; `CHANGELOG.md` lists the known gaps. `tools/release.py` packages it, `docs/UPDATE.md` is the routine for game patches.
 
 ## What is where
 

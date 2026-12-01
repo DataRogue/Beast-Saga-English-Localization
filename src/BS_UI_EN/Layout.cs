@@ -697,6 +697,6 @@ namespace BeastSagaEN
     public class LayoutTick : UnityEngine.MonoBehaviour
     {
         public LayoutTick(IntPtr ptr) : base(ptr) { }
-        void LateUpdate() { Layout.Flush(); }
+        void LateUpdate() { Layout.Flush(); Overflow.Tick(); }
     }
 }

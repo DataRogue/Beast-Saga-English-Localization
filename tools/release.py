@@ -16,6 +16,10 @@ Gates (any failure refuses to package):
      --candidate lets a build through without that and names the zips ...-candidate, for testing the
      packages themselves.
   4. The BepInEx zip in _vendor is the pinned official file.
+  5. The text checks pass: check_coverage.py (no text of the game without English), qa_text.py (the same
+     choice reads the same, a capital after an ellipsis), qa_names.py (one thing, one English name), and
+     the self test of the number texts ran in the game after the last change to the text tables and left
+     nothing Chinese (tools/make_cases.py, the dev command "selftest", tools/make_cases.py --read).
 
 Writes into DIR (default release/dist/<version>[-candidate]/):
   Beast-Saga-English-<version>-mod-only.zip   BepInEx/plugins/BS_UI_EN/... only
@@ -28,6 +32,7 @@ The zips are deterministic (sorted entries, one fixed time stamp: the time of th
 back after writing: every entry's bytes must equal its source.
 """
 import argparse
+import subprocess
 import datetime
 import hashlib
 import io
@@ -164,6 +169,27 @@ def check_report(ver, ship):
     return stamp, None
 
 
+def text_checks():
+    """Gate 5. Returns the list of what failed."""
+    bad = []
+    for tool in ("check_coverage.py", "qa_text.py", "qa_names.py"):
+        r = subprocess.run([sys.executable, str(REPO / "tools" / tool)], cwd=str(REPO), capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            tail = (r.stdout or r.stderr).strip().splitlines()[-1:] or [""]
+            bad.append(f"tools/{tool} failed: {tail[0]}")
+    result = REPO / "staged" / "qa" / "selftest.txt"
+    tables = list((REPO / "workspace" / "text").glob("*.tsv"))
+    if not result.exists():
+        bad.append("no self test result: run tools/make_cases.py, the dev command selftest in the game, then tools/make_cases.py --read")
+    else:
+        m = re.match(r"none (\d+) partial (\d+)", result.read_text(encoding="utf-8"))
+        if not m or m.group(1) != "0" or m.group(2) != "0":
+            bad.append("the self test left texts Chinese: python3 tools/make_cases.py --read")
+        elif tables and result.stat().st_mtime < max(t.stat().st_mtime for t in tables):
+            bad.append("the self test is older than the text tables: run it again in the game")
+    return bad
+
+
 def bepinex_entries():
     p = REPO / "_vendor" / BEPINEX_ZIP
     if not p.exists():
@@ -237,6 +263,9 @@ def main(argv=None):
         problems += [f"unknown file in the plugin folder: {rel}" for rel in unknown]
         if problems:
             raise ReleaseError("run tools/publish.py, then start the game once:\n  " + "\n  ".join(problems))
+        failed = text_checks()
+        if failed:
+            raise ReleaseError("the text checks do not pass:\n  " + "\n  ".join(failed))
         ship = {rel: have[rel] for rel in want}
         stamp, why = check_report(ver, ship)
         if why and not args.candidate:

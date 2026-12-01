@@ -57,6 +57,7 @@ namespace BeastSagaEN
 
         void Update()
         {
+            HoverStep();
             if (++_tick % 20 != 0) return;
             string line;
             try
@@ -73,6 +74,91 @@ namespace BeastSagaEN
             try { Run(line); }
             catch (Exception e) { Say("FAILED: " + e); Plugin.L.LogWarning("dev command failed: " + e.Message); }
             try { File.WriteAllText(_out, Out.ToString()); } catch { }
+        }
+
+        // ---------- selftest: texts made up outside the game (tools/make_cases.py), asked of the text layer as the game would ----------
+        // selftest_in.txt in the plugin folder, one text per line (\n, \t and \\ escaped); selftest_out.tsv gets every
+        // text without English ("none") and every text put together from its pieces ("pieces"), with the English.
+
+        static void SelfTest()
+        {
+            string fin = Path.Combine(Plugin.Dir, "selftest_in.txt"), fout = Path.Combine(Plugin.Dir, "selftest_out.tsv");
+            if (!File.Exists(fin)) { Say("no " + fin); return; }
+            int n = 0, none = 0, pieces = 0;
+            TextStore.Quiet = true;
+            try
+            {
+                using (var w = new StreamWriter(fout, false, new UTF8Encoding(false)))
+                {
+                    w.WriteLine("how\ttext\tenglish");
+                    foreach (var raw in File.ReadLines(fin, Encoding.UTF8))
+                    {
+                        if (raw.Length == 0 || raw[0] == '#') continue;
+                        string text = raw.Replace("\\n", "\n").Replace("\\t", "\t");
+                        n++;
+                        string how = TextStore.Explain(text, out var en);
+                        if (how == "none") none++; else if (how == "pieces") pieces++; else if (!TextStore.HasHan(en)) continue;
+                        w.WriteLine(how + "\t" + raw + "\t" + en.Replace("\n", "\\n"));
+                    }
+                }
+            }
+            finally { TextStore.Quiet = false; }
+            Say("selftest: " + n + " texts, " + none + " without English, " + pieces + " from pieces; see selftest_out.tsv");
+        }
+
+        // ---------- hoverall: the pointer over everything on screen that answers to it, one after the other ----------
+        // The tips the game writes for them pass the text hooks, so the logs (untranslated, glued, overflow) fill
+        // without a hand on the mouse. "hoverall [path part]"; the last line of dev_out says when it is done.
+
+        static readonly List<GObject> Hover = new List<GObject>();
+        static int _hoverAt = -1, _hoverWait, _hoverDone;
+        static GObject _hoverOn;
+
+        static void HoverAll(string part)
+        {
+            Hover.Clear();
+            foreach (var o in Overflow.OnScreen())
+            {
+                if (!o.touchable) continue;
+                var l = o._onRollOver;
+                bool tip = !string.IsNullOrEmpty(o._tooltips);
+                if (!tip && (l == null || l.isEmpty)) continue;
+                if (part.Length > 0 && Hooks.PathOf(o).IndexOf(part, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                Hover.Add(o);
+            }
+            _hoverAt = 0; _hoverWait = 0; _hoverDone = 0; _hoverOn = null;
+            Say("hovering " + Hover.Count + " things");
+        }
+
+        static void Fire(GObject o, bool over)
+        {
+            try
+            {
+                if (o == null || o.Pointer == IntPtr.Zero || o.displayObject == null) return;
+                var l = over ? o.onRollOver : o.onRollOut;
+                l.Call();
+            }
+            catch (Exception e) { Plugin.L.LogWarning("hoverall: " + e.Message); }
+        }
+
+        static void HoverStep()
+        {
+            if (_hoverAt < 0 || ++_hoverWait < 9) return;
+            _hoverWait = 0;
+            if (_hoverOn != null) { Fire(_hoverOn, false); _hoverOn = null; }
+            if (_hoverAt >= Hover.Count)
+            {
+                _hoverAt = -1;
+                try { Overflow.Scan(); } catch { }
+                try { File.AppendAllText(_out, "hoverall done: " + _hoverDone + " of " + Hover.Count + "\n"); } catch { }
+                Hover.Clear();
+                return;
+            }
+            var o = Hover[_hoverAt++];
+            if (_hoverAt % 4 == 0) { try { Overflow.Scan(); } catch { } }
+            Fire(o, true);
+            _hoverOn = o;
+            _hoverDone++;
         }
 
         static void Split(string s, out string head, out string rest)
@@ -146,7 +232,18 @@ namespace BeastSagaEN
                     Say(n + " boxes");
                     return;
                 }
-                case "arranged": Say("arrangements made " + Arrange.Done + " times; " + Arrange.Last); return;
+                case "tr": { TextStore.Quiet = true; try { Say(TextStore.Explain(arg.Replace("\\n", "\n"), out var e) + ": " + e); } finally { TextStore.Quiet = false; } return; }
+                case "selftest": SelfTest(); return;
+                case "pieces": Say("texts put together from their pieces: " + TextStore.PiecesDone + "; last: " + TextStore.PiecesLast); return;
+                case "overflow":
+                {
+                    int more = Overflow.Scan();
+                    Say("texts that do not fit: " + Overflow.Found + " (" + more + " new in this look)");
+                    foreach (var l in Overflow.Last) Say("  " + l);
+                    return;
+                }
+                case "hoverall": HoverAll(arg); return;
+                case "arranged": Say("arrangements made " + Arrange.Done + " times; " + Arrange.Last); Say("drop-downs widened " + Arrange.Dropped + " times; " + Arrange.DropLast); return;
                 case "fontkill": Say(Fonts.Kill()); return;
                 case "font": Say("latin font loaded again " + Fonts.Revived + " times"); return;
                 case "fit": Say("listFit changed a list " + Layout.Fitted + " times; " + Layout.FitLast); return;

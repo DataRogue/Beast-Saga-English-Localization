@@ -1,6 +1,9 @@
 # Texts the game builds at run time, found by the in-game check. Regex (whole text) TAB replacement.
 # $1 is copied as is, {{1}} is looked up in the translations.
 等级(\d+)	Level $1
+(\d+)级	Level $1
+(\d+)级[ \u3000]+(.+)	Level $1: {{2}}
+需要(.+?)等级\s*(\d+)	Requires {{1}} Level $2
 # The eight weapon arts in the 100 px cells of that page: the short word, or the name shrinks to 11 px.
 刀法 (\d+)	Saber $1
 剑法 (\d+)	Sword $1

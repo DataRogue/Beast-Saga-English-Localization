@@ -13,6 +13,11 @@ namespace BeastSagaEN
     ///   is turned to lie flat (the same picture, a quarter turn) and sits as a tab on the upper left corner of
     ///   the row's frame. Each row is 31 px higher for it, so the rows below move down; the panel has the room.
     ///   The rule is on the label of the internal skill's row, the one text of that panel that is always set.
+    ///
+    ///   "filter-drop". The filters above the list of martial arts (Sect, Quality, Slot, Five Elements, Martial
+    ///   Arts) each open a narrow drop-down made for words of two to four Chinese characters: its rows are 94 to
+    ///   132 px wide and "Fist Technique" was cut to "Fist Tec". A drop-down becomes as wide as its longest word
+    ///   needs, and stays in the middle under its button. The rule is on the title of a row.
     /// </summary>
     internal static class Arrange
     {
@@ -24,6 +29,17 @@ namespace BeastSagaEN
         {
             try
             {
+                if (what == "filter-drop")
+                {
+                    // box: the title of a row; row, list, drop-down panel above it
+                    var item = box.parent;
+                    var list = item == null ? null : item.parent;
+                    var drop = list == null ? null : list.parent;
+                    if (drop == null) return;
+                    if (!Drops.ContainsKey(drop.Pointer)) Drops[drop.Pointer] = new Drop { Panel = drop, PanelW = drop.width, PanelX = drop.x, ListW = list.width };
+                    FilterDrop(Drops[drop.Pointer]);
+                    return;
+                }
                 if (what != "kungfu-rows") return;
                 // box: the label of the internal skill's row; above that row the panel with the three rows.
                 var panel = box.parent == null ? null : box.parent.parent;
@@ -40,8 +56,82 @@ namespace BeastSagaEN
         static readonly System.Collections.Generic.Dictionary<IntPtr, GComponent> Watched = new System.Collections.Generic.Dictionary<IntPtr, GComponent>();
         static readonly System.Collections.Generic.List<IntPtr> Gone = new System.Collections.Generic.List<IntPtr>();
 
+        sealed class Drop { public GComponent Panel; public float PanelW, PanelX, ListW; public System.Collections.Generic.Dictionary<IntPtr, float> Sides = new System.Collections.Generic.Dictionary<IntPtr, float>(); }
+        static readonly System.Collections.Generic.Dictionary<IntPtr, Drop> Drops = new System.Collections.Generic.Dictionary<IntPtr, Drop>();
+        public static int Dropped { get; private set; }
+        public static string DropLast = "";
+
+        // A row of <KungFu/MBtnFilter> as designed (100 wide): title 5,0 64 wide; its backing n10 5,8 64 wide; the
+        // tick n5 at 72; the line n4 4,40 92 wide. So a row is its title and 36 px, the panel its row and 6 px.
+        static void FilterDrop(Drop d)
+        {
+            var panel = d.Panel;
+            if (panel == null || panel.isDisposed) return;
+            var lo = panel.GetChild("List");
+            var list = lo == null ? null : lo.TryCast<GComponent>();
+            if (list == null) return;
+            float need = 0f;
+            int rows = list.numChildren;
+            for (int i = 0; i < rows; i++)
+            {
+                var row = list.GetChildAt(i).TryCast<GComponent>();
+                var to = row == null ? null : row.GetChild("title");
+                var title = to == null ? null : to.TryCast<GTextField>();
+                if (title == null || title._textField == null || string.IsNullOrEmpty(title.text)) continue;
+                need = Math.Max(need, title._textField.textWidth);
+            }
+            if (need <= 0f) return;
+            float rowW = Math.Max(d.ListW, (float)Math.Ceiling(need) + 4f + 36f);
+            float more = rowW - d.ListW;
+            int moved = 0;
+            // the frames of the panel first (each keeps its own margin to the panel's width), then the panel
+            for (int i = 0; i < panel.numChildren; i++)
+            {
+                var k = panel.GetChildAt(i);
+                if (k.Pointer == lo.Pointer) continue;
+                if (!d.Sides.TryGetValue(k.Pointer, out var w0)) d.Sides[k.Pointer] = w0 = k.width;
+                if (Math.Abs(w0 - d.PanelW) > 12f) continue;                  // not a frame of the whole panel
+                moved += Size(k, w0 + more, k.height);
+            }
+            moved += Size(panel, d.PanelW + more, panel.height);
+            moved += XY(panel, (float)Math.Round(d.PanelX - more / 2f), panel.y);
+            for (int i = 0; i < panel.numChildren; i++)
+            {
+                var k = panel.GetChildAt(i);
+                if (k.Pointer == lo.Pointer || !d.Sides.TryGetValue(k.Pointer, out var w0) || Math.Abs(w0 - d.PanelW) > 12f) continue;
+                moved += Size(k, w0 + more, k.height);                        // again: the panel's relations may have moved them
+            }
+            moved += Size(list, rowW, list.height);
+            for (int i = 0; i < rows; i++)
+            {
+                var row = list.GetChildAt(i).TryCast<GComponent>();
+                if (row == null) continue;
+                moved += Size(row, rowW, row.height);
+                var t = row.GetChild("title"); if (t != null) moved += Size(t, rowW - 36f, t.height);
+                var back = row.GetChild("n10"); if (back != null) moved += Size(back, rowW - 36f, back.height);
+                var line = row.GetChild("n4"); if (line != null) moved += Size(line, rowW - 8f, line.height);
+                var tick = row.GetChild("n5"); if (tick != null) moved += XY(tick, rowW - 28f, tick.y);
+            }
+            if (moved > 0) { Dropped++; DropLast = "filter-drop: " + rows + " rows, longest " + need.ToString("0") + " px, rows " + d.ListW + " -> " + rowW + ", " + moved + " changes, the last: " + What; }
+        }
+
         internal static void Tick()
         {
+            if (Drops.Count > 0)
+            {
+                foreach (var kv in Drops)
+                {
+                    try
+                    {
+                        var p = kv.Value.Panel;
+                        if (p == null || p.isDisposed) { Gone.Add(kv.Key); continue; }
+                        if (p.parent != null) FilterDrop(kv.Value);
+                    }
+                    catch (Exception e) { Gone.Add(kv.Key); DropLast = "watch failed: " + e.GetType().Name + ": " + e.Message; }
+                }
+                foreach (var g in Gone) Drops.Remove(g);
+                Gone.Clear();
+            }
             if (Watched.Count == 0) return;
             foreach (var kv in Watched)
             {

@@ -237,6 +237,24 @@ differ only in a number and read differently, (3) a small letter after an interj
 stands alone before an ellipsis at the start of a sentence; `--apply-ellipsis` writes the capitals of (3). Run it
 after any change to the tables; it should report 0, 1 (one long line kept on purpose) and 0.
 
+A fifth check, for names (GitHub issues 13 and 16): `python3 tools/qa_names.py` (`--list`, `--accept`). Names that
+differ only in a part mark (上 / 下, 其一 / 其二, 第N章) must have one English shape; short names that differ in one
+character must share their English words. Honest twins stand in `glossary/qa_names_accepted.tsv`; a new group or a
+changed one fails the check until it is fixed or accepted.
+
+Finding a kind of problem instead of one case (2026-11-30):
+
+- `logs/glued.tsv` (plugin folder): every text the mod put together from pieces because no row and no pattern
+  stood for it. `logs/untranslated.tsv`: a text or a piece without English. `logs/overflow.tsv`: every text that
+  is cut, shrunk below 80 %, outside its button or over another text. All three are written while anyone plays.
+- `tools/make_cases.py` writes made-up filled texts for every row with a number slot, every code template and
+  tip into the plugin folder; the dev command `selftest` sends them through the lookup in the running game;
+  `python3 tools/make_cases.py --read` (in the VM, not in the PC console) reads the result and writes
+  `staged/qa/selftest.txt`.
+- `tools/dev/tour.ps1 <part> <prefix> -hover` puts the pointer over everything on every screen it photographs.
+- Dev commands: `tr <text>` says how a text is translated (row, shape, pieces, none) and logs nothing.
+- `tools/release.py` refuses to package unless check_coverage, qa_text, qa_names and the self test pass.
+
 Dev commands added with the issue work: `uiprop <path end of a panel> | <child or .> | x= y= w= h= rot= pivot=a:b
 scale= vis=` tries a layout on what is on screen before it becomes a rule or code; `convs <part of a title or an
 id>` lists conversations, and `conv <title> <entry>` then `continue` plays one from an entry (a line over a

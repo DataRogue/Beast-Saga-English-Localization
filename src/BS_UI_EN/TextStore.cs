@@ -84,9 +84,12 @@ namespace BeastSagaEN
             foreach (var kv in BySource)
             {
                 if (!NumSlot.IsMatch(kv.Key) || !HasHan(kv.Key) || !NumSlot.IsMatch(kv.Value)) continue;
-                var shape = NumEither.Replace(kv.Key, Mark);
+                // Without outer whitespace: a shown text is asked for trimmed (its own whitespace goes back around
+                // the English), and six rows end in a space ("…则中毒增加 N ") and were never found.
+                string zh = kv.Key.Trim(), e = kv.Value.Trim();
+                var shape = NumEither.Replace(zh, Mark);
                 if (!ByNumShape.TryGetValue(shape, out var list)) ByNumShape[shape] = list = new List<NumRow>();
-                list.Add(new NumRow { Zh = kv.Key, En = kv.Value });
+                list.Add(new NumRow { Zh = zh, En = e });
                 NumCount++;
             }
         }
@@ -99,8 +102,20 @@ namespace BeastSagaEN
             if (ByNumShape.Count == 0) return false;
             bool digit = false;
             foreach (var ch in src) if (ch >= '0' && ch <= '9') { digit = true; break; }
-            if (!digit || !ByNumShape.TryGetValue(NumRun.Replace(src, Mark), out var rows)) return false;
-            var shown = NumRun.Matches(src);
+            if (!digit) return false;
+            if (TryNumber(src, NumRun, out en)) return true;
+            // "受到外伤-K%" is shown as "受到外伤-25%": the minus belongs to the row, not to the number. The first
+            // try took it for the number's sign and found no row of that shape.
+            return src.IndexOf('-') >= 0 && TryNumber(src, NumPlain, out en);
+        }
+
+        static readonly Regex NumPlain = new Regex(@"\d+(?:\.\d+)?", RegexOptions.CultureInvariant);
+
+        static bool TryNumber(string src, Regex run, out string en)
+        {
+            en = null;
+            if (!ByNumShape.TryGetValue(run.Replace(src, Mark), out var rows)) return false;
+            var shown = run.Matches(src);
             foreach (var row in rows)
             {
                 var slots = NumEither.Matches(row.Zh);
@@ -111,7 +126,7 @@ namespace BeastSagaEN
                 {
                     var slot = slots[i].Value;
                     if (slot.Length == 1 && slot[0] >= 'A') { if (!values.TryGetValue(slot[0], out var q)) values[slot[0]] = q = new Queue<string>(); q.Enqueue(shown[i].Value); }
-                    else if (slot != shown[i].Value) fits = false;      // a number the row itself holds must be the same
+                    else if (slot != shown[i].Value && slot.TrimStart('-') != shown[i].Value) fits = false;      // a number the row itself holds must be the same
                 }
                 if (!fits) continue;
                 var last = new Dictionary<char, string>();
@@ -158,21 +173,39 @@ namespace BeastSagaEN
             return false;
         }
 
-        /// <summary>Exact match first, then a match that ignores outer whitespace and keeps it.</summary>
+        /// <summary>
+        /// English for a text: a row or a pattern (Known), and when there is none, the text taken apart
+        /// along its marks, brackets, numbers and punctuation and put together again from the rows of its
+        /// pieces (TryPieces). The second step is what makes a text the game glued together at run time
+        /// readable without a pattern written for its exact shape.
+        /// </summary>
         public static bool TryTranslate(string src, out string en)
+        {
+            if (Known(src, out en)) return true;
+            if (string.IsNullOrEmpty(src) || !HasHan(src)) return false;
+            return TryPieces(src, out en);
+        }
+
+        /// <summary>Exact match first, then a match that ignores outer whitespace and keeps it, then the patterns.</summary>
+        static bool Known(string src, out string en)
         {
             en = null;
             if (string.IsNullOrEmpty(src)) return false;
             if (BySource.TryGetValue(src, out en)) return true;
             // Many book pages and some lines of the game end their lines with CR LF, or carry a stray CR.
             // The tables hold every text without CR, so look it up that way.
-            if (src.IndexOf('\r') >= 0) return TryTranslate(src.Replace("\r", ""), out en);
+            if (src.IndexOf('\r') >= 0) return Known(src.Replace("\r", ""), out en);
             int a = 0, b = src.Length;
             while (a < b && char.IsWhiteSpace(src[a])) a++;
             while (b > a && char.IsWhiteSpace(src[b - 1])) b--;
             if ((a != 0 || b != src.Length) && BySource.TryGetValue(src.Substring(a, b - a), out var core))
             {
                 en = src.Substring(0, a) + core + src.Substring(b);
+                return true;
+            }
+            if (TryBig(a != 0 || b != src.Length ? src.Substring(a, b - a) : src, out var big))
+            {
+                en = src.Substring(0, a) + big + src.Substring(b);
                 return true;
             }
             if (src.IndexOf("<color=#", StringComparison.Ordinal) >= 0 && TryEmphasis(src, out en)) return true;
@@ -191,6 +224,209 @@ namespace BeastSagaEN
                 return true;
             }
             return false;
+        }
+
+        static readonly Regex Big = new Regex(@"^(\d+(?:\.\d+)?)(千|万|亿)$", RegexOptions.CultureInvariant);
+
+        /// <summary>A count the game shortens with a Chinese unit ("5千" for 5000 coins in the pack, "1.2万"):
+        /// the same count with K, M or B.</summary>
+        static bool TryBig(string src, out string en)
+        {
+            en = null;
+            if (src.Length < 2 || src.Length > 12) return false;
+            char u = src[src.Length - 1];
+            if (u != '千' && u != '万' && u != '亿') return false;
+            var m = Big.Match(src);
+            if (!m.Success || !double.TryParse(m.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var n)) return false;
+            double v = n * (u == '千' ? 1e3 : u == '万' ? 1e4 : 1e8);
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            en = v < 1e6 ? (v / 1e3).ToString("0.#", inv) + "K" : v < 1e9 ? (v / 1e6).ToString("0.##", inv) + "M" : (v / 1e9).ToString("0.##", inv) + "B";
+            return true;
+        }
+
+        // ---- pieces: a text the game glued together, for which no row and no pattern stands ----
+
+        // The cuts, coarsest first. A piece that is a row (or fits a pattern) is taken whole; only a piece
+        // without English is cut again at the next finer level.
+        static readonly Regex[] Cuts =
+        {
+            new Regex(@"(\[/?[a-zA-Z]+\d?(?:=[^\[\]]*)?\]|</?[a-zA-Z]+(?:=[^<>]*)?>|\r?\n)", RegexOptions.CultureInvariant),   // marks and line ends
+            new Regex(@"([（）()【】《》「」『』\[\]{}])", RegexOptions.CultureInvariant),                                      // brackets
+            new Regex(@"([：:])", RegexOptions.CultureInvariant),
+            new Regex(@"([ \u3000\t]+)", RegexOptions.CultureInvariant),                                                  // spaces before numbers: "25级 name" keeps "25级" for a pattern
+            new Regex(@"([+\-－]?\d+(?:\.\d+)?%?(?:[/\-~～]\d+(?:\.\d+)?%?)?)", RegexOptions.CultureInvariant),            // numbers, "8-20", "1/3"
+            new Regex(@"([，、；。,;！？!?…·•×/|+＋=→]+)", RegexOptions.CultureInvariant),
+        };
+        static readonly Dictionary<string, string> PieceCache = new Dictionary<string, string>(StringComparer.Ordinal);
+        static readonly Regex SpaceRun = new Regex(@"(?<=\S) {2,}", RegexOptions.CultureInvariant);
+        static readonly Regex SpaceBefore = new Regex(@" +(?=[,.;:!?)\]])", RegexOptions.CultureInvariant);
+        static readonly Regex SpaceAfterOpen = new Regex(@"(?<=[(]) +", RegexOptions.CultureInvariant);
+        static readonly Regex ColonTight = new Regex(@"(?<=[A-Za-z)]):(?=[^\s/])", RegexOptions.CultureInvariant);
+        static readonly Regex OpenTight = new Regex(@"(?<=[A-Za-z0-9%,.:;!?\]])\((?=[A-Za-z])", RegexOptions.CultureInvariant);
+        static readonly Regex TrailSpace = new Regex(@"(?<=[)\].,;:!?""]) +(?=\n|$)", RegexOptions.CultureInvariant);
+        /// <summary>Set while the dev command "selftest" asks for thousands of made-up texts: nothing goes to the logs.</summary>
+        public static bool Quiet;
+        [ThreadStatic] static int _inPattern;
+        public static int PiecesDone { get; private set; }
+        public static string PiecesLast = "";
+        [ThreadStatic] static int _pieceDepth;
+
+        /// <summary>
+        /// The text cut into pieces, every piece with Chinese in it found in the tables, and the English
+        /// put together in the same order with the marks and numbers as they were. All pieces or nothing.
+        /// What was made this way is written to logs/glued.tsv: a place where a pattern could word it better.
+        /// </summary>
+        static bool TryPieces(string src, out string en)
+        {
+            en = null;
+            if (_pieceDepth > 0 || src.Length > 1200) return false;      // the pieces themselves are looked up with Known only
+            if (PieceCache.TryGetValue(src, out en)) return en != null;
+            _pieceDepth++;
+            try
+            {
+                var sb = new StringBuilder(src.Length * 2);
+                List<string> missing = null;
+                bool ok = Piece(src, 0, sb, ref missing);
+                // one piece only, and that one unknown: nothing was learned, the caller logs the whole text
+                if (ok) { en = Tidy(sb.ToString()); PiecesDone++; PiecesLast = src + " => " + en; if (!Quiet) SeenLog.Glued(src, en); }
+                // The pieces without English are worth a line only for a whole text: a part a pattern asked about
+                // (_inPattern) is often a wrong cut, and the pattern after it gives the text.
+                else if (missing != null && !Quiet && _inPattern == 0) foreach (var m in missing) if (m != src) SeenLog.Untranslated("piece", m, null);
+            }
+            catch (Exception e) { Plugin.L.LogWarning("pieces: " + e.Message); en = null; }
+            finally { _pieceDepth--; }
+            if (PieceCache.Count > 20000) PieceCache.Clear();
+            PieceCache[src] = en;
+            return en != null;
+        }
+
+        static bool Piece(string s, int level, StringBuilder sb, ref List<string> missing)
+        {
+            if (s.Length == 0) return true;
+            if (!HasHan(s)) { Join(sb, Punct(s)); return true; }
+            if (Known(s, out var whole)) { Join(sb, whole); return true; }
+            for (int l = level; l < Cuts.Length; l++)
+            {
+                var parts = Cuts[l].Split(s);
+                if (parts.Length < 2) continue;
+                bool all = true;
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    var part = parts[i];
+                    if (part.Length == 0) continue;
+                    if ((i & 1) == 1)
+                    {
+                        // a row that holds its own brackets: "（已装备）"
+                        if (l == 1 && i + 2 < parts.Length && parts[i + 1].Length > 0 && HasHan(parts[i + 1])
+                            && !Known(parts[i + 1], out _) && Known(part + parts[i + 1] + parts[i + 2], out var boxed))
+                        { Join(sb, boxed); i += 2; continue; }
+                        if (l == 0) sb.Append(part); else Join(sb, Punct(part));
+                        continue;
+                    }
+                    // a row that holds its own separator: the label "所属门派：" in front of a value. The game
+                    // writes the colon in either width, so both are asked.
+                    if (l >= 1 && i + 1 < parts.Length && HasHan(part) && !Known(part, out _) && WithSep(part, parts[i + 1], out var held))
+                    { Join(sb, held); i++; continue; }
+                    if (!Piece(part, l + 1, sb, ref missing)) all = false;      // go on, so that every missing piece is noted
+                }
+                return all;
+            }
+            if (Words(s, out var words)) { Join(sb, words); return true; }
+            (missing ??= new List<string>()).Add(s);
+            return false;
+        }
+
+        static bool WithSep(string part, string sep, out string en)
+        {
+            en = null;
+            if (sep.Length == 0 || sep.Length > 2) return false;
+            if (Known(part + sep, out en)) return true;
+            string other = sep == ":" ? "：" : sep == "：" ? ":" : null;
+            return other != null && Known(part + other, out en);
+        }
+
+        /// <summary>A run of Chinese without a separator that is two or three rows written one behind the
+        /// other ("道具不足" and the name of an item): the fewest rows that give the whole run.</summary>
+        static bool Words(string s, out string en)
+        {
+            en = null;
+            int n = s.Length;
+            if (n < 4 || n > 16) return false;
+            for (int a = 2; a <= n - 2; a++)
+                if (BySource.TryGetValue(s.Substring(0, a), out var x) && BySource.TryGetValue(s.Substring(a), out var y)) { en = x + " " + y; return true; }
+            if (n < 6) return false;
+            for (int a = 2; a <= n - 4; a++)
+            {
+                if (!BySource.TryGetValue(s.Substring(0, a), out var x)) continue;
+                for (int b = a + 2; b <= n - 2; b++)
+                    if (BySource.TryGetValue(s.Substring(a, b - a), out var y) && BySource.TryGetValue(s.Substring(b), out var z)) { en = x + " " + y + " " + z; return true; }
+            }
+            return false;
+        }
+
+        static bool WordChar(char c) => (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '%' || c > 0xBF && c < 0x250;
+
+        // Two pieces that both end and begin with a letter or a digit get a space between them ("Staff" "60").
+        static void Join(StringBuilder sb, string piece)
+        {
+            if (piece.Length == 0) return;
+            if (sb.Length > 0 && WordChar(sb[sb.Length - 1]) && WordChar(piece[0])) sb.Append(' ');
+            sb.Append(piece);
+        }
+
+        static string Punct(string s)
+        {
+            StringBuilder sb = null;
+            for (int i = 0; i < s.Length; i++)
+            {
+                string to;
+                switch (s[i])
+                {
+                    case '（': to = " ("; break;
+                    case '）': to = ") "; break;
+                    case '：': to = ": "; break;
+                    case '，': case '、': to = ", "; break;
+                    case '；': to = "; "; break;
+                    case '。': to = ". "; break;
+                    case '！': to = "! "; break;
+                    case '？': to = "? "; break;
+                    case '【': to = " ["; break;
+                    case '】': to = "] "; break;
+                    case '《': case '「': case '『': to = " \""; break;
+                    case '》': case '」': case '』': to = "\" "; break;
+                    case '…': to = "..."; break;
+                    case '－': to = "-"; break;
+                    case '＋': to = "+"; break;
+                    case '～': to = "~"; break;
+                    case '\u3000': to = " "; break;
+                    default: to = null; break;
+                }
+                if (to == null) { sb?.Append(s[i]); continue; }
+                (sb ??= new StringBuilder(s, 0, i, s.Length + 8)).Append(to);
+            }
+            return sb == null ? s : sb.ToString();
+        }
+
+        static string Tidy(string s)
+        {
+            s = ColonTight.Replace(s, ": ");
+            s = OpenTight.Replace(s, " (");
+            s = SpaceBefore.Replace(s, "");
+            s = SpaceAfterOpen.Replace(s, "");
+            s = SpaceRun.Replace(s, " ");
+            s = TrailSpace.Replace(s, "");
+            return s;
+        }
+
+        /// <summary>For the dev commands "tr" and "selftest": the way the English was found, and the English.</summary>
+        public static string Explain(string src, out string en)
+        {
+            if (BySource.TryGetValue(src, out en)) return "row";
+            if (Known(src, out en)) return "shape";
+            PieceCache.Remove(src);
+            if (TryPieces(src, out en)) return "pieces";
+            en = "";
+            return "none";
         }
 
         static readonly Regex PerLevel = new Regex(@"(\d+(?:\.\d+)?)(%?)(?:\+\d+(?:\.\d+)?%?)?/等级", RegexOptions.CultureInvariant);
@@ -285,6 +521,9 @@ namespace BeastSagaEN
             if (Patterns.Count == 0 || !HasHan(src)) return false;
             if (PatternCache.TryGetValue(src, out en)) return en != null;
             List<string> missing = null;
+            _inPattern++;
+            try
+            {
             foreach (var p in Patterns)
             {
                 var m = p.Key.Match(src);
@@ -316,11 +555,13 @@ namespace BeastSagaEN
                 en = m.Result(tpl);
                 break;
             }
+            }
+            finally { _inPattern--; }
             // A text of several lines that the game put together from lines we know one by one: the effect
             // lines of a buff ("  伤害增加 20%\n  速度属性增加 20"). All lines or none.
             if (en == null && src.IndexOf('\n') >= 0 && TryLines(src, out var lines)) { en = lines; missing = null; }
             // Only when no pattern gave English are the parts worth a line in the log.
-            if (en == null && missing != null) foreach (var g in missing) SeenLog.Untranslated("part", g, null);
+            if (en == null && missing != null && !Quiet && _inPattern == 0) foreach (var g in missing) SeenLog.Untranslated("part", g, null);
             if (PatternCache.Count > 20000) PatternCache.Clear();
             PatternCache[src] = en;
             return en != null;

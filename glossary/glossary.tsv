@@ -165,7 +165,7 @@ zh	en	category	gender	status	question	note
 圣使	Holy Envoy	person		agreed		from the run: character name; c0002
 了然	Liaoran	person		proposed		from the run: character name; c0002
 虎二靖	Tiger Erjing	person	he	proposed		from the run: character name; c0002
-小五	Xiao Wu	person		proposed		from the run: character name; c0002
+小五	Xiaowu	person		proposed		from the run: character name; c0002
 千相	Qianxiang	person	he	agreed	Is 千相 a name (Qianxiang) or an epithet to translate (Thousand Faces)?	from the run: character name; c0002
 狐齐	Fox Qi	person	he	proposed		from the run: character name; c0002
 战斗	Battle	person		proposed		from the run: character name; c0002
@@ -614,7 +614,7 @@ zh	en	category	gender	status	question	note
 砚卿	Yanqing	person		proposed		from the run: character name; c0012
 吾天城居民	Wutian Resident	person		proposed		from the run: character name; c0012
 七曜宫守卫	Qiyao Palace Guard	person	he	agreed		from the run: character name; c0012
-土曜弟子	Earth Luminary Disciple	person		proposed		from the run: character name; c0012
+土曜弟子	Tuyao Disciple	person		proposed		from the run: character name; c0012
 独臂刀	One-Armed Saber	person		proposed		from the run: character name; c0012
 众司辰	The Timekeepers	person		proposed		from the run: character name; c0012
 狮千念	Lion Qiannian	person		proposed		from the run: character name; c0012
@@ -879,8 +879,8 @@ zh	en	category	gender	status	question	note
 伤员甲	Wounded Man A	person		proposed		from the run: character name; c0018
 伤员乙	Wounded Man B	person		proposed		from the run: character name; c0018
 伤员丙	Wounded Man C	person		proposed		from the run: character name; c0018
-木曜弟子甲	Wood Luminary Disciple A	person		proposed		from the run: character name; c0018
-木曜弟子乙	Wood Luminary Disciple B	person		proposed		from the run: character name; c0018
+木曜弟子甲	Muyao Disciple A	person		proposed		from the run: character name; c0018
+木曜弟子乙	Muyao Disciple B	person		proposed		from the run: character name; c0018
 帮厨曜祭甲	Kitchen Luminary Priest A	person		proposed		from the run: character name; c0018
 帮厨曜祭乙	Kitchen Luminary Priest B	person		proposed		from the run: character name; c0018
 家丁乙	Retainer B	person		proposed		from the run: character name; c0018
@@ -1357,7 +1357,7 @@ zh	en	category	gender	status	question	note
 姜二	Ginger Two	person		proposed		from the run: character name; c0029
 蒜三	Garlic Three	person		proposed		from the run: character name; c0029
 五香居士	Five-Spice Lay Devotee	person		proposed		from the run: character name; c0029
-三鲜道人	Three-Delicacy Taoist	person		proposed		from the run: character name; c0029
+三鲜道人	Taoist Sanxian	person		proposed		from the run: character name; c0029
 霸蛟	Bajiao	person		proposed		from the run: character name; c0029
 鲲鹏教徒獠添丁	Kunpeng Cultist Liao Tianding	person		proposed		from the run: character name; c0029
 鲲鹏教徒羚昆冈	Kunpeng Cultist Antelope Kungang	person		proposed		from the run: character name; c0029
@@ -1710,7 +1710,7 @@ x幸	Lucky X	person		proposed		from the run: character name; c0037
 吾天城居民C	Wutian City Resident C	person		proposed		from the run: character name; c0037
 吾天城居民D	Wutian City Resident D	person		proposed		from the run: character name; c0037
 刺客A	Assassin A	person		proposed		from the run: character name; c0037
-七曜宫伤员丁	Wounded Qiyao Palace Disciple D	person		proposed		from the run: character name; c0037
+七曜宫伤员丁	Qiyao Palace Wounded Member D	person		proposed		from the run: character name; c0037
 鲲鹏教狂信徒	Kunpeng Cult Fanatic	person		proposed		from the run: character name; c0037
 猿铁手	Ape Tieshou	person		proposed		from the run: character name; c0037
 獐秃尾	Roe Tuwei	person		proposed		from the run: character name; c0037
@@ -2014,7 +2014,7 @@ l狸一里	Civet Yili	person		proposed		from the run: character name; c0039
 狮笑	Lion Xiao	term		proposed		from the run: BattleUnitData name; d0007
 燃火虫	Flame Worm	term		proposed		from the run: BattleUnitData name; d0007
 狂暴夔兽	Berserk Kui Beast	term		proposed		from the run: BattleUnitData name; d0007
-残缺的棍法（下）	Broken Staff Technique (Part Two)	term		proposed		from the run: BattleUnitData name; d0007
+残缺的棍法（下）	Fragmentary Staff Technique (Part Two)	term		proposed		from the run: BattleUnitData name; d0007
 着火珠3	Burn Bead 3	term		proposed		from the run: BattleUnitData name; d0007
 孙易谐	Sun Yixie	term		proposed		from the run: BattleUnitData name; d0007
 护卫	Guard	term		proposed		from the run: BattleUnitData name; d0007
@@ -2711,7 +2711,7 @@ l狸一里	Civet Yili	person		proposed		from the run: character name; c0039
 古墓玉器	Tomb Jade Artifact	term		proposed		from the run: Item name; d0061
 古墓瓷器	Tomb Porcelain Artifact	term		proposed		from the run: Item name; d0061
 古墓金器	Tomb Gold Artifact	term		proposed		from the run: Item name; d0061
-幻妖冢其之贰	Tomb of Phantom Demons, Part Two	term		proposed		from the run: Item name; d0061
+幻妖冢其之贰	Phantom Fiend Mound, Part II	term		proposed		from the run: Item name; d0061
 福寿鱼	Fortune Longevity Fish	term		proposed		from the run: Item name; d0061
 石头伞	Stone Umbrella	term		proposed		from the run: Item name; d0061
 石头太阳	Stone Sun	term		proposed		from the run: Item name; d0061
@@ -2741,7 +2741,7 @@ l狸一里	Civet Yili	person		proposed		from the run: character name; c0039
 困神环	Spirit-Trapping Ring	term		proposed		from the run: Item name; d0062
 断魂镖	Soul-Severing Dart	term		proposed		from the run: Item name; d0062
 断魂香	Soul-Severing Incense	term		proposed		from the run: Item name; d0062
-绝命钉	Life-Ending Nail	term		proposed		from the run: Item name; d0063
+绝命钉	Deathbringer Nail	term		proposed		from the run: Item name; d0063
 金鱼	Goldfish	term		proposed		from the run: Item name; d0063
 珍珠	Pearl	term		proposed		from the run: Item name; d0063
 破损的布鞋	Worn Cloth Shoe	term		proposed		from the run: Item name; d0063
@@ -3880,7 +3880,7 @@ l狸一里	Civet Yili	person		proposed		from the run: character name; c0039
 果子	Fruit	term		proposed		from the run: Item name; d0111
 染血的银针	Bloodstained Silver Needle	term		proposed		from the run: Item name; d0111
 梧桐枝	Parasol Tree Branch	term		proposed		from the run: Item name; d0111
-残缺的棍法（上）	Fragmentary Staff Technique (Upper)	term		proposed		from the run: Item name; d0111
+残缺的棍法（上）	Fragmentary Staff Technique (Part One)	term		proposed		from the run: Item name; d0111
 水晶咕咾肉	Crystal Sweet and Sour Pork	term		proposed		from the run: Item name; d0111
 污衣	Soiled Clothes	term		proposed		from the run: Item name; d0111
 沉甸甸的财宝	Heavy Treasure	term		proposed		from the run: Item name; d0111
@@ -4692,7 +4692,7 @@ l狸一里	Civet Yili	person		proposed		from the run: character name; c0039
 困神环图纸	Spirit-Trapping Ring Blueprint	term		proposed		from the run: Item name; d0148
 断魂镖图纸	Soul-Severing Dart Blueprint	term		proposed		from the run: Item name; d0148
 祝融醉仙针祝融醉仙针	Zhurong Drunken Immortal Needle Zhurong Drunken Immortal Needle	term		proposed		from the run: Item name; d0148
-绝命钉图纸	Life-Ending Nail Blueprint	term		proposed		from the run: Item name; d0148
+绝命钉图纸	Deathbringer Nail Blueprint	term		proposed		from the run: Item name; d0148
 催命符图纸	Summons-to-Death Talisman Blueprint	term		proposed		from the run: Item name; d0148
 含笑癫图纸	Smiling Madness Blueprint	term		proposed		from the run: Item name; d0148
 孤苦伶钉图纸	Lonely Nail Blueprint	term		proposed		from the run: Item name; d0148
@@ -5714,10 +5714,10 @@ l狸一里	Civet Yili	person		proposed		from the run: character name; c0039
 俘虏乙	Captive B	term		proposed		from the run: Usable name; d0206
 休息的曜祭	Resting Luminary Priest	term		proposed		from the run: Usable name; d0207
 俘虏甲	Captive A	term		proposed		from the run: Usable name; d0207
-木曜弟子	Wood Luminary Disciple	term		proposed		from the run: Usable name; d0207
+木曜弟子	Muyao Disciple	term		proposed		from the run: Usable name; d0207
 药师乙	Pharmacist B	term		proposed		from the run: Usable name; d0207
 钧天之柱	Pillar of Central Heaven	term		proposed		from the run: Usable name; d0207
-水曜宫弟子	Water Luminary Palace Disciple	term		proposed		from the run: Usable name; d0207
+水曜宫弟子	Shuiyao Palace Disciple	term		proposed		from the run: Usable name; d0207
 俘虏丙	Captive C	term		proposed		from the run: Usable name; d0207
 钱府厢房门	Qian Residence Side Room Door	term		proposed		from the run: Usable name; d0207
 大梦楼女子	Great Dream Tower Woman	term		proposed		from the run: Usable name; d0207
@@ -6039,10 +6039,10 @@ l狸一里	Civet Yili	person		proposed		from the run: character name; c0039
 弯心岛	Wanxin Island	term		proposed		from the run: MapInfo name; d0231
 禾兴客栈	Hexing Inn	term		agreed		from the run: MapInfo name; d0231
 哈府	Ha Residence	term		agreed	Is this a private residence of the family of that animal kind? Confirm surname reading.	from the run: MapInfo name; d0231
-月湖大桥	Yuehu Bridge	term		agreed		from the run: MapInfo name; d0231
+月湖大桥	Moon Lake Bridge	term		agreed		from the run: MapInfo name; d0231
 幽金沙	Youjinsha	term		proposed		from the run: MapInfo name; d0231
 无名山洞	Nameless Cave	term		agreed		from the run: MapInfo name; d0231
-阴山山脉	Yinshan Mountain Range	term		proposed		from the run: MapInfo name; d0231
+阴山山脉	Yinshan Range	term		proposed		from the run: MapInfo name; d0231
 小径秘洞	Trail Secret Cave	term		proposed		from the run: MapInfo name; d0231
 安居民房	Anju Dwelling	term		proposed		from the run: MapInfo name; d0231
 安居铁匠铺	Anju Blacksmith Shop	term		proposed		from the run: MapInfo name; d0231
@@ -6288,20 +6288,20 @@ l狸一里	Civet Yili	person		proposed		from the run: character name; c0039
 吾岳桥	Wuyue Bridge	term		agreed		from the run: MiniMapPointActive name; d0257
 无名山矿洞	Nameless Mountain Mine	term		proposed		from the run: MiniMapPointActive name; d0257
 鲲鹏教据点叁	Kunpeng Cult Outpost 3	term		proposed		from the run: MiniMapPointActive name; d0257
-幻妖冢柒	Phantom Demon Mound 7	term		proposed		from the run: MiniMapPointActive name; d0257
-幻妖冢捌	Phantom Demon Mound 8	term		proposed		from the run: MiniMapPointActive name; d0257
-幻妖冢壹	Phantom Demon Mound 1	term		proposed		from the run: MiniMapPointActive name; d0257
+幻妖冢柒	Phantom Fiend Mound 7	term		proposed		from the run: MiniMapPointActive name; d0257
+幻妖冢捌	Phantom Fiend Mound 8	term		proposed		from the run: MiniMapPointActive name; d0257
+幻妖冢壹	Phantom Fiend Mound 1	term		proposed		from the run: MiniMapPointActive name; d0257
 藏宝山洞	Treasure Cave	term		proposed		from the run: MiniMapPointActive name; d0257
 鲲鹏教据点壹	Kunpeng Cult Outpost 1	term		proposed		from the run: MiniMapPointActive name; d0257
-幻妖冢贰	Phantom Demon Mound 2	term		proposed		from the run: MiniMapPointActive name; d0257
+幻妖冢贰	Phantom Fiend Mound 2	term		proposed		from the run: MiniMapPointActive name; d0257
 乡火村北路口	Xianghuo Village North Crossing	term		proposed		from the run: MiniMapPointActive name; d0257
 乡火村	Xianghuo Village	term		agreed		from the run: MiniMapPointActive name; d0257
 鲲鹏教据点贰	Kunpeng Cult Outpost 2	term		proposed		from the run: MiniMapPointActive name; d0257
 猖家大院	Chang Family Compound	term		proposed		from the run: MiniMapPointActive name; d0257
-幻妖冢伍	Phantom Demon Mound 5	term		proposed		from the run: MiniMapPointActive name; d0257
-幻妖冢陆	Phantom Demon Mound 6	term		proposed		from the run: MiniMapPointActive name; d0257
+幻妖冢伍	Phantom Fiend Mound 5	term		proposed		from the run: MiniMapPointActive name; d0257
+幻妖冢陆	Phantom Fiend Mound 6	term		proposed		from the run: MiniMapPointActive name; d0257
 金光洞	Golden Light Cave	term		proposed		from the run: MiniMapPointActive name; d0257
-幻妖冢叁	Phantom Demon Mound 3	term		proposed		from the run: MiniMapPointActive name; d0257
+幻妖冢叁	Phantom Fiend Mound 3	term		proposed		from the run: MiniMapPointActive name; d0257
 百草园	Hundred Herbs Garden	term		proposed		from the run: MiniMapPointActive name; d0257
 皇羽谷谷口	Huangyu Valley Entrance	term		proposed		from the run: MiniMapPointActive name; d0257
 临州城	Linzhou City	term		agreed		from the run: MiniMapPointActive name; d0257
@@ -6805,7 +6805,7 @@ l狸一里	Civet Yili	person		proposed		from the run: character name; c0039
 雪山打劫点	Snow Mountain Robbery Spot	term		proposed		from the run: name; o0156
 鸽子粪	Pigeon Droppings	term		proposed		from the run: name; o0156
 田奇家	Tian Qi's House	term		proposed		from the run: name; o0156
-鳄府门口	Crocodile Residence Gate	term		proposed		from the run: name; o0156
+鳄府门口	Crocodile Residence Entrance	term		proposed		from the run: name; o0156
 谛听幻境	Diting Illusion Realm	term		proposed		from the run: name; o0156
 猫春也回忆	Cat Chunye's Memory	term		proposed		from the run: name; o0157
 必报山庄码头	Requital Manor Dock	term		proposed		from the run: name; o0157
@@ -7050,7 +7050,7 @@ l狸一里	Civet Yili	person		proposed		from the run: character name; c0039
 鬼谷	Guigu Valley	place		proposed		Ghost Valley
 金银帮	Jinyin Gang	org		proposed		Gold and Silver Gang
 秃鹫帮	Vulture Gang	org		proposed		
-谪仙诗会	Exiled Immortals Poetry Gathering	term		proposed		
+谪仙诗会	Zhexian Poetry Gathering	term		proposed		
 狼盟	Wolf Alliance	org		proposed		
 桃花院	Peach Blossom Courtyard	place		proposed		
 医庄	Healing Manor	place		proposed		

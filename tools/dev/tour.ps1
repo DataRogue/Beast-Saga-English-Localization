@@ -1,11 +1,14 @@
 ﻿# Visit the screens of the game from code and save a picture of each (for before and after sheets).
-#   tour.ps1 <part> <prefix>     parts: char, shop, misc, gu, catch, fish, battle, dice  ->  staged\shots\<prefix>_<screen>.jpg
+#   tour.ps1 <part> <prefix> [-hover]    parts: char, shop, misc, gu, catch, fish, battle, dice  ->  staged\shots\<prefix>_<screen>.jpg
 # Start from the first room after Continue. "catch" works once per game start; "dice" changes the map (do it last).
-param([string]$part = 'char', [string]$pre = 't')
+param([string]$part = 'char', [string]$pre = 't', [switch]$hover)
 $r = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
 $d = $PSScriptRoot; $p = "$r\BepInEx\plugins\BS_UI_EN"
 function Go { powershell -NoProfile -ExecutionPolicy Bypass -File "$d\drive.ps1" @args 2>&1 | Out-Null }
-function Grab($n) { powershell -NoProfile -ExecutionPolicy Bypass -File "$d\grab.ps1" "$($pre)_$n" 2>&1 | Out-Null }
+# With -hover every screen that is photographed is also swept: the dev command "hoverall" puts the pointer over
+# everything that answers to it, so the logs (untranslated, glued, overflow) fill with what the tips say.
+function Sweep { if (-not $hover) { return }; [IO.File]::WriteAllText("$p\dev_command.txt", "hoverall", (New-Object Text.UTF8Encoding $false)); foreach ($i in 1..80) { Start-Sleep -Milliseconds 500; if ((Get-Content "$p\dev_out.txt" -Raw -ErrorAction SilentlyContinue) -match 'hoverall done') { break } } }
+function Grab($n) { powershell -NoProfile -ExecutionPolicy Bypass -File "$d\grab.ps1" "$($pre)_$n" 2>&1 | Out-Null; Sweep }
 function Dev($c, $ms = 1200) { [IO.File]::WriteAllText("$p\dev_command.txt", $c, (New-Object Text.UTF8Encoding $false)); Start-Sleep -Milliseconds $ms }
 function Open($m, $n, $ms = 2200) { Dev "call OpenUIManager $m"; Start-Sleep -Milliseconds $ms; Grab $n }
 function Close { Dev "call OpenUIManager EscQuitPanel" 1000 }
