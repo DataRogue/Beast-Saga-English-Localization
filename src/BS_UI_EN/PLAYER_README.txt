@@ -48,6 +48,7 @@ In the game: Settings (title screen, or Esc in a game) has a tab "English Mod".
                                off: the first three letters of the name
   Badge names on hover         the full name while the mouse is on a badge
   Film subtitles               English lines under the opening film
+  Entrance arrows              a gold arrow over the door of every building or cave you can enter
   English signs and pictures   map signs, plaques and other pictures in English (acts at the next start)
   Log untranslated text        keeps the untranslated.tsv log
 
