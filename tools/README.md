@@ -76,6 +76,7 @@ Known gaps: ordinary place words carried as map labels need their own glossary c
 
 ## Looking at the game without playing up to a screen
 
+`dev/tour.ps1 <part> <prefix>` visits the screens from code and saves `staged/shots/<prefix>_<screen>.jpg` (parts: give, char, shop, misc, gu, catch, fish, battle, dice; start from the first room after Continue; "catch" works once per game start, "dice" changes the map). Dev command `menu` prints the state of the mod menu.
 `dev/drive.ps1` sends clicks and keys to the game, and only while its window is in front. `dev/grab.ps1 <name>`
 saves a picture of the game window to `staged/shots/<name>.jpg`, in front or not. `dev/look.ps1 <name> "<dev
 command>" ...` sends dev commands (also `"wait 1500"`), saves a picture, and prints the texts on screen with

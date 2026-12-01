@@ -17,13 +17,18 @@ namespace BeastSagaEN
         static readonly HashSet<string> Seen = new HashSet<string>(StringComparer.Ordinal);
         static StreamWriter _missing, _seen;
 
+        static string _dir;
+
+        static void OpenMissing()
+        {
+            _missing = new StreamWriter(Path.Combine(_dir, "untranslated.tsv"), false, new UTF8Encoding(false)) { AutoFlush = true };
+            _missing.WriteLine("where\tpath\ttext");
+        }
+
         public static void Open(string dir)
         {
-            if (Plugin.LogUntranslated.Value)
-            {
-                _missing = new StreamWriter(Path.Combine(dir, "untranslated.tsv"), false, new UTF8Encoding(false)) { AutoFlush = true };
-                _missing.WriteLine("where\tpath\ttext");
-            }
+            _dir = dir;
+            if (Plugin.LogUntranslated.Value) OpenMissing();
             if (Plugin.LogSeen.Value)
             {
                 _seen = new StreamWriter(Path.Combine(dir, "seen.tsv"), false, new UTF8Encoding(false)) { AutoFlush = true };
@@ -46,7 +51,9 @@ namespace BeastSagaEN
 
         public static void Untranslated(string where, string text, Func<string> path)
         {
-            if (_missing == null || IsTypewriterStep(text) || !Missing.Add(Core(text))) return;
+            if (!Plugin.LogUntranslated.Value) return;                 // the mod menu can switch it while the game runs
+            if (_missing == null) { if (_dir == null) return; OpenMissing(); }
+            if (IsTypewriterStep(text) || !Missing.Add(Core(text))) return;
             string p = "";
             try { if (path != null) p = path(); } catch { }
             _missing.WriteLine(where + "\t" + p + "\t" + Esc(text));

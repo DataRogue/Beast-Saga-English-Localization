@@ -1,0 +1,251 @@
+using System;
+using System.Collections.Generic;
+using BepInEx.Configuration;
+using FairyGUI;
+using UnityEngine;
+
+namespace BeastSagaEN
+{
+    /// <summary>
+    /// The mod's own page in the game's Settings screen: a sixth tab "English Mod" under Language, with one
+    /// check box per option. The tab and the boxes are copies of the game's own (a Settings tab, the check box
+    /// of VSync), so they look and click like the rest of the screen. Nothing of the game's own handling is
+    /// changed: the tab is not part of the game's tab group; while it is chosen the game's five pages are hidden
+    /// and its five tabs drawn as not chosen, and a click on one of them brings its page back. The Settings
+    /// panel is found by looking for it and the state of the boxes is read once a frame, so nothing is hooked
+    /// into the game's code or its buttons.
+    /// Every option is a line in BepInEx/config/bs.ui.en.cfg under [Menu] and is saved the moment it changes.
+    /// </summary>
+    internal static class Menu
+    {
+        internal static ConfigEntry<bool> BadgeIcons, HoverNames, FilmSubtitles, EnglishPictures;
+
+        sealed class Row_
+        {
+            public string Label, Note; public ConfigEntry<bool> Entry; public Action<bool> Apply; public GButton Box;
+        }
+
+        static readonly List<Row_> Rows = new List<Row_>();
+        static readonly string[] GamePages = { "ShortcutKeyPanel", "Screen", "VolumePanel", "Difficulty", "LanguagePanel" };
+        static readonly string[] GameTabs = { "SBtn0", "SBtn1", "SBtn2", "SBtn3", "SBtn4" };
+
+        static GComponent _host;        // the game's AllOptionsPanel
+        static GButton _tab;
+        static GComponent _page;
+        static bool _open;
+        static bool _warned;
+
+        internal static int Built { get; private set; }
+        internal static string State => _host == null ? (_failed ? "failed, see the log" : "not built yet (open Settings once)") :
+            $"built {Built}x, tab {(_tab != null && !_tab.isDisposed ? (_tab.selected ? "chosen" : "not chosen") : "gone")}, page {(_open ? "open" : "closed")}; " +
+            $"icons {BadgeIcons.Value}, hover {HoverNames.Value}, film {FilmSubtitles.Value}, pictures {EnglishPictures.Value}, log {Plugin.LogUntranslated.Value}";
+
+        /// <summary>The options exist from the start, so every feature can read its own before it begins.</summary>
+        internal static void Bind(ConfigFile c)
+        {
+            BadgeIcons = c.Bind("Menu", "BadgeIcons", true, "Round badges (sect, kind of art, element) show a picture. Off: the first three letters of the name.");
+            HoverNames = c.Bind("Menu", "BadgeHoverNames", true, "The full name of a badge is shown while the mouse is on it.");
+            FilmSubtitles = c.Bind("Menu", "FilmSubtitles", true, "English lines under the opening film.");
+            EnglishPictures = c.Bind("Menu", "EnglishPictures", true, "Pictures with Chinese painted in (map signs, plaques, the logo) are swapped for English ones. Read when the game starts.");
+            Rows.Clear();
+            Rows.Add(new Row_ { Label = "Badge icons", Note = "Off: the first three letters of the name", Entry = BadgeIcons, Apply = v => Badge.Show = v });
+            Rows.Add(new Row_ { Label = "Badge names on hover", Note = "The full name while the mouse is on a badge", Entry = HoverNames, Apply = v => Tip.Hover = v });
+            Rows.Add(new Row_ { Label = "Film subtitles", Note = "English lines under the opening film", Entry = FilmSubtitles, Apply = v => FilmSubs.On = v });
+            Rows.Add(new Row_ { Label = "English signs and pictures *", Note = "Map signs, plaques and the logo", Entry = EnglishPictures, Apply = null });
+            Rows.Add(new Row_ { Label = "Log untranslated text", Note = "Chinese that still shows is listed in logs/untranslated.tsv", Entry = Plugin.LogUntranslated, Apply = null });
+            foreach (var r in Rows) r.Apply?.Invoke(r.Entry.Value);
+        }
+
+        internal static void Begin(Plugin plugin)
+        {
+            // What the page is built from: fail here, with a line in the report, when FairyGUI no longer has it.
+            if (typeof(UIPackage).GetMethod("CreateObjectFromURL", new[] { typeof(string) }) == null) throw new MissingMethodException("UIPackage.CreateObjectFromURL");
+            foreach (var p in new[] { "resourceURL", "onStage" })
+                if (typeof(GObject).GetProperty(p) == null) throw new MissingMemberException("GObject." + p);
+            plugin.AddComponent<MenuTick>();
+        }
+
+        static float _lookAt;
+        static bool _failed;
+
+        /// <summary>The game's Settings panel, looked for twice a second until it is found: a component named
+        /// OptionsPanel with the five tabs, a few levels under the root or under one of the scene's UI panels. No method of the game is hooked for it
+        /// (its empty methods share one body with other classes' in this build, so a hook there is not safe).</summary>
+        static GComponent Find(GComponent from, int depth)
+        {
+            var op = from.GetChild("OptionsPanel")?.TryCast<GComponent>();
+            if (op != null && op.GetChild("SBtn4") != null && op.GetChild("Screen") != null) return op;
+            int n = from.numChildren;
+            for (int i = 0; i < n; i++)
+            {
+                var c = from.GetChildAt(i)?.TryCast<GComponent>();
+                if (c == null) continue;
+                if (depth < 4 && c.visible && c.TryCast<GButton>() == null && c.TryCast<GList>() == null)
+                {
+                    var deeper = Find(c, depth + 1);
+                    if (deeper != null) return deeper;
+                }
+            }
+            return null;
+        }
+
+        static void Look()
+        {
+            float now = Time.realtimeSinceStartup;
+            if (_failed || now < _lookAt) return;
+            _lookAt = now + 0.5f;
+            try
+            {
+                var root = GRoot.inst;
+                if (root == null) return;
+                var host = Find(root, 0);
+                if (host == null)
+                    foreach (var panel in UnityEngine.Object.FindObjectsOfType<UIPanel>())
+                    {
+                        var ui = panel != null ? panel.ui : null;
+                        if (ui != null) host = Find(ui, 0);
+                        if (host != null) break;
+                    }
+                if (host != null) Attach(host);
+            }
+            catch (Exception e) { Warn("attach", e); _failed = true; }      // no second try: half a page may be there
+        }
+
+        static void Warn(string where, Exception e)
+        {
+            if (_warned) return;
+            _warned = true;                              // once: the page is simply not there after a failure
+            Plugin.L.LogWarning($"mod menu ({where}): {e.GetType().Name}: {e.Message}");
+        }
+
+        static GTextField Text(string text, int size, Color color)
+        {
+            var t = new GTextField();
+            t.autoSize = AutoSizeType.Both;
+            t.singleLine = true;
+            var f = t.textFormat;
+            f.size = size; f.color = color; f.font = Fonts.Alias;
+            t.textFormat = f;
+            t.text = text;
+            return t;
+        }
+
+        /// <summary>Put the tab and the page into the Settings panel (once for each time the game builds it).</summary>
+        static void Attach(GComponent host)
+        {
+            if (host == null || host.isDisposed) return;
+            if (_host != null && !_host.isDisposed && _host.Pointer == host.Pointer && _tab != null && !_tab.isDisposed) return;
+            var last = host.GetChild("SBtn4");
+            var check = host.GetChild("Screen")?.TryCast<GComponent>()?.GetChild("CheckFps");
+            if (last == null || check == null) throw new MissingMemberException("Settings panel: SBtn4 or Screen > CheckFps");
+
+            var tab = UIPackage.CreateObjectFromURL(last.resourceURL)?.TryCast<GButton>();
+            if (tab == null) throw new InvalidOperationException("no copy of a Settings tab");
+            tab.name = "bs_tab";
+            tab.mode = ButtonMode.Radio;                 // stays chosen once clicked; it belongs to no group of the game
+            tab.title = "English Mod";
+            float step = last.y - (host.GetChild("SBtn3")?.y ?? last.y - 48f);
+            tab.SetXY(last.x, last.y + (step > 20f ? step : 48f));
+            host.AddChild(tab);
+            _tab = tab;
+
+            var white = new Color(0.93f, 0.93f, 0.93f, 1f);
+            var grey = new Color(0.72f, 0.72f, 0.72f, 1f);
+            var label = host.GetChild("Screen")?.TryCast<GComponent>()?.GetChild("n6")?.TryCast<GTextField>();
+            if (label != null) white = label.textFormat.color;
+
+            var page = new GComponent();
+            page.name = "bs_page";
+            page.SetXY(760f, 317f);
+            const float RowStep = 62f, BoxX = 420f, NoteX = 482f;
+            float y = 0f;
+            foreach (var r in Rows)
+            {
+                var name = Text(r.Label, 28, white);
+                name.SetXY(0f, y);
+                page.AddChild(name);
+                var box = UIPackage.CreateObjectFromURL(check.resourceURL)?.TryCast<GButton>();
+                if (box == null) throw new InvalidOperationException("no copy of a check box");
+                box.SetXY(BoxX, y + 4f);
+                box.selected = r.Entry.Value;
+                page.AddChild(box);
+                r.Box = box;
+                var note = Text(r.Note, 20, grey);
+                note.SetXY(NoteX, y + 8f);
+                page.AddChild(note);
+                y += RowStep;
+            }
+            var foot = Text("* Takes effect the next time the game starts.   Beast Saga English " + Plugin.Version, 20, grey);
+            foot.SetXY(0f, y + 14f);
+            page.AddChild(foot);
+            page.SetSize(1000f, y + 60f);
+            page.visible = false;
+            host.AddChild(page);
+            _page = page;
+            _host = host; _open = false;
+            Built++;
+        }
+
+        static void Pages(bool show)
+        {
+            foreach (var n in GamePages)
+            {
+                var p = _host.GetChild(n);
+                if (p != null && p.visible != show) p.visible = show;
+            }
+        }
+
+        /// <summary>Once a frame while the Settings screen is up: which tab is chosen, which boxes changed.</summary>
+        internal static void Flush()
+        {
+            if (_host == null) { Look(); return; }
+            try
+            {
+                if (_host.isDisposed || _tab == null || _tab.isDisposed || _page == null || _page.isDisposed) { _host = null; _open = false; return; }
+                if (!_host.onStage) return;
+                bool game = false;
+                foreach (var n in GameTabs)
+                {
+                    var t = _host.GetChild(n)?.TryCast<GButton>();
+                    if (t != null && t.selected) { game = true; if (!_open) break; }
+                }
+                if (!_open && _tab.selected)
+                {
+                    // The game's tabs are drawn as not chosen; its own choice of page stays as it is underneath.
+                    foreach (var n in GameTabs) { var t = _host.GetChild(n)?.TryCast<GButton>(); if (t != null && t.selected) t.selected = false; }
+                    Pages(false);
+                    foreach (var r in Rows) if (r.Box != null && r.Box.selected != r.Entry.Value) r.Box.selected = r.Entry.Value;
+                    _page.visible = true;
+                    _open = true;
+                    return;
+                }
+                if (_open && (game || !_tab.selected))
+                {
+                    _open = false;
+                    _page.visible = false;
+                    if (_tab.selected) _tab.selected = false;
+                    Pages(true);
+                    return;
+                }
+                if (!_open) return;
+                foreach (var r in Rows)
+                {
+                    if (r.Box == null || r.Box.isDisposed || r.Box.selected == r.Entry.Value) continue;
+                    r.Entry.Value = r.Box.selected;              // BepInEx writes the config file on every change
+                    r.Apply?.Invoke(r.Entry.Value);
+                    Plugin.L.LogInfo($"mod menu: {r.Entry.Definition.Key} = {r.Entry.Value}");
+                }
+            }
+            catch (Exception e) { Warn("frame", e); }
+        }
+    }
+
+    public class MenuTick : MonoBehaviour
+    {
+        public MenuTick(IntPtr ptr) : base(ptr) { }
+        void Update()
+        {
+            try { Menu.Flush(); } catch (Exception) { }
+        }
+    }
+}

@@ -22,6 +22,8 @@ namespace BeastSagaEN
         static GTextField _label;
         static IntPtr _over;
         static bool _on;
+        /// <summary>False: no name is shown on hover (the mod menu's "Badge names on hover").</summary>
+        internal static bool Hover = true;
         const int Size = 22;
 
         public static int Shown { get; private set; }
@@ -46,7 +48,7 @@ namespace BeastSagaEN
 
         internal static void Flush()
         {
-            if (Marks.Count == 0) { Hide(); return; }
+            if (Marks.Count == 0 || !Hover) { Hide(); return; }
             var root = GRoot.inst;
             var stage = Stage.inst;
             if (root == null || stage == null) return;

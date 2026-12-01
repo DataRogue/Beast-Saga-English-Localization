@@ -25,6 +25,38 @@ First complete pass, for game version 1.16.
   hours ("between 7 and 9 AM"), the twelve labels are the start too ("11 AM": the pass-time screen
   writes "Wait until" in front of them), and the clocks show the middle of each hour, which is where
   the game's hand points at that time.
+- Fixed text sizes on every screen (2026-11-30, the owner: no auto-sizing text): about 70 more places on 30
+  screens where a box or a group of boxes chose its size by fitting now have one fixed size and a layout
+  that holds the longest real text (measured with the font): the attributes page (titles, attack and defense
+  rows 22 px, kinds of art 18 px in three columns, life skills 18 px in two columns beside the two round
+  buttons, the five elements in two columns), the side tabs, the tags of the pack, the shop, the storehouse
+  and the melting pool (titles 22, rows 18 on up to three lines), the quest log tabs, the recipe screen, the
+  martial arts page, the gu rearing, gu battle, gu catching and fishing screens, the battle screen and the
+  Settings pages. New in `Layout.cs`: a `*` in a rule's path stands for one name (`T*<StateBag/BtnTxt>`),
+  and "size-hold": a size a rule gave stays when the game writes its own size later (a chosen tab 42 px, a
+  row under the mouse 28 px, a placed button's title). `tools/dev/tour.ps1` visits the screens from code and
+  saves a picture of each, for before and after sheets. Left to shrink: the notice box (`<Tip/Tip1>`), the
+  small print inside effect rows, and a description too long for the screen (last guard). The rod list of
+  the fishing screen is drawn at 0.8 by the game, so its 18 px shows as 14.
+- One name per thing across the quest and interface tables (`staged/review/terms30.py` checks every term
+  against the rows that use it): 76 rows, among them secret chamber (密室), Snow Mountain (雪山), Boss (首领),
+  Teammate (队友), Dock (码头), Pack (背包), rich merchant (富商), Chapter 3 (not Three), Main Quest (主线),
+  the Great Desert (大漠), Automaton (机关人), Linzhou Casino.
+- Effect lines in one shape, 98 rows: a stat that changes reads "X increased by K%" / "X reduced by K%", and
+  inside a sentence "X is increased by K%" / "is reduced by K%" (no more "increases by", "decreases by",
+  "decreased by" or "+K%"); what an art does reads "Increases X by N" / "Reduces X by N"; "by K% of maximum".
+- Wording calls settled (the owner, 2026-11-30: go with the recommendation; `glossary/rulings.tsv` marks
+  them DECIDED): the open rulings stand as written (Qiyao Palace, Podao Heavenly Palace, Requital Manor,
+  Wedge Lord, Saber, the feral plague, Taiyang, Lako and the others), the majority terms stand, 凤皇 the
+  divine beast is Fenghuang like the other divine beasts and every other 凤 is Phoenix (the gear set is
+  Phoenix Plume, 15 rows), a divine beast's qi is "X's Qi", 虫罐 is Gu Jar (was Worm Jar, 37 rows).
+- Mod menu (`src/BS_UI_EN/Menu.cs`, feature "mod-menu"): a sixth tab "English Mod" in the game's Settings
+  screen, on the title screen and in a game, with five check boxes: Badge icons (off: the first three
+  letters of the name), Badge names on hover, Film subtitles, English signs and pictures (next start), Log
+  untranslated text. The first three and the last act at once. Each is a line under [Menu] in
+  BepInEx/config/bs.ui.en.cfg. The tab and the boxes are copies of the game's own; the Settings panel is
+  found by looking for it and the boxes are read once a frame, so no method of the game is hooked (a hook on
+  an empty method of the Settings class took the game down at start: empty methods share one body).
 - Text sizes: boxes that the game lets shrink their own text now share one size per group of like
   boxes (same container, same designed box), so the tabs of one row and the cells of one list match
   (`src/BS_UI_EN/SizeMatch.cs`). The group takes the size its longest text needs. The 21 hint box

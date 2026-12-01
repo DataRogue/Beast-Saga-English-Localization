@@ -22,6 +22,8 @@ namespace BeastSagaEN
         static readonly Dictionary<string, NTexture> Textures = new Dictionary<string, NTexture>(StringComparer.Ordinal);
         static string _dir;
         static bool _on;
+        /// <summary>False: the letters are drawn and the pictures stay hidden (the mod menu's "Badge icons").</summary>
+        internal static bool Show = true;
 
         internal static int Count => Icons.Count;
         internal static int Files { get; private set; }
@@ -120,6 +122,12 @@ namespace BeastSagaEN
             if (Math.Abs(pic.width - s) > 0.1f || Math.Abs(pic.height - s) > 0.1f) pic.SetSize(s, s);
             float x = (float)Math.Round(cx - s * 0.5f), y = (float)Math.Round(cy - s * 0.5f);
             if (Math.Abs(pic.x - x) > 0.1f || Math.Abs(pic.y - y) > 0.1f) pic.SetXY(x, y);
+            if (!Show)
+            {
+                if (pic.visible) pic.visible = false;
+                if (b.alpha < 0.5f) b.alpha = 1f;
+                return;
+            }
             bool show = b.visible && !string.IsNullOrEmpty(b.text);
             if (pic.visible != show) pic.visible = show;
             if (b.alpha > 0.01f) b.alpha = 0f;                 // the letters stay in the box and are not drawn

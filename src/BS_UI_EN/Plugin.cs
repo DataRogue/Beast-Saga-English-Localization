@@ -50,6 +50,8 @@ namespace BeastSagaEN
             DevCommandsOn = Config.Bind("Dev", "Commands", false,
                 "For checking the mod, not for play: read one command from dev_command.txt in the plugin folder (start a story battle, run a line of story script).");
 
+            Menu.Bind(Config);
+
             if (!Enabled.Value) { L.LogInfo("Disabled in config."); return; }
 
             try
@@ -58,8 +60,10 @@ namespace BeastSagaEN
                 Compat.Begin(Path.Combine(Dir, "compat_report.txt"));
                 TextStore.Load(Path.Combine(Dir, "text"));
                 SeenLog.Open(Path.Combine(Dir, "logs"));
-                Hooks.Install(new Harmony(Id));
-                Compat.Try("art", () => ArtSwap.Begin(this, Path.Combine(Dir, "art")));
+                var harmony = new Harmony(Id);
+                Hooks.Install(harmony);
+                if (Menu.EnglishPictures.Value) Compat.Try("art", () => ArtSwap.Begin(this, Path.Combine(Dir, "art")));
+                else Compat.Note("art: switched off in the mod menu (English signs and pictures)");
                 Compat.Try("size-match", () => SizeMatch.Begin(this));
                 Compat.Try("word-wrap", () => Rewrap.Begin(this));
                 Compat.Try("talk-scroll", () => TalkScroll.Begin(this));
@@ -68,6 +72,7 @@ namespace BeastSagaEN
                 Compat.Try("layout-later", () => Layout.Begin(this));
                 Compat.Try("badge-tips", () => Tip.Begin(this));
                 Compat.Try("badge-icons", () => Badge.Begin(this, Path.Combine(Dir, "art", "badges")));
+                Compat.Try("mod-menu", () => Menu.Begin(this));
                 Compat.Note("files: " + Fingerprint());
                 Compat.End();
                 if (DevCommandsOn.Value)

@@ -37,6 +37,7 @@ namespace BeastSagaEN
             Compat.Try("tmp-text", InstallTmpText);
             Compat.Try("latin-font", () => Fonts.Configure(System.IO.Path.Combine(Plugin.Dir, "fonts"), Plugin.FontFile.Value));
             Compat.Try("layout-rules", () => Layout.Load(System.IO.Path.Combine(Plugin.Dir, "layout.json")));
+            Compat.Try("size-hold", InstallSizeHold);
         }
 
         static MethodInfo Need(Type t, string name, params Type[] args)
@@ -170,6 +171,22 @@ namespace BeastSagaEN
             if (setter == null) throw new MissingMethodException("FairyGUI.GTextField", "set_text");
             _h.Patch(setter, prefix: Mine(nameof(SetTextPrefix)), postfix: Mine(nameof(SetTextPostfix)));
             _h.Patch(Need(typeof(GTextField), "SetVar", typeof(string), typeof(string)), prefix: Mine(nameof(SetVarPrefix)));
+        }
+
+        // ---- size-hold: a text size given by a layout rule stays when the game's own controllers write theirs ----
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InstallSizeHold()
+        {
+            var setter = AccessTools.PropertySetter(typeof(GTextField), "textFormat");
+            if (setter == null) throw new MissingMethodException("FairyGUI.GTextField", "set_textFormat");
+            _h.Patch(setter, prefix: Mine(nameof(SetFormatPrefix)));
+        }
+
+        static void SetFormatPrefix(GTextField __instance, TextFormat __0)
+        {
+            try { Layout.KeepSize(__instance, __0); }
+            catch (Exception e) { Once("size-hold", e); }
         }
 
         static void SetTextPrefix(GTextField __instance, ref string __0)

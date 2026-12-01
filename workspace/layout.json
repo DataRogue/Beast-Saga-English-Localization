@@ -2,6 +2,206 @@
   // Layout rules for English text. Matched on the end of the UI path that
   // logs/seen.tsv and logs/untranslated.tsv print. All values are absolute.
   "rules": [
+    // Third pass of the fixed sizes, 2026-11-30
+    {
+      "path": "<WeaponDissolve/ListItem> > title",
+      "fontSize": 18, "autoSize": "None", "y": -2, "height": 74, "singleLine": false, "valign": "middle",
+      "note": "Melting pool rows as the shop rows: 18 px, up to three lines, no shrinking (was Shrink from 24)."
+    },
+    // Defense panel of the attributes page (these two before the rule for all its rows)
+    {
+      "path": "<StateBag/Label2Value> > t4",
+      "fontSize": 22,
+      "also": [{"name": "T51", "x": 5, "y": 194, "width": 150}, {"name": "T52", "x": 160, "y": 194, "width": 150}, {"name": "T53", "x": 5, "y": 220, "width": 150}, {"name": "T54", "x": 160, "y": 220, "width": 150}, {"name": "T55", "x": 5, "y": 246, "width": 150}, {"name": "TT1", "y": 278}, {"name": "List2", "y": 307}],
+      "note": "Resistance: at 22 px. The five elements stand in two columns of 150 px (were three of 90 px, where Water: 0% lost its % at 22 px); the talent row and its list move down one row."
+    },
+    // Fixed sizes on every screen, 2026-11-30 (Dmitri: no auto-sizing text). These stand first: the first rule that fits a box wins.
+    {
+      "path": "<StateBag/TextValue2> > title",
+      "fontSize": 22, "autoSize": "None", "singleLine": true,
+      "note": "Defense rows: 22 px like the attack rows beside them; the five elements had 20 and 21 in their 90 px boxes. Wood starts 17 px further left so that Wood: 100% ends inside the panel (2026-11-30, later: the elements are in two columns now, see the rule of t4.)"
+    },
+    {
+      "path": "<StateBag/Label1Value> > n2<StateBag/BtnTxt> > title",
+      "fontSize": 22, "autoSize": "None", "singleLine": true, "width": 170
+    },
+    {
+      "path": "<StateBag/Label2Value> > TT1<StateBag/BtnTxt> > title",
+      "fontSize": 22, "autoSize": "None", "singleLine": true, "width": 320
+    },
+    {
+      "path": "<StateBag/Label4> > Point",
+      "fontSize": 22, "autoSize": "None", "singleLine": true, "width": 150
+    },
+    {
+      "path": "<StateBag/Label3> > T0<StateBag/BtnTxt> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "parent": {"x": 52, "width": 94},
+      "note": "Kinds of art on the attributes page: 18 px, the third column starts further left so Demonic Sound 10 (138 px) ends inside the frame. They had 13 px, the size the longest of the nine needed in 100 px"
+    },
+    {
+      "path": "<StateBag/Label3> > T1<StateBag/BtnTxt> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "parent": {"x": 150, "width": 94}
+    },
+    {
+      "path": "<StateBag/Label3> > T2<StateBag/BtnTxt> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "parent": {"x": 248, "width": 140}
+    },
+    {
+      "path": "<StateBag/Label3> > T3<StateBag/BtnTxt> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "parent": {"x": 52, "width": 94}
+    },
+    {
+      "path": "<StateBag/Label3> > T4<StateBag/BtnTxt> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "parent": {"x": 150, "width": 94}
+    },
+    {
+      "path": "<StateBag/Label3> > T5<StateBag/BtnTxt> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "parent": {"x": 248, "width": 140}
+    },
+    {
+      "path": "<StateBag/Label3> > T6<StateBag/BtnTxt> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "parent": {"x": 52, "width": 94}
+    },
+    {
+      "path": "<StateBag/Label3> > T7<StateBag/BtnTxt> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "parent": {"x": 150, "width": 94}
+    },
+    {
+      "path": "<StateBag/Label3> > T8<StateBag/BtnTxt> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 0,
+      "parent": {"x": 248, "width": 140}
+    },
+    {
+      "path": "<StateBag/Label4> > Btn0<StateBag/MakeBtn> > title",
+      "fontSize": 19, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 64, "y": 8, "scale": 0.85},
+      "note": "The two round buttons of the Life panel stand one above the other at the left (drawn at 0.85, so 19 is 16 px), the eight skills fill the room beside them"
+    },
+    {
+      "path": "<StateBag/Label4> > Btn1<StateBag/MakeBtn> > title",
+      "fontSize": 19, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 64, "y": 86, "scale": 0.85}
+    },
+    {
+      "path": "<RoleInfo/Label1> > T*",
+      "fontSize": 16, "autoSize": "None", "singleLine": true,
+      "note": "Attributes and kinds of art in the small character sheet: 16 px each, Perception 99 is 89 px in its 90 px box"
+    },
+    {
+      "path": "<RoleInfo/Label1> > KFT*",
+      "fontSize": 16, "autoSize": "None", "singleLine": true
+    },
+    {
+      "path": "<Map/Btn> > title",
+      "fontSize": 16, "autoSize": "None", "singleLine": false, "valign": "middle", "y": -3, "height": 50,
+      "note": "The two buttons under the map: the name of the place had 16 px and World Map 26; both 16, a long place name takes two lines"
+    },
+    {
+      "path": "<Smith/GoddsItem> > Name",
+      "fontSize": 18, "autoSize": "None", "singleLine": false, "valign": "middle"
+    },
+    {
+      "path": "<Smith/GoddsItem> > Number",
+      "fontSize": 18, "autoSize": "None", "singleLine": true
+    },
+    {
+      "path": "<KungFu/NeiPanel> > Name",
+      "fontSize": 18, "autoSize": "None", "singleLine": false, "y": -7, "height": 54, "valign": "middle",
+      "note": "Name of the internal skill in use: 18 px on up to two lines, it shrank from 26 to 14 with its length"
+    },
+    {
+      "path": "<KungFu/MBtnFilter> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true
+    },
+    {
+      "path": "<Common/KFBaseSound> > Name",
+      "fontSize": 18, "autoSize": "None", "singleLine": false, "y": -7, "height": 52, "valign": "middle"
+    },
+    {
+      "path": "<Battle/HPBar> > title",
+      "fontSize": 14, "autoSize": "None", "singleLine": true,
+      "note": "Health over a fighter: 1432/1432 had 11 px and 22/416 had 17"
+    },
+    {
+      "path": "<Common/DetailKFSimpleBase> > KFN",
+      "fontSize": 18, "autoSize": "None", "singleLine": false, "y": 4, "height": 54, "valign": "middle"
+    },
+    {
+      "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > Change0<Common/EmptyBtn3> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 7,
+      "note": "Swap, Concede and Choose Gu Insects to Deploy: three buttons in one panel shared the 10 px the longest needed"
+    },
+    {
+      "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > Btn_0<Common/EmptyBtn3> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 7,
+      "parent": {"x": 1653, "width": 90}
+    },
+    {
+      "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > Change1<Common/EmptyBtn3> > title",
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "inset": 7,
+      "parent": {"x": 546, "width": 232}
+    },
+    {
+      "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > E_T",
+      "autoSize": "None"
+    },
+    {
+      "path": "<AmbrosiaBeetle/PotPanel> > Info",
+      "fontSize": 22, "autoSize": "None", "singleLine": true
+    },
+    {
+      "path": "<Common/DetailChongPotBase> > Info1",
+      "fontSize": 22, "autoSize": "None", "singleLine": true, "width": 180,
+      "note": "Jar panel: 22 px like the other detail panels"
+    },
+    {
+      "path": "<Common/DetailChongPotBase> > Info2",
+      "fontSize": 22, "autoSize": "None", "singleLine": true, "x": 262, "width": 290
+    },
+    {
+      "path": "<Common/DetailChongPotBase> > Info3",
+      "fontSize": 22, "autoSize": "None", "singleLine": true, "width": 300
+    },
+    {
+      "path": "<FishGo/ListItemFishill> > title",
+      "fontSize": 16, "autoSize": "None", "singleLine": false, "valign": "middle", "y": -5, "height": 50,
+      "note": "Catch list: Waterlogged Old Coins had 10 px on one line, 16 on two"
+    },
+    {
+      "path": "SavePoint<Common/EmptyBtn3> > title",
+      "fontSize": 20, "autoSize": "None", "singleLine": true, "inset": 7,
+      "note": "Save and Reset are small buttons (62 px)"
+    },
+    {
+      "path": "ReSetPoint<Common/EmptyBtn3> > title",
+      "fontSize": 20, "autoSize": "None", "singleLine": true, "inset": 7
+    },
+    {
+      "path": "BattlePrepareOver<Common/SureBtn> > title",
+      "fontSize": 32, "autoSize": "None", "singleLine": true
+    },
+    {
+      "path": "<Main/MainDeskPanel> > QuitPanel<Common/SureBtn> > title",
+      "fontSize": 28, "autoSize": "None", "singleLine": true
+    },
+    {
+      "path": "<Common/SureBtn> > title",
+      "fontSize": 24, "autoSize": "None", "singleLine": true, "inset": 7,
+      "note": "The other framed button (Confirm and Cancel of the clock): 24 px like the plain one"
+    },
+    {
+      "path": "<Common/SurePanel> > title",
+      "fontSize": 26, "autoSize": "None", "valign": "middle",
+      "note": "Question of a confirm box: 26 px on up to three lines, it had 29 to 32 with its length"
+    },
     {
       "path": "<Login/LoginCom> > Btn_1<Common/EmptyBtnNoJoy> > title",
       "x": -60, "width": 220, "singleLine": true,
@@ -14,54 +214,57 @@
     },
     {
       "path": "<Options/ScreenPanel> > n12",
-      "width": 238, "height": 44, "autoSize": "Shrink", "singleLine": true,
-      "note": "Protagonist's Look ran under the checkbox at x=250; shrink to fit the label column"
+      "width": 238, "height": 44, "autoSize": "None", "singleLine": true,
+      "words": {"Protagonist's Look": "Protagonist"},
+      "note": "Protagonist's Look ran under the checkbox at x=250; shrink to fit the label column One fixed size, no shrinking (2026-11-30). Protagonist's Look was 245 px at the 32 px of the other labels, the box before the two ticks has 238: the label says Protagonist."
     },
     {
       "path": "<StateBag/Label1> > n2",
-      "autoSize": "Shrink", "singleLine": true,
-      "note": "Attack was cut to Attac in a 61 px box"
+      "autoSize": "None", "singleLine": true, "fontSize": 22, "width": 84,
+      "also": [{"name": "n3", "x": 144}],
+      "note": "Attack was cut to Attac in a 61 px box One fixed size, no shrinking (2026-11-30). The ornament moves right of the word."
     },
     {
       "path": "<StateBag/Label2> > n2",
-      "autoSize": "Shrink", "singleLine": true,
-      "note": "Defense was cut to Defen in a 61 px box"
+      "autoSize": "None", "singleLine": true, "fontSize": 22, "width": 84,
+      "also": [{"name": "n3", "x": 144}],
+      "note": "Defense was cut to Defen in a 61 px box One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<StateBag/Point> > title",
-      "width": 130, "autoSize": "Shrink", "singleLine": true, "baseline": "Txt",
-      "note": "Stat names (Strength:, Comprehension:) were cut after five letters in a 70 px box"
+      "width": 134, "autoSize": "None", "singleLine": true, "baseline": "Txt", "fontSize": 18, "x": 20, "letterSpacing": 0,
+      "note": "Stat names (Strength:, Comprehension:) were cut after five letters in a 70 px box One fixed size, no shrinking (2026-11-30). Comprehension: is 122 px at 18. Comprehension: measured 127 px in the game."
     },
     {
       "path": "<StateBag/Point> > Txt",
-      "x": 158, "width": 50,
-      "note": "The stat value moves right to make room for the longer name"
+      "x": 158, "width": 50, "fontSize": 22, "autoSize": "None", "singleLine": true,
+      "note": "The stat value moves right to make room for the longer name One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Common/QuitTip> > title",
-      "autoSize": "Shrink", "singleLine": true,
-      "note": "Click outside to go back wrapped and lost its last word"
+      "autoSize": "None", "singleLine": true, "fontSize": 26,
+      "note": "Click outside to go back wrapped and lost its last word One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Common/StateSBtn> > title",
-      "x": 8, "width": 84,
-      "note": "Bottom and Weapon touched the tab frame; shrink inside the frame instead"
+      "x": 8, "width": 84, "fontSize": 18, "autoSize": "None", "singleLine": true,
+      "note": "Bottom and Weapon touched the tab frame; shrink inside the frame instead One fixed size, no shrinking (2026-11-30). Accessory is 72 px at 18 in the 84 px tab."
     },
     {
       "path": "<StateBase/SBtn1> > title",
-      "width": 104, "height": 56, "singleLine": false, "autoSize": "Shrink", "fontSize": 22, "letterSpacing": 0, "valign": "middle",
-      "note": "Attributes and Equipment ran off the right edge of the screen on unselected tabs. 2026-11-30, on the owner's word to fix the 16 px these tabs stood at: the box is as wide as the frame's inside (104 px), the game's letter spacing is off for it, and the five labels stand at 20 px on one line (Martial Arts sets the size)"
+      "width": 104, "height": 56, "singleLine": false, "autoSize": "None", "fontSize": 20, "letterSpacing": 0, "valign": "middle",
+      "note": "Attributes and Equipment ran off the right edge of the screen on unselected tabs. 2026-11-30, on the owner's word to fix the 16 px these tabs stood at: the box is as wide as the frame's inside (104 px), the game's letter spacing is off for it, and the five labels stand at 20 px on one line (Martial Arts sets the size) One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<KungFu/NeiPanel> > n2",
-      "x": 18, "y": 1, "width": 60, "height": 38, "fontSize": 14, "autoSize": "Shrink", "singleLine": false, "align": "center",
-      "note": "Internal Skill ran into the frame at x=89 that holds the skill's name, and on one line its ends sat under the two arrows: two short lines between them"
+      "x": 18, "y": -4, "width": 60, "height": 46, "fontSize": 16, "autoSize": "None", "singleLine": false, "align": "center",
+      "note": "Internal Skill ran into the frame at x=89 that holds the skill's name, and on one line its ends sat under the two arrows: two short lines between them One fixed size, no shrinking (2026-11-30)."
     },
     // Fit pass (tools/fit_check.py), 2026-11-29: measured, not yet all seen in the game.
     {
       "path": "<Options/DifficultyPanel> > n12",
-      "autoSize": "Shrink",
-      "note": "The two-sentence note under Difficulty wrapped to three lines in a 70 px box"
+      "autoSize": "None", "fontSize": 20, "width": 640,
+      "note": "The two-sentence note under Difficulty wrapped to three lines in a 70 px box One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Options/DifficultyPanel> > n6",
@@ -70,13 +273,13 @@
     },
     {
       "path": "<Options/VolumePanel> > n1",
-      "x": 35, "width": 161, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "x": 35, "width": 161, "autoSize": "None", "singleLine": true, "align": "right",
       "note": "Gu Insect Hints wrapped to two lines in a 39 px high box; the box starts where the slider rows start, which gives the designed 24 px"
     },
     {
       "path": "<Shop/Panel> > title",
-      "autoSize": "Shrink", "singleLine": false, "y": -62, "height": 62, "valign": "middle",
-      "note": "Shop names such as Cang Bingbing's General Store were cut at 284 px. On one line the longest names (Stargazing Tower Qiyao Palace Jade Pendant Shop) came out at 13 px, and Pack beside them with it; the box is as high as two lines now, and a name of one line stands in its middle, where it stood before"
+      "autoSize": "None", "singleLine": false, "y": -62, "height": 62, "valign": "middle", "fontSize": 22,
+      "note": "Shop names such as Cang Bingbing's General Store were cut at 284 px. On one line the longest names (Stargazing Tower Qiyao Palace Jade Pendant Shop) came out at 13 px, and Pack beside them with it; the box is as high as two lines now, and a name of one line stands in its middle, where it stood before One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<WareHouse/ListItem> > title",
@@ -120,8 +323,8 @@
     },
     {
       "path": "<Smith/ExpPanel> > Txt",
-      "x": 12, "width": 130, "autoSize": "Shrink", "fontSize": 17,
-      "note": "Blacksmithing: Lv. 6 was cut at 154 px; the box as designed runs under the bar, which starts at 144, and Lv. 28 stood on it. Round 20: with the rule below every skill's label fits at 17 px (Blacksmithing: Lv. 51 was 14 px beside Cooking: Lv. 48 at 17)"
+      "x": 12, "width": 130, "autoSize": "None", "fontSize": 16, "singleLine": true,
+      "note": "Blacksmithing: Lv. 6 was cut at 154 px; the box as designed runs under the bar, which starts at 144, and Lv. 28 stood on it. Round 20: with the rule below every skill's label fits at 17 px (Blacksmithing: Lv. 51 was 14 px beside Cooking: Lv. 48 at 17) One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Smith/ExpPanel> > Txt",
@@ -159,8 +362,8 @@
     },
     {
       "path": "<StateBase/SBtn2> > title",
-      "x": 65, "width": 176, "autoSize": "Shrink", "singleLine": true,
-      "note": "Long character names wrapped out of the name plate. The box ends before the crossed-swords mark of a chosen companion (battle preparation), which Cat Hualai ran under"
+      "x": 65, "width": 176, "autoSize": "None", "singleLine": false, "fontSize": 24, "letterSpacing": 2, "y": 8, "height": 66, "valign": "middle", "align": "center",
+      "note": "Long character names wrapped out of the name plate. The box ends before the crossed-swords mark of a chosen companion (battle preparation), which Cat Hualai ran under One fixed size, no shrinking (2026-11-30). A long name (Elephant Lingshuang) takes two lines."
     },
     {
       "path": "<Common/CostGive> > Cost1",
@@ -204,8 +407,8 @@
     },
     {
       "path": "<Common/DetailKFSimpleBase> > Txt_cool",
-      "autoSize": "Shrink", "singleLine": true,
-      "note": "Cooldown: was broken in the middle in an 88 px box"
+      "autoSize": "None", "singleLine": true, "fontSize": 18, "x": 238, "width": 106, "align": "right",
+      "note": "Cooldown: was broken in the middle in an 88 px box One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Common/DetailItemBase> > text_1",
@@ -214,23 +417,23 @@
     },
     {
       "path": "<Common/HPBar> > n5",
-      "x": 20, "width": 56, "height": 32, "autoSize": "Shrink", "singleLine": true, "align": "right",
-      "note": "Health and True Qi ran over the start of the bar"
+      "x": 20, "width": 56, "height": 32, "autoSize": "None", "singleLine": true, "align": "right", "fontSize": 16,
+      "note": "Health and True Qi ran over the start of the bar One fixed size, no shrinking (2026-11-30). Health, Armor and True Qi at one size."
     },
     {
       "path": "<Common/HPBar2> > n5",
-      "x": 20, "width": 52, "height": 29, "autoSize": "Shrink", "singleLine": true, "align": "right",
-      "note": "Armor and True Qi ran over the start of the bar"
+      "x": 12, "width": 60, "height": 29, "autoSize": "None", "singleLine": true, "align": "right", "fontSize": 16,
+      "note": "Armor and True Qi ran over the start of the bar One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<RoleInfo/HPBar> > n5",
-      "width": 47, "height": 29, "autoSize": "Shrink", "singleLine": true,
-      "note": "True Qi ran over the start of the bar"
+      "width": 47, "height": 29, "autoSize": "None", "singleLine": true, "fontSize": 14,
+      "note": "True Qi ran over the start of the bar One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<RoleInfo/HPBar2> > n5",
-      "width": 44, "height": 29, "autoSize": "Shrink", "singleLine": true,
-      "note": "True Qi ran over the start of the bar"
+      "width": 44, "height": 29, "autoSize": "None", "singleLine": true, "fontSize": 14,
+      "note": "True Qi ran over the start of the bar One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<OpenLock/JoyTipPanel> > Tip2",
@@ -239,7 +442,7 @@
     },
     {
       "path": "<OpenLock/LockCom> > hp",
-      "x": 1366, "width": 134, "height": 39, "autoSize": "Shrink", "singleLine": true,
+      "x": 1366, "width": 134, "height": 39, "autoSize": "None", "singleLine": true,
       "note": "Durability: ran under its value at x=1465; wide enough for the designed 28, the size of Quantity beside it"
     },
     {
@@ -254,13 +457,13 @@
     },
     {
       "path": "<Smith/GoddsItem> > n6",
-      "width": 96, "height": 39, "autoSize": "Shrink", "singleLine": true,
-      "note": "Please Select ran under the item name at x=104"
+      "width": 96, "height": 39, "autoSize": "None", "singleLine": true, "fontSize": 18,
+      "note": "Please Select ran under the item name at x=104 One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<StateTe/StateTePanel> > Point",
-      "width": 254, "height": 44, "autoSize": "Shrink", "singleLine": true,
-      "note": "Available Trait Points ran under the Save button at x=661"
+      "width": 254, "height": 44, "autoSize": "None", "singleLine": true, "fontSize": 24,
+      "note": "Available Trait Points ran under the Save button at x=661 One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Wheel/JoyTip> > n5",
@@ -269,23 +472,23 @@
     },
     {
       "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > n34",
-      "autoSize": "Shrink", "singleLine": true,
-      "note": "Secret was broken in the middle in a 44 px tag"
+      "autoSize": "None", "singleLine": true, "fontSize": 16, "align": "center",
+      "note": "Secret was broken in the middle in a 44 px tag One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > n35",
-      "autoSize": "Shrink", "singleLine": true,
-      "note": "See n34"
+      "autoSize": "None", "singleLine": true, "fontSize": 16, "align": "center",
+      "note": "See n34 One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > n36",
-      "autoSize": "Shrink", "singleLine": true,
-      "note": "See n34"
+      "autoSize": "None", "singleLine": true, "fontSize": 16, "align": "center",
+      "note": "See n34 One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<StateBag/ChongEquip> > n3",
-      "autoSize": "Shrink", "singleLine": true,
-      "note": "Deploy was broken in the middle in a 53 px box"
+      "autoSize": "None", "singleLine": true, "fontSize": 16, "align": "center",
+      "note": "Deploy was broken in the middle in a 53 px box One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Tip/Tip1> > title",
@@ -294,13 +497,13 @@
     },
     {
       "path": "<KungFu/StateKFSBtn> > title",
-      "x": 10, "width": 80, "fontSize": 22, "singleLine": false,
-      "note": "Five Elements shrank to 17 px on one line; two lines fit the 68 px high tab. Seen in the game: Quality and Elements touched the tab's frame, so the box is narrower than the tab. Seen again on the battle preparation screen: Five Elements still lay on the frame at 88 px wide, now 80"
+      "x": 10, "width": 80, "fontSize": 18, "singleLine": false, "autoSize": "None", "valign": "middle",
+      "note": "Five Elements shrank to 17 px on one line; two lines fit the 68 px high tab. Seen in the game: Quality and Elements touched the tab's frame, so the box is narrower than the tab. Seen again on the battle preparation screen: Five Elements still lay on the frame at 88 px wide, now 80 One fixed size, no shrinking (2026-11-30). Five Elements and Martial Arts take two lines."
     },
     // In-game check, 2026-11-29.
     {
       "path": "<Options/DifficultyPanel> > n13",
-      "x": -150, "width": 318, "height": 44, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "x": -150, "width": 318, "height": 44, "autoSize": "None", "singleLine": true, "align": "right",
       "note": "The label (303 px at size 32 as Overwhelming Victory:, now Crushing Victory:) ran under its checkbox; the box grows to the left so the label keeps the 32 px of Difficulty:"
     },
     {
@@ -310,12 +513,14 @@
     },
     {
       "path": "<Common/ButtonLabelItem> > Btn_2<Common/EmptyBtn3> > title",
-      "inset": 7, "singleLine": true, "parent": { "x": 0, "width": 156 },
+      "inset": 7, "singleLine": true, "fontSize": 24, "autoSize": "None",
+      "parent": {"x": 0, "width": 156},
       "note": "The buttons under an item's detail panel were 112 px wide for two or three characters; Equipment 1 and Equipment 2 came out at 17. The row is 500 px wide and holds two buttons, so each is 156 px now (the owner: panels may grow for English)"
     },
     {
       "path": "<Common/ButtonLabelItem> > Btn_1<Common/EmptyBtn3> > title",
-      "inset": 7, "singleLine": true, "parent": { "x": 344, "width": 156 },
+      "inset": 7, "singleLine": true, "fontSize": 24, "autoSize": "None",
+      "parent": {"x": 344, "width": 156},
       "note": "See Btn_2; the right button keeps its right edge"
     },
     {
@@ -342,30 +547,30 @@
     },
     {
       "path": "<Common/ButtonLabelItem> > Btn_3<Common/EmptyBtn3> > title",
-      "parent": { "x": 344, "width": 156 },
-      "whenText": "Equipment", "text": "Equip",
+      "whenText": "Equipment", "text": "Equip", "fontSize": 24, "autoSize": "None", "inset": 7, "singleLine": true,
+      "parent": {"x": 344, "width": 156},
       "note": "The button that puts an item on: the same Chinese word as the Equipment tab, here a verb"
     },
     {
       "path": "<Common/ButtonLabelKF> > Btn_3<Common/EmptyBtn3> > title",
-      "whenText": "Equipment", "text": "Equip",
+      "whenText": "Equipment", "text": "Equip", "fontSize": 24, "autoSize": "None", "inset": 7, "singleLine": true,
       "note": "The button that slots a martial art: a verb here as well"
     },
     // Battle check, 2026-11-29.
     {
       "path": "<Battle/BattleSpeed> > n6",
-      "x": -40, "width": 114, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "x": -40, "width": 114, "autoSize": "None", "singleLine": true, "align": "right",
       "note": "Battle Speed grew to the right from a 76 px box at the screen's edge and was cut off: the box now ends where the panel ends"
     },
     {
       "path": "<Battle/BattleAuto> > n6",
-      "x": -40, "width": 114, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "x": -40, "width": 114, "autoSize": "None", "singleLine": true, "align": "right",
       "note": "Auto Battle: as Battle Speed"
     },
     {
       "path": "<Battle/BattleText> > title",
-      "autoSize": "Shrink", "singleLine": true,
-      "note": "A battle log line is one 400 px row; the English sentence is longer than the Chinese one and would wrap into the next row"
+      "autoSize": "None", "singleLine": true, "fontSize": 16,
+      "note": "A battle log line is one 400 px row; the English sentence is longer than the Chinese one and would wrap into the next row One fixed size, no shrinking (2026-11-30). A long line runs on to the right, there is nothing beside the log."
     },
     {
       "path": "<Common/DetailKFBase> > n40",
@@ -477,27 +682,27 @@
     },
     {
       "path": "<KungFu/NeiPanel> > KFS",
-      "x": 283, "width": 42, "fontSize": 16, "autoSize": "Shrink", "singleLine": true,
-      "also": [ { "name": "n5", "x": 281, "y": -4, "width": 46, "height": 46 } ],
-      "note": "Sect badge beside the internal skill: a 24 px box broke the word in two, and Jianghu was wider than its 33 px ring. The ring is 46 px and the word stands inside it"
+      "x": 283, "width": 42, "fontSize": 14, "autoSize": "None", "singleLine": true,
+      "also": [{"name": "n5", "x": 281, "y": -4, "width": 46, "height": 46}],
+      "note": "Sect badge beside the internal skill: a 24 px box broke the word in two, and Jianghu was wider than its 33 px ring. The ring is 46 px and the word stands inside it One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<KungFu/KFBase> > KFS",
-      "x": 35, "width": 36, "fontSize": 14, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle",
+      "x": 35, "width": 36, "fontSize": 14, "autoSize": "None", "singleLine": true, "align": "center", "valign": "middle",
       "note": "The two rings in a row of the list of martial arts (sect, kind) are 40 px, their text boxes were 28: the words may use the ring's inside. One size for every row, in the middle of the ring: 14 since the badges are three letters (2026-11-30); with whole words it was 10, and before that a row with Jianghu had 9 and stood at the ring's upper left"
     },
     {
       "path": "<KungFu/KFBase> > KFT",
-      "x": 84, "width": 36, "fontSize": 14, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle"
+      "x": 84, "width": 36, "fontSize": 14, "autoSize": "None", "singleLine": true, "align": "center", "valign": "middle"
     },
     {
       "path": "<Common/KFBase> > KFS",
-      "x": 30, "width": 36, "fontSize": 14, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle",
+      "x": 30, "width": 36, "fontSize": 14, "autoSize": "None", "singleLine": true, "align": "center", "valign": "middle",
       "note": "The same two rings in the rows of equipped martial arts: Jianghu stood at 9 px at the top of its ring while other rows had 13 px. One size for all rows, in the middle of the ring. The rings cannot grow: the rows already stand ring to ring"
     },
     {
       "path": "<Common/KFBase> > KFT",
-      "x": 76, "width": 36, "fontSize": 14, "autoSize": "Shrink", "singleLine": true, "align": "center", "valign": "middle"
+      "x": 76, "width": 36, "fontSize": 14, "autoSize": "None", "singleLine": true, "align": "center", "valign": "middle"
     },
     {
       "path": "<Common/DetailKFBase> > KFS<Common/KFType> > title",
@@ -514,8 +719,9 @@
     },
     {
       "path": "<MainBottom/MissionTypeLabel> > title",
-      "parent": { "x": 0, "y": -3, "scale": 1.3 },
-      "note": "The quest type dot in the tracker was 26 px for one character; Main was 10 px. 34 px now"
+      "fontSize": 10, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 0, "y": -3, "scale": 1.3},
+      "note": "The quest type dot in the tracker was 26 px for one character; Main was 10 px. 34 px now One fixed size, no shrinking (2026-11-30). 10 in a dot drawn at 1.3 is 13 px on the screen."
     },
     {
       "path": "<Smith/SmithPanel> > n28",
@@ -534,8 +740,8 @@
     },
     {
       "path": "<WeaponDissolve/Panel> > title",
-      "x": 66, "width": 284,
-      "note": "Melting Pool was cut off in a 132 px box; as wide as the shop's panel titles now"
+      "x": 66, "width": 284, "fontSize": 22,
+      "note": "Melting Pool was cut off in a 132 px box; as wide as the shop's panel titles now 22 as in the shop and the storehouse."
     },
     {
       "path": "<Shop/ListItem> > n23",
@@ -560,13 +766,13 @@
     },
     {
       "path": "<AmbrosiaBeetle/PotPanel> > Info1",
-      "width": 185, "group": "pot-info",
-      "note": "Efficiency and Gu Rearing Time stand side by side and came out at 22 and 18 px: wider boxes, one size"
+      "width": 185, "fontSize": 22, "autoSize": "None", "singleLine": true,
+      "note": "Efficiency and Gu Rearing Time stand side by side and came out at 22 and 18 px: wider boxes, one size One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<AmbrosiaBeetle/PotPanel> > Info2",
-      "x": 360, "width": 420, "group": "pot-info",
-      "note": "See Info1"
+      "x": 360, "width": 420, "fontSize": 22, "autoSize": "None", "singleLine": true,
+      "note": "See Info1 One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<AmbrosiaBeetle/Btn1> > title",
@@ -575,8 +781,8 @@
     },
     {
       "path": "<AmbrosiaBeetle/Btn1> > title",
-      "inset": 26, "autoSize": "Shrink", "singleLine": true,
-      "note": "Start Rearing Gu took two lines at 32 px and ran over both ends of the button"
+      "inset": 26, "autoSize": "None", "singleLine": true, "fontSize": 22,
+      "note": "Start Rearing Gu took two lines at 32 px and ran over both ends of the button One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Common/ComboBoxSort> > title",
@@ -610,8 +816,8 @@
     },
     {
       "path": "<Tip/TextTran> > title",
-      "group": "level-up",
-      "note": "Level-up notice: Insight Points, Attribute Points and Trait Points sit in three containers and came out at 22, 20 and 26 px"
+      "fontSize": 18, "autoSize": "None", "singleLine": true,
+      "note": "Level-up notice: Insight Points, Attribute Points and Trait Points sit in three containers and came out at 22, 20 and 26 px One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Smith/ListItemTag> > title",
@@ -620,8 +826,8 @@
     },
     {
       "path": "<Smith/ListItemTag> > title",
-      "singleLine": false, "autoSize": "Shrink", "fontSize": 18, "valign": "middle", "listScale": 1.1, "listX": 308,
-      "note": "See the rule above. The whole column of tabs is also drawn 1.1 times as large; it grows to the left, up to the quest tracker"
+      "singleLine": false, "autoSize": "None", "fontSize": 18, "valign": "middle", "listScale": 1.1, "listX": 308,
+      "note": "See the rule above. The whole column of tabs is also drawn 1.1 times as large; it grows to the left, up to the quest tracker One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Smith/LisItemPlan> > title",
@@ -630,7 +836,7 @@
     },
     {
       "path": "Make<Common/EmptyBtn3> > title",
-      "inset": 7, "singleLine": true, "fontSize": 26,
+      "inset": 7, "singleLine": true, "fontSize": 26, "autoSize": "None",
       "note": "The button under a recipe reads Forge, Craft, Weave, Brew, Cook, Make or Combine; at 32 px Combine touched the ornaments of the frame, at 26 all seven stand clear. The fields of the plain button's rule are repeated here: only the first rule that fits a box is applied"
     },
     {
@@ -650,46 +856,61 @@
     },
     {
       "path": "<StateBag/Label4> > T0<StateBag/BtnTxt> > title",
-      "inset": 0, "parent": {"x": 31, "width": 126},
-      "note": "Life skills on the attributes page: eight names in four columns that used 70 px each of the 90 there are (the game shows them at 0.7), which made Blacksmithing 10 px"
+      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 146, "y": 16, "width": 128, "scale": 1},
+      "note": "Life skills on the attributes page: eight names in four columns that used 70 px each of the 90 there are (the game shows them at 0.7), which made Blacksmithing 10 px One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T1<StateBag/BtnTxt> > title",
-      "inset": 0, "parent": {"x": 121.5, "width": 126}
+      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 146, "y": 52, "width": 128, "scale": 1},
+      "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T2<StateBag/BtnTxt> > title",
-      "inset": 0, "parent": {"x": 212, "width": 126}
+      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 146, "y": 88, "width": 128, "scale": 1},
+      "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T3<StateBag/BtnTxt> > title",
-      "inset": 0, "parent": {"x": 302.5, "width": 126}
+      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 146, "y": 124, "width": 128, "scale": 1},
+      "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T4<StateBag/BtnTxt> > title",
-      "inset": 0, "parent": {"x": 31, "width": 126}
+      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 278, "y": 16, "width": 112, "scale": 1},
+      "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T5<StateBag/BtnTxt> > title",
-      "inset": 0, "parent": {"x": 121.5, "width": 126}
+      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 278, "y": 52, "width": 112, "scale": 1},
+      "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T6<StateBag/BtnTxt> > title",
-      "inset": 0, "parent": {"x": 212, "width": 126}
+      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 278, "y": 88, "width": 112, "scale": 1},
+      "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<StateBag/Label4> > T7<StateBag/BtnTxt> > title",
-      "inset": 0, "parent": {"x": 302.5, "width": 126}
+      "inset": 0, "fontSize": 18, "autoSize": "None", "singleLine": true,
+      "parent": {"x": 278, "y": 124, "width": 112, "scale": 1},
+      "note": "One fixed size, no shrinking (2026-11-30). Life skills in two columns of four at 18 px beside the two round buttons; in two rows of four under them they had 80 px each and 11 px text."
     },
     {
       "path": "<Shop/ListItem> > title",
-      "y": 9, "height": 52, "singleLine": false,
-      "note": "Goods in a shop row: one line made the whole list 15 px (Falling Star Boots Blueprint x1); two lines fit the 70 px row"
+      "y": -2, "height": 74, "singleLine": false, "fontSize": 18, "autoSize": "None", "valign": "middle",
+      "note": "Goods in a shop row: one line made the whole list 15 px (Falling Star Boots Blueprint x1); two lines fit the 70 px row One fixed size, no shrinking (2026-11-30). 18 px on up to three lines in the 70 px row."
     },
     {
       "path": "<Mission/SBtn1> > title",
-      "x": 64, "width": 124,
-      "note": "Quest log kinds (Main Quest ... Miscellaneous): the box was the whole 250 px button, the frame's inside is 128 between the arrows, so the words ran over the ornaments"
+      "x": 64, "width": 124, "fontSize": 20, "autoSize": "None", "singleLine": true, "letterSpacing": 0,
+      "note": "Quest log kinds (Main Quest ... Miscellaneous): the box was the whole 250 px button, the frame's inside is 128 between the arrows, so the words ran over the ornaments One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Mission/ChapterItem> > title",
@@ -703,25 +924,25 @@
     },
     {
       "path": "<Common/SBtn4> > title",
-      "x": 8, "width": 84,
-      "note": "Small filter buttons (gallery kinds): the box was the whole 100 px button, so Equipment and Martial Arts touched the frame"
+      "x": 8, "width": 84, "fontSize": 16, "autoSize": "None", "singleLine": true,
+      "note": "Small filter buttons (gallery kinds): the box was the whole 100 px button, so Equipment and Martial Arts touched the frame One fixed size, no shrinking (2026-11-30)."
     },
     // Round 8, 2026-11-29: settings pages and credits. These sit before the plain button rule below, the first rule that fits wins.
     // A path starts at a package name (<Options/...>), not at the name a panel has in its parent: that name is given after the texts are set.
     {
       "path": "<Options/ShortcutKeyPanel> > Change2<Common/EmptyBtn3> > title",
-      "whenText": "Reset to Default", "text": "Defaults",
+      "whenText": "Reset to Default", "text": "Defaults", "fontSize": 24, "autoSize": "None", "inset": 7, "singleLine": true,
       "note": "Reset to Default held the four key binding buttons at 17 px; with Defaults the row is 22 px"
     },
     {
       "path": "<Options/ScreenPanel> > Sure<Common/EmptyBtn3> > title",
-      "inset": 7, "singleLine": true, "group": "options-confirm",
-      "note": "Confirm of the Display page: one size with the Confirm of the Language page"
+      "inset": 7, "singleLine": true, "fontSize": 24, "autoSize": "None",
+      "note": "Confirm of the Display page: one size with the Confirm of the Language page One fixed size, no shrinking (2026-11-30). 24 as every other button of this kind: Confirm at 28 was cut to Confir (2026-11-30)."
     },
     {
       "path": "<Options/LanguagePanel> > Sure<Common/EmptyBtn3> > title",
-      "inset": -2, "singleLine": true, "group": "options-confirm",
-      "note": "Confirm of the Language page was 20 px in a 76 px box, the same button on the Display page 25 px. The button has no frame, so the box may be wider than the button"
+      "inset": -2, "singleLine": true, "fontSize": 24, "autoSize": "None",
+      "note": "Confirm of the Language page was 20 px in a 76 px box, the same button on the Display page 25 px. The button has no frame, so the box may be wider than the button One fixed size, no shrinking (2026-11-30). 24 as every other button of this kind: Confirm at 28 was cut to Confir (2026-11-30)."
     },
     {
       "path": "<Options/ListItemShortcut> > n11",
@@ -750,13 +971,13 @@
     },
     {
       "path": "<Common/EmptyBtn3> > title",
-      "inset": 7, "singleLine": true,
-      "note": "The plain framed button (Confirm, Cancel, Back, Trade): the box was the whole button, so Confirm lay on the frame lines"
+      "inset": 7, "singleLine": true, "fontSize": 24, "autoSize": "None",
+      "note": "The plain framed button (Confirm, Cancel, Back, Trade): the box was the whole button, so Confirm lay on the frame lines One fixed size, no shrinking (2026-11-30). Every plain framed button 24 px: Confirm is 83 px in the 86 px inside."
     },
     {
       "path": "<WareHouse/Panel> > title",
-      "x": 66, "width": 284, "autoSize": "Shrink",
-      "note": "Storehouse was cut at 132 px"
+      "x": 66, "width": 284, "autoSize": "None", "fontSize": 22, "singleLine": true,
+      "note": "Storehouse was cut at 132 px One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<SaveData/ListItem2> > title",
@@ -765,27 +986,27 @@
     },
     {
       "path": "<Common/ListItemTagOwn> > title",
-      "group": "panel-tabs",
-      "note": "The tab columns left and right of a two-panel screen (shop): one text size for both"
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "letterSpacing": 0,
+      "note": "The tab columns left and right of a two-panel screen (shop): one text size for both One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<Common/ListItemTagShop> > title",
-      "group": "panel-tabs",
-      "note": "See ListItemTagOwn"
+      "fontSize": 18, "autoSize": "None", "singleLine": true, "letterSpacing": 0,
+      "note": "See ListItemTagOwn One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<FishGo/FishItemBtn> > title",
-      "x": 0, "width": 520, "singleLine": true, "group": "fish-items",
-      "note": "Rod: and Lure: with a long name (Purple Bamboo Fishing Rod) shrank in a 290 px box, each to its own size; there is room to the right"
+      "x": 0, "width": 520, "singleLine": true, "autoSize": "None",
+      "note": "Rod: and Lure: with a long name (Purple Bamboo Fishing Rod) shrank in a 290 px box, each to its own size; there is room to the right One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<FishGo/ListItemItem> > title",
-      "group": "fish-list",
-      "note": "Rods and lures to pick from: a long name shrank more than a short one beside it; one text size for the list"
+      "fontSize": 18, "autoSize": "None", "singleLine": false, "y": -6, "height": 52, "valign": "middle",
+      "note": "Rods and lures to pick from: a long name shrank more than a short one beside it; one text size for the list One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<FishGo/KeyTip> > Tip",
-      "x": -124, "width": 420, "autoSize": "Shrink", "singleLine": true, "align": "center",
+      "x": -124, "width": 420, "autoSize": "None", "singleLine": true, "align": "center",
       "note": "The stun prompt grew to the right from its Chinese place and stood off the middle of the pond"
     },
     {
@@ -795,17 +1016,17 @@
     },
     {
       "path": "<AmbrosiaBeetleCatch/KeyTip> > Key",
-      "x": -264, "width": 1000, "autoSize": "Shrink", "singleLine": true, "align": "center",
-      "note": "Press Left Mouse to catch, Mouse to move the shadow: 878 px from the Chinese start, out of the frame at the right; now in the middle of the frame"
+      "x": -264, "width": 1000, "autoSize": "None", "singleLine": true, "align": "center", "fontSize": 28,
+      "note": "Press Left Mouse to catch, Mouse to move the shadow: 878 px from the Chinese start, out of the frame at the right; now in the middle of the frame One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<AmbrosiaBeetleCatch/ResultPanel> > n3",
-      "x": 810, "width": 300, "autoSize": "Shrink", "singleLine": true, "align": "center",
+      "x": 810, "width": 300, "autoSize": "None", "singleLine": true, "align": "center",
       "note": "Captured grew to the right and stood off the middle of its panel"
     },
     {
       "path": "<Gamble/Panel1> > T1",
-      "x": 25, "width": 450, "autoSize": "Shrink", "singleLine": true, "align": "center",
+      "x": 25, "width": 450, "autoSize": "None", "singleLine": true, "align": "center",
       "note": "Bet on Small: was cut after 169 px (a fixed box made for six Chinese characters); the panel is 500 wide"
     },
     {
@@ -815,8 +1036,8 @@
     },
     {
       "path": "<AmbrosiaBeetleBattle/SureBtn> > title",
-      "inset": 6, "fontSize": 16, "singleLine": true, "group": "beetle-actions",
-      "note": "The six action buttons of the beetle battle (Attack, Now!, Dodge!, Rally!, the two medicines): a long name broke into two lines and each shrank by itself; one line and one text size for all, and 6 px kept free at each side for the frame's corners. 16 px is what Good Gu Medicine needs; given as the size so that Attack alone (before the skills are learned) is not larger than later"
+      "inset": 6, "fontSize": 18, "singleLine": false, "autoSize": "None", "valign": "middle",
+      "note": "The six action buttons of the beetle battle (Attack, Now!, Dodge!, Rally!, the two medicines): a long name broke into two lines and each shrank by itself; one line and one text size for all, and 6 px kept free at each side for the frame's corners. 16 px is what Good Gu Medicine needs; given as the size so that Attack alone (before the skills are learned) is not larger than later One fixed size, no shrinking (2026-11-30). Good Gu Medicine takes two lines."
     },
     {
       "path": "<MainBottom/MissionItem> > title",
@@ -826,8 +1047,8 @@
     },
     {
       "path": "<TipGather/TipSure> > title<Common/TextLabel> > title",
-      "height": 180, "fontSize": 26, "autoSize": "Shrink", "singleLine": false,
-      "note": "The message box with one Confirm button: its text grew downwards without limit and the 180 px high frame cut it. The level-up message (three lines in Chinese, five in English at 32 px) lost its last line under the button. 26 px, the size of the button's word, holds five lines; a longer text shrinks to fit"
+      "height": 180, "fontSize": 22, "autoSize": "None", "singleLine": false,
+      "note": "The message box with one Confirm button: its text grew downwards without limit and the 180 px high frame cut it. The level-up message (three lines in Chinese, five in English at 32 px) lost its last line under the button. 26 px, the size of the button's word, holds five lines; a longer text shrinks to fit One fixed size, no shrinking (2026-11-30)."
     },
     {
       "path": "<ItemBag/BagListItem> > title",
@@ -851,13 +1072,13 @@
     },
     {
       "path": "<Common/Dissolve> > KeyZ",
-      "x": -111, "width": 246, "autoSize": "Shrink", "singleLine": true, "align": "right",
+      "x": -111, "width": 246, "autoSize": "None", "singleLine": true, "align": "right",
       "note": "Hold Z to Melt Down at the head of a weapon's detail panel: the box grew to the right, over the heart that marks a favourite. It ends where the Chinese ended (135 px into its 150 px frame) and grows to the left, where the panel is empty above the name"
     },
     {
       "path": "<KungFu/KFBase> > Name",
-      "singleLine": false, "breakOver": 22,
-      "note": "A row of the list of martial arts: one long name (Drunken Eight Immortals Staff Technique) on one line made every row 11 px; the box is 65 px high and holds two lines"
+      "singleLine": false, "breakOver": 22, "fontSize": 18, "autoSize": "None", "valign": "middle",
+      "note": "A row of the list of martial arts: one long name (Drunken Eight Immortals Staff Technique) on one line made every row 11 px; the box is 65 px high and holds two lines One fixed size, no shrinking (2026-11-30)."
     }
   ]
 }

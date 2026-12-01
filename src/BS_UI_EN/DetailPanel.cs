@@ -424,6 +424,7 @@ namespace BeastSagaEN
         {
             var fmt = t.textFormat;
             if (fmt.size == size) return;
+            Layout.HoldAt(t, size);
             fmt.size = size;
             t.textFormat = fmt;
         }

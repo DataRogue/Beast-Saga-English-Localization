@@ -57,6 +57,8 @@ namespace BeastSagaEN
         bool _warned;
 
         public static int Count => Lines.Length;
+        /// <summary>False: no lines are shown (the mod menu's "Film subtitles").</summary>
+        internal static bool On = true;
 
         internal static void Begin(Plugin plugin)
         {
@@ -73,6 +75,7 @@ namespace BeastSagaEN
         {
             try
             {
+                if (!On) { if (_shown >= 0) Hide(); _player = null; return; }
                 if (_player == null || !Alive(_player))
                 {
                     if (_shown >= 0) Hide();

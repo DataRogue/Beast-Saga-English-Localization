@@ -29,14 +29,11 @@ Leave the game's language on Simplified Chinese. The mod keeps it there undernea
 matched on the Simplified text.
 
 
-What is not in English yet
---------------------------
+What is not in English
+----------------------
 
-  - A few pictures with Chinese painted in: the title logo, the trigram names on the martial arts page,
-    signs on the maps. The hour dial, the tutorial hint boxes and the tags on the martial arts page are
-    drawn in English.
-  - The subtitles of the opening film (they are part of the video).
-  - A small number of story lines.
+  - The brush lettering of the title logo (it has BEAST SAGA under it) and a few signs on the maps that are
+    part of a larger painting.
 
 If you meet Chinese text anywhere else, the mod writes it to
 BepInEx\plugins\BS_UI_EN\logs\untranslated.tsv. That file, together with compat_report.txt from the same
@@ -46,10 +43,17 @@ folder, is the most useful thing to send with a report.
 Settings
 --------
 
-BepInEx\config\bs.ui.en.cfg appears after the first start.
+In the game: Settings (title screen, or Esc in a game) has a tab "English Mod".
+  Badge icons                  the round badges (sect, kind of art, element) show a picture;
+                               off: the first three letters of the name
+  Badge names on hover         the full name while the mouse is on a badge
+  Film subtitles               English lines under the opening film
+  English signs and pictures   map signs, plaques and other pictures in English (acts at the next start)
+  Log untranslated text        keeps the untranslated.tsv log
+
+The same and a few more are in BepInEx\config\bs.ui.en.cfg, which appears after the first start.
   Enabled            false turns the whole mod off without removing it
   File (under Font)  the Latin font; empty keeps the game's own font
-  LogUntranslated    false stops the untranslated.tsv log
 
 
 Remove

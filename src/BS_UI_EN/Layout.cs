@@ -37,11 +37,27 @@ namespace BeastSagaEN
     /// this height in its parent. The game places boxes by their upper edge or their middle, so a small text beside
     /// a large one stands higher than it; one Chinese label size per row never showed that.
     /// "also": [ { name, x, y, width, height, scale } ] for boxes beside the text (the ring around a badge's word).
+    /// A "*" in a path stands for the rest of one name: "&lt;RoleInfo/Label1&gt; > T*" is one rule for T0 to T5.
     /// "endBefore": names of boxes beside this one; while one of them shows, the box (which needs a "width")
     /// ends left of it (round tags that lie over the right end of a name).
     /// </summary>
     internal static class Layout
     {
+        /// <summary>A rule fits a box whose path ends with the rule's path. One "*" in the rule stands for the
+        /// rest of one name ("&lt;RoleInfo/Label1&gt; > T*" fits T0 to T5, never a box deeper down).</summary>
+        static bool Fits(string path, string rule)
+        {
+            int star = rule.IndexOf('*');
+            if (star < 0) return path.EndsWith(rule, StringComparison.Ordinal);
+            string head = rule.Substring(0, star), tail = rule.Substring(star + 1);
+            if (path.Length < head.Length + tail.Length || !path.EndsWith(tail, StringComparison.Ordinal)) return false;
+            string front = path.Substring(0, path.Length - tail.Length);
+            int at = front.LastIndexOf(head, StringComparison.Ordinal);
+            if (at < 0) return false;
+            string mid = front.Substring(at + head.Length);
+            return mid.IndexOf('>') < 0 && mid.IndexOf('<') < 0 && mid.IndexOf(' ') < 0;
+        }
+
         public sealed class Rule
         {
             public string path { get; set; }
@@ -119,6 +135,29 @@ namespace BeastSagaEN
         static readonly Dictionary<string, List<Rule>> Ending = new Dictionary<string, List<Rule>>(StringComparer.Ordinal);
         public static int Count { get; private set; }
         static int Rewordings;
+        // rules whose last name holds a "*" (T* for T0 to T5): merged into a box name's list the first time the name is asked for
+        static readonly List<KeyValuePair<string, Rule>> Wild = new List<KeyValuePair<string, Rule>>();
+        static readonly Dictionary<Rule, int> Order = new Dictionary<Rule, int>();
+        static readonly Dictionary<string, List<Rule>> Named = new Dictionary<string, List<Rule>>(StringComparer.Ordinal);
+
+        static bool RulesFor(string name, out List<Rule> list)
+        {
+            if (Wild.Count == 0) return ByName.TryGetValue(name, out list);
+            if (Named.TryGetValue(name, out list)) return list != null;
+            ByName.TryGetValue(name, out var own);
+            List<Rule> all = null;
+            foreach (var w in Wild)
+            {
+                int star = w.Key.IndexOf('*');
+                string head = w.Key.Substring(0, star), tail = w.Key.Substring(star + 1);
+                if (name.Length < head.Length + tail.Length || !name.StartsWith(head, StringComparison.Ordinal) || !name.EndsWith(tail, StringComparison.Ordinal)) continue;
+                if (all == null) all = own == null ? new List<Rule>() : new List<Rule>(own);
+                all.Add(w.Value);
+            }
+            if (all != null) all.Sort((a, b) => Order[a].CompareTo(Order[b]));      // the first rule in the file that fits wins
+            Named[name] = list = all ?? own;
+            return list != null;
+        }
 
         public static void Load(string file)
         {
@@ -133,8 +172,13 @@ namespace BeastSagaEN
                 var last = cut < 0 ? r.path : r.path.Substring(cut + 3);
                 int lt = last.IndexOf('<');
                 var name = lt < 0 ? last : last.Substring(0, lt);
-                if (!ByName.TryGetValue(name, out var list)) ByName[name] = list = new List<Rule>();
-                list.Add(r);
+                Order[r] = Count;
+                if (name.IndexOf('*') >= 0) Wild.Add(new KeyValuePair<string, Rule>(name, r));
+                else
+                {
+                    if (!ByName.TryGetValue(name, out var list)) ByName[name] = list = new List<Rule>();
+                    list.Add(r);
+                }
                 if (!string.IsNullOrEmpty(r.group))
                 {
                     if (!Grouped.TryGetValue(name, out var gl)) Grouped[name] = gl = new List<Rule>();
@@ -375,7 +419,7 @@ namespace BeastSagaEN
             if (Ending.Count == 0 || !Ending.TryGetValue(box.name ?? "", out var list)) return;
             var path = Hooks.PathOf(box);
             foreach (var r in list)
-                if (path.EndsWith(r.path, StringComparison.Ordinal)) { Later[box.Pointer] = new KeyValuePair<GTextField, Rule>(box, r); return; }
+                if (Fits(path, r.path)) { Later[box.Pointer] = new KeyValuePair<GTextField, Rule>(box, r); return; }
         }
 
         static void EndBefore(GTextField box, Rule r)
@@ -398,11 +442,11 @@ namespace BeastSagaEN
         {
             if (Count == 0) return;
             var name = box.name ?? "";
-            if (!ByName.TryGetValue(name, out var list)) return;
+            if (!RulesFor(name, out var list)) return;
             var path = Hooks.PathOf(box);
             foreach (var r in list)
             {
-                if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
+                if (!Fits(path, r.path)) continue;
                 ApplyRule(box, r);
                 if (r.text == null && r.words == null) return;     // a rule that changes the wording may sit beside a layout rule
             }
@@ -411,10 +455,10 @@ namespace BeastSagaEN
         /// <summary>The text size a rule gives this box, or null.</summary>
         public static int? FontSizeOf(GTextField box)
         {
-            if (Count == 0 || box == null || !ByName.TryGetValue(box.name ?? "", out var list)) return null;
+            if (Count == 0 || box == null || !RulesFor(box.name ?? "", out var list)) return null;
             var path = Hooks.PathOf(box);
             foreach (var r in list)
-                if (path.EndsWith(r.path, StringComparison.Ordinal))
+                if (Fits(path, r.path))
                 {
                     if (r.fontSize.HasValue) return (int)r.fontSize.Value;
                     if (r.text == null && r.words == null) return null;
@@ -427,7 +471,7 @@ namespace BeastSagaEN
         {
             if (Grouped.Count == 0 || !Grouped.TryGetValue(box.name ?? "", out var list)) return null;
             var path = Hooks.PathOf(box);
-            foreach (var r in list) if (path.EndsWith(r.path, StringComparison.Ordinal)) return r.group;
+            foreach (var r in list) if (Fits(path, r.path)) return r.group;
             return null;
         }
 
@@ -436,7 +480,7 @@ namespace BeastSagaEN
         {
             other = null;
             if (Rewordings == 0) return false;
-            if (!ByName.TryGetValue(box.name ?? "", out var list)) return false;
+            if (!RulesFor(box.name ?? "", out var list)) return false;
             string path = null;
             foreach (var r in list)
             {
@@ -444,7 +488,7 @@ namespace BeastSagaEN
                 {
                     if (shown == null || shown.IndexOf(r.find, StringComparison.Ordinal) < 0) continue;
                     if (path == null) path = Hooks.PathOf(box);
-                    if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
+                    if (!Fits(path, r.path)) continue;
                     other = shown.Replace(r.find, r.put ?? "");
                     return true;
                 }
@@ -456,12 +500,12 @@ namespace BeastSagaEN
                         if (r.tips != null && (Tip.Has(box) || Badge.Has(box)) && shown != null && !r.words.ContainsValue(shown))
                         {
                             if (path == null) path = Hooks.PathOf(box);
-                            if (path.EndsWith(r.path, StringComparison.Ordinal)) { Tip.Mark(box, null); Badge.Clear(box); }
+                            if (Fits(path, r.path)) { Tip.Mark(box, null); Badge.Clear(box); }
                         }
                         continue;
                     }
                     if (path == null) path = Hooks.PathOf(box);
-                    if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
+                    if (!Fits(path, r.path)) continue;
                     other = word;
                     if (r.tips != null) Tip.Mark(box, r.tips.TryGetValue(shown, out var name) ? name : null);
                     if (r.icons == null || !r.icons.TryGetValue(shown, out var icon) || !Badge.Set(box, icon, r.iconSize ?? 0f)) Badge.Clear(box);
@@ -482,17 +526,44 @@ namespace BeastSagaEN
                     }
                     if (best < 0) continue;
                     if (path == null) path = Hooks.PathOf(box);
-                    if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
+                    if (!Fits(path, r.path)) continue;
                     other = shown.Substring(0, best) + "\n" + shown.Substring(best + 1);
                     return true;
                 }
                 if (r.text == null || (r.whenText != null && !string.Equals(r.whenText, shown, StringComparison.Ordinal))) continue;
                 if (path == null) path = Hooks.PathOf(box);
-                if (!path.EndsWith(r.path, StringComparison.Ordinal)) continue;
+                if (!Fits(path, r.path)) continue;
                 other = r.text;
                 return true;
             }
             return false;
+        }
+
+        // The game writes a text size again whenever a button is pressed, chosen or under the mouse (a tab that is
+        // chosen has 42 px, the others 32), and once more when a placed button gets its own title size. While its
+        // box shrank to fit, none of that showed. A box with a fixed size from a rule keeps that size.
+        sealed class Held { public string Id; public int Size; }
+        static readonly Dictionary<IntPtr, Held> Holding = new Dictionary<IntPtr, Held>();
+
+        static void Hold(GTextField box, int size)
+        {
+            if (box.autoSize == AutoSizeType.Shrink) { Holding.Remove(box.Pointer); return; }      // SizeMatch writes those
+            Holding[box.Pointer] = new Held { Id = box.id, Size = size };
+        }
+
+        /// <summary>Called before a text format is written to a box: a held size stays.</summary>
+        public static void KeepSize(GTextField box, TextFormat fmt)
+        {
+            if (Holding.Count == 0 || box == null || fmt == null || !Holding.TryGetValue(box.Pointer, out var h)) return;
+            if (fmt.size == h.Size) return;
+            if (!string.Equals(h.Id, box.id, StringComparison.Ordinal)) { Holding.Remove(box.Pointer); return; }     // another box at the same place in memory
+            fmt.size = h.Size;
+        }
+
+        /// <summary>Code of ours that steps a size down on purpose (a description too long for the screen).</summary>
+        public static void HoldAt(GTextField box, int size)
+        {
+            if (box != null && Holding.TryGetValue(box.Pointer, out var h)) h.Size = size;
         }
 
         static void ApplyRule(GTextField box, Rule r)
@@ -513,6 +584,7 @@ namespace BeastSagaEN
                 if (r.fontSize.HasValue)
                 {
                     int want = SizeMatch.Allowed(box, r.fontSize.Value);     // like boxes share one size, see SizeMatch
+                    Hold(box, want);
                     if (fmt.size != want)
                     {
                         // The space between letters is a fixed number of pixels in the design: a smaller size takes less of it.
