@@ -24,7 +24,10 @@ namespace BeastSagaEN
     /// </summary>
     internal static class Doors
     {
-        internal static bool On = true;
+        /// <summary>0 off (the default), 1 Inspect Mode: only while the game's highlight key is held (Alt, or the
+        /// key or pad button it is bound to: the game's own KeyCodeManager.PutKeyShowOutLine), 2 always on.</summary>
+        internal static int Mode;
+        static bool On => Mode != 0;
         internal static int Made, Live;
         internal static string Last = "";
 
@@ -243,6 +246,30 @@ namespace BeastSagaEN
             tr.localScale = new Vector3(1f / (Mathf.Abs(ls.x) > 1e-4f ? ls.x : 1f), 1f / (Mathf.Abs(ls.y) > 1e-4f ? ls.y : 1f), 1f);
         }
 
+        static KeyCodeManager _keys;
+        static float _keysAt;
+        static bool _keysWarned;
+
+        /// <summary>Whether the game is showing its outlines now: its own test for the highlight key, so a key
+        /// the player bound to it in Key Bindings, or the pad button, works the same.</summary>
+        static bool Inspecting()
+        {
+            if (Mode != 1) return false;
+            try
+            {
+                float now = Time.realtimeSinceStartup;
+                if (_keys == null && now > _keysAt) { _keysAt = now + 2f; _keys = KeyCodeManager._Inst ?? UnityEngine.Object.FindObjectOfType<KeyCodeManager>(); }
+                if (_keys != null) return _keys.PutKeyShowOutLine;
+                return Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+            }
+            catch (Exception e)
+            {
+                if (!_keysWarned) { _keysWarned = true; Plugin.L.LogWarning("entrance arrows: highlight key: " + e.Message); }
+                _keys = null;
+            }
+            return false;
+        }
+
         static Transform _player;
         static float _playerAt;
         static bool _playerInRoom;
@@ -285,10 +312,11 @@ namespace BeastSagaEN
             // The world outside a room is not lit while the Player is in it (the room is drawn on its own
             // "Shinei" sorting layers), so an arrow shows only while the Player is on the same kind of layer.
             _playerInRoom = PlayerInRoom();
+            bool wanted = Mode == 2 || Inspecting();
             foreach (var a in Arrows.Values)
             {
                 if (a == null || a.Go == null || !a.Go.activeInHierarchy) continue;
-                bool match = a.HomeInRoom == _playerInRoom;
+                bool match = wanted && a.HomeInRoom == _playerInRoom;
                 if (a.R.enabled != match) a.R.enabled = match;
                 if (!match) continue;
                 Place(a, bob);
@@ -322,7 +350,7 @@ namespace BeastSagaEN
             return sb.ToString();
         }
 
-        internal static string State => $"arrows {(On ? "on" : "off")}: {Arrows.Count} doors known, {Live} shown, {Made} made; {Last}";
+        internal static string State => $"arrows {(Mode == 0 ? "off" : Mode == 1 ? "inspect" + (Inspecting() ? " (key held)" : "") : "always")}: {Arrows.Count} doors known, {Live} shown, {Made} made; {Last}";
 
         /// <summary>dev "doors": the doors on the map. "doors all" also lists the triggers that are switched off; "doors long" prints the room names.</summary>
         internal static string Dump(string arg)

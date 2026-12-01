@@ -18,11 +18,16 @@ namespace BeastSagaEN
     /// </summary>
     internal static class Menu
     {
-        internal static ConfigEntry<bool> BadgeIcons, HoverNames, FilmSubtitles, EnglishPictures, EntranceArrows;
+        internal static ConfigEntry<bool> BadgeIcons, HoverNames, FilmSubtitles, EnglishPictures;
+        internal static ConfigEntry<string> EntranceArrows;
+        static readonly string[] ArrowModes = { "Off", "Inspect", "Always" };
 
         sealed class Row_
         {
             public string Label, Note; public ConfigEntry<bool> Entry; public Action<bool> Apply; public GButton Box;
+            // a row with a choice of several: one box per value, only one of them ticked
+            public ConfigEntry<string> Choice; public string[] Values, Names; public Action<int> ApplyChoice; public GButton[] Boxes;
+            public int Index { get { int i = Array.IndexOf(Values, Choice.Value); return i < 0 ? 0 : i; } }
         }
 
         static readonly List<Row_> Rows = new List<Row_>();
@@ -46,16 +51,19 @@ namespace BeastSagaEN
             BadgeIcons = c.Bind("Menu", "BadgeIcons", true, "Round badges (sect, kind of art, element) show a picture. Off: the first three letters of the name.");
             HoverNames = c.Bind("Menu", "BadgeHoverNames", true, "The full name of a badge is shown while the mouse is on it.");
             FilmSubtitles = c.Bind("Menu", "FilmSubtitles", true, "English lines under the opening film.");
-            EntranceArrows = c.Bind("Menu", "EntranceArrows", true, "A small gold arrow over the door of every building or cave you can walk into, pointing down at it.");
+            EntranceArrows = c.Bind("Menu", "EntranceArrowMode", "Off", new ConfigDescription(
+                "A small gold arrow over the door of every building or cave you can walk into. Off; Inspect = while the game's highlight key (Alt) is held; Always = all the time.",
+                new AcceptableValueList<string>(ArrowModes)));
             EnglishPictures = c.Bind("Menu", "EnglishPictures", true, "Pictures with Chinese painted in (map signs, plaques, the logo) are swapped for English ones. Read when the game starts.");
             Rows.Clear();
             Rows.Add(new Row_ { Label = "Badge icons", Note = "Off: the first three letters of the name", Entry = BadgeIcons, Apply = v => Badge.Show = v });
             Rows.Add(new Row_ { Label = "Badge names on hover", Note = "The full name while the mouse is on a badge", Entry = HoverNames, Apply = v => Tip.Hover = v });
             Rows.Add(new Row_ { Label = "Film subtitles", Note = "English lines under the opening film", Entry = FilmSubtitles, Apply = v => FilmSubs.On = v });
-            Rows.Add(new Row_ { Label = "Entrance arrows", Note = "A gold arrow over the door of every place you can enter", Entry = EntranceArrows, Apply = v => Doors.On = v });
+            Rows.Add(new Row_ { Label = "Entrance arrows", Note = "Inspect Mode: while the highlight key (Alt) is held", Choice = EntranceArrows,
+                Values = ArrowModes, Names = new[] { "Off", "Inspect Mode", "Always On" }, ApplyChoice = i => Doors.Mode = i });
             Rows.Add(new Row_ { Label = "English signs and pictures *", Note = "Map signs, plaques and the logo", Entry = EnglishPictures, Apply = null });
             Rows.Add(new Row_ { Label = "Log untranslated text", Note = "Chinese that still shows is listed in logs/untranslated.tsv", Entry = Plugin.LogUntranslated, Apply = null });
-            foreach (var r in Rows) r.Apply?.Invoke(r.Entry.Value);
+            foreach (var r in Rows) { if (r.Choice != null) r.ApplyChoice?.Invoke(r.Index); else r.Apply?.Invoke(r.Entry.Value); }
         }
 
         internal static void Begin(Plugin plugin)
@@ -166,6 +174,30 @@ namespace BeastSagaEN
                 var name = Text(r.Label, 28, white);
                 name.SetXY(0f, y);
                 page.AddChild(name);
+                if (r.Choice != null)
+                {
+                    // one box per value, each with its name after it, and the note on a line of its own below
+                    r.Boxes = new GButton[r.Values.Length];
+                    float x = BoxX;
+                    for (int i = 0; i < r.Values.Length; i++)
+                    {
+                        var b = UIPackage.CreateObjectFromURL(check.resourceURL)?.TryCast<GButton>();
+                        if (b == null) throw new InvalidOperationException("no copy of a check box");
+                        b.SetXY(x, y + 4f);
+                        b.selected = i == r.Index;
+                        page.AddChild(b);
+                        r.Boxes[i] = b;
+                        var word = Text(r.Names[i], 24, white);
+                        word.SetXY(x + NoteX - BoxX, y + 6f);
+                        page.AddChild(word);
+                        x = word.x + word.width + 40f;
+                    }
+                    var under = Text(r.Note, 20, grey);
+                    under.SetXY(BoxX, y + 50f);
+                    page.AddChild(under);
+                    y += RowStep + 26f;
+                    continue;
+                }
                 var box = UIPackage.CreateObjectFromURL(check.resourceURL)?.TryCast<GButton>();
                 if (box == null) throw new InvalidOperationException("no copy of a check box");
                 box.SetXY(BoxX, y + 4f);
@@ -186,6 +218,24 @@ namespace BeastSagaEN
             _page = page;
             _host = host; _open = false;
             Built++;
+        }
+
+        /// <summary>A row of choices acts like radio buttons: a box newly ticked becomes the value and the others are
+        /// unticked; unticking the chosen box ticks it again (one value is always chosen).</summary>
+        static void Choose(Row_ r)
+        {
+            int cur = r.Index, picked = -1;
+            for (int i = 0; i < r.Boxes.Length; i++)
+                if (i != cur && r.Boxes[i] != null && !r.Boxes[i].isDisposed && r.Boxes[i].selected) { picked = i; break; }
+            if (picked >= 0)
+            {
+                r.Choice.Value = r.Values[picked];
+                r.ApplyChoice?.Invoke(picked);
+                Plugin.L.LogInfo($"mod menu: {r.Choice.Definition.Key} = {r.Choice.Value}");
+                cur = picked;
+            }
+            for (int i = 0; i < r.Boxes.Length; i++)
+                if (r.Boxes[i] != null && !r.Boxes[i].isDisposed && r.Boxes[i].selected != (i == cur)) r.Boxes[i].selected = i == cur;
         }
 
         static void Pages(bool show)
@@ -216,7 +266,11 @@ namespace BeastSagaEN
                     // The game's tabs are drawn as not chosen; its own choice of page stays as it is underneath.
                     foreach (var n in GameTabs) { var t = _host.GetChild(n)?.TryCast<GButton>(); if (t != null && t.selected) t.selected = false; }
                     Pages(false);
-                    foreach (var r in Rows) if (r.Box != null && r.Box.selected != r.Entry.Value) r.Box.selected = r.Entry.Value;
+                    foreach (var r in Rows)
+                    {
+                        if (r.Box != null && r.Box.selected != r.Entry.Value) r.Box.selected = r.Entry.Value;
+                        if (r.Boxes != null) for (int i = 0; i < r.Boxes.Length; i++) if (r.Boxes[i] != null && r.Boxes[i].selected != (i == r.Index)) r.Boxes[i].selected = i == r.Index;
+                    }
                     _page.visible = true;
                     _open = true;
                     return;
@@ -232,6 +286,7 @@ namespace BeastSagaEN
                 if (!_open) return;
                 foreach (var r in Rows)
                 {
+                    if (r.Boxes != null) { Choose(r); continue; }
                     if (r.Box == null || r.Box.isDisposed || r.Box.selected == r.Entry.Value) continue;
                     r.Entry.Value = r.Box.selected;              // BepInEx writes the config file on every change
                     r.Apply?.Invoke(r.Entry.Value);
