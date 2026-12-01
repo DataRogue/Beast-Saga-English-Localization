@@ -25,6 +25,10 @@ First complete pass, for game version 1.16.
   hours ("between 7 and 9 AM"), the twelve labels are the start too ("11 AM": the pass-time screen
   writes "Wait until" in front of them), and the clocks show the middle of each hour, which is where
   the game's hand points at that time.
+- Zhenlong (2026-11-30, the owner: "True Dragon should probably be named in the same style as Kunpeng"):
+  真龙, the being who sealed Kunpeng (the Dragon Emperor), is a name in pinyin without an article, in 13 texts
+  and two subtitles of the opening film (`staged/review/zhenlong30.py`). The board puzzle 珍珑棋局 reads
+  "chess puzzle" (2 texts) so that nothing else is called Zhenlong. Recorded in `glossary/rulings.tsv`.
 - Fixed text sizes on every screen (2026-11-30, the owner: no auto-sizing text): about 70 more places on 30
   screens where a box or a group of boxes chose its size by fitting now have one fixed size and a layout
   that holds the longest real text (measured with the font): the attributes page (titles, attack and defense

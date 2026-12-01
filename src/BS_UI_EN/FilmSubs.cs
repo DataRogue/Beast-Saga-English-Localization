@@ -29,11 +29,11 @@ namespace BeastSagaEN
         {
             new Line(24, 114, "Legend tells that in the remote age"),
             new Line(119, 199, "When heaven and earth first parted from chaos"),
-            new Line(212, 334, "The pure qi rose and became the boundless true dragon"),
+            new Line(212, 334, "The pure qi rose and became the boundless Zhenlong"),
             new Line(339, 401, "Who blessed all living things"),
             new Line(406, 494, "But the turbid qi sank"),
             new Line(497, 621, "And became the fierce beast Kunpeng, a scourge upon the world"),
-            new Line(642, 713, "The true dragon led the seven great divine beasts"),
+            new Line(642, 713, "Zhenlong led the seven great divine beasts"),
             new Line(713, 776, "In a war of hundreds of years"),
             new Line(776, 839, "And at last sealed Kunpeng away"),
             new Line(844, 949, "The people bowed in homage, and peace endured"),
