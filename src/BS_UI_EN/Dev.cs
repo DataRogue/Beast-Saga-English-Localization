@@ -287,6 +287,11 @@ namespace BeastSagaEN
                 case "kinds": Say(Shop.Kinds()); return;
                 case "buyall": Shop.BuyAll(); Say(Shop.Last); return;
                 case "doors": Say(Doors.Dump(arg.Trim())); return;
+                case "relay": Say(Relay.Dump(arg.Trim())); return;
+                case "loadobj": Say(Relay.LoadObjs(arg.Trim())); return;
+                case "relaymap": Say(Relay.MapDump()); return;
+                case "relaywake": Say(Relay.Wake()); return;
+                case "relayre": Relay.Reset(); Say("travel markers made again"); return;
                 case "doorsre": Doors.Reset(); Say("arrows made again"); return;
                 case "tips": Say("badges with a name: " + Tip.Count + "; shown " + Tip.Shown + " times; last: " + Tip.Last + "; badges with a picture: " + Badge.Count + " (" + Badge.Files + " files); last: " + Badge.Last); return;
                 case "sizes": Say(SizeMatch.Dump(arg != "all")); Say("line ends moved by word-wrap: " + Rewrap.Fixed); foreach (var w in Rewrap.Last) Say("  " + w); return;
