@@ -158,7 +158,25 @@ namespace BeastSagaEN
             Plugin.L.LogInfo($"font from bundle: name='{f.name}' dynamic={f.dynamic} fontSize={f.fontSize} lineHeight={f.lineHeight} names='{names}'");
         }
 
-        static readonly System.Collections.Generic.Dictionary<int, Font> UguiOriginal = new System.Collections.Generic.Dictionary<int, Font>();
+        // The talk box makes a new text row for every line, so this held one entry per line ever read; the entry keeps
+        // its text, and those the game destroyed are dropped as the map grows.
+        static readonly System.Collections.Generic.Dictionary<int, System.Collections.Generic.KeyValuePair<UnityEngine.UI.Text, Font>> UguiOriginal =
+            new System.Collections.Generic.Dictionary<int, System.Collections.Generic.KeyValuePair<UnityEngine.UI.Text, Font>>();
+        static int _uguiMost = 256;
+
+        static void DropDestroyed()
+        {
+            if (UguiOriginal.Count < _uguiMost) return;
+            var dead = new System.Collections.Generic.List<int>();
+            foreach (var kv in UguiOriginal)
+            {
+                bool gone;
+                try { gone = kv.Value.Key == null; } catch { gone = true; }      // Unity's == null: destroyed
+                if (gone) dead.Add(kv.Key);
+            }
+            foreach (var k in dead) UguiOriginal.Remove(k);
+            _uguiMost = Math.Max(256, UguiOriginal.Count * 2);
+        }
 
         /// <summary>The same choice for a Unity UI text: Latin font for text without Chinese, its own font otherwise.</summary>
         public static void Apply(UnityEngine.UI.Text box, string text)
@@ -169,12 +187,14 @@ namespace BeastSagaEN
             if (!TextStore.HasHan(text))
             {
                 if (UguiOriginal.ContainsKey(id)) return;
-                UguiOriginal[id] = box.font;
+                DropDestroyed();
+                UguiOriginal[id] = new System.Collections.Generic.KeyValuePair<UnityEngine.UI.Text, Font>(box, box.font);
                 box.font = _font;
             }
-            else if (UguiOriginal.TryGetValue(id, out var orig))
+            else if (UguiOriginal.TryGetValue(id, out var was))
             {
                 UguiOriginal.Remove(id);
+                var orig = was.Value;
                 if (orig != null) box.font = orig;
             }
         }

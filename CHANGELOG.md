@@ -29,6 +29,15 @@ Issues 26 to 28, and the kind of problem behind each.
 - By hand, six rows: Nutgrass (was Cyperus in one choice, the item is Nutgrass), three labels "Lockpicking"
   (was "Lockpick"), "[Perception succeeded]", "[Persuasion failed] Damn your mother!".
 
+- From the bug and leak audit of the plugin (branch `audit-leaks`). The overflow scan, a walk over every text of
+  every panel every two seconds, ran for every player: it runs only with `Dev / Commands` on now, and
+  `Logs / LogOverflow` is off by default. Maps keyed by a box's address without holding the box could hand a
+  freed box's rule or pieces to a new box at the same address (a layout rule could move a box it was never
+  meant for): they hold the box and drop disposed ones as they grow. Maps that grew for the whole session
+  are pruned (one entry per talk row ever shown, boxes without a size group). Redrawn pictures are known by
+  Unity's instance id, so a map picture loaded again is swapped again. The logs stop at 20,000 lines each,
+  and no closure is allocated per text the game sets.
+
 Not done: the small unit sheet (`RoleInfo/Label1`) has boxes of 90 and 70 px for "attribute + number" and
 "art + number"; it was never seen in the game, so it is not measured. Words the game highlights that are also
 plain words (snow mountain, docks, starlight) keep the small letter outside the highlight.

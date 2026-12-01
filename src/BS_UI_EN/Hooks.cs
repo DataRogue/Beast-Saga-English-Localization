@@ -200,11 +200,11 @@ namespace BeastSagaEN
                 if (TextStore.HasHan(s))
                 {
                     if (TextStore.TryTranslate(s, out var en)) { src = s; __0 = s = en; }
-                    else SeenLog.Untranslated("ui", s, () => PathOf(__instance));
+                    else Missing("ui", s, __instance);
                 }
                 // one Chinese word can need two English ones: a layout rule may name the wording for its box
                 if (_layoutOn && Layout.Reword(__instance, s, out var other)) __0 = s = other;
-                SeenLog.Shown("ui", s, src, () => PathOf(__instance));
+                if (SeenLog.ShownOn) Shown("ui", s, src, __instance);
                 if (_fontOn) Fonts.Apply(__instance, s);
             }
             catch (Exception e) { Once("ui-text", e); }
@@ -243,7 +243,7 @@ namespace BeastSagaEN
                 if (TextStore.HasHan(s))
                 {
                     if (TextStore.TryTranslate(s, out var en)) __1 = s = en;
-                    else SeenLog.Untranslated("ui-var", s, () => PathOf(__instance));
+                    else Missing("ui-var", s, __instance);
                 }
                 // A value can need another word in one box than elsewhere, and the game may have had it
                 // translated already (AutoLanguage): the dice table's Large is Big, like its plate. A layout
@@ -405,7 +405,7 @@ namespace BeastSagaEN
                 if (TextStore.HasHan(s))
                 {
                     if (TextStore.TryTranslate(s, out var en)) { src = s; __0 = s = en; }
-                    else SeenLog.Untranslated("ugui", s, () => PathOf(__instance));
+                    else Missing("ugui", s, __instance);
                 }
                 // The game numbers the choices of a talk itself, with the Chinese list comma, and the text
                 // behind the number is English by then: "1、Ask about the road" reads "1. Ask about the road".
@@ -415,7 +415,7 @@ namespace BeastSagaEN
                     if (char.IsDigit(s[k])) k++;
                     if (s[k] == '\u3001') __0 = s = s.Substring(0, k) + ". " + s.Substring(k + 1).TrimStart();
                 }
-                SeenLog.Shown("ugui", s, src, () => PathOf(__instance));
+                if (SeenLog.ShownOn) Shown("ugui", s, src, __instance);
                 if (_fontOn) Fonts.Apply(__instance, s);
             }
             catch (Exception e) { Once("ugui-text", e); }
@@ -439,12 +439,19 @@ namespace BeastSagaEN
                 if (TextStore.HasHan(s))
                 {
                     if (TextStore.TryTranslate(s, out var en)) { src = s; __0 = s = en; }
-                    else SeenLog.Untranslated("tmp", s, () => PathOf(__instance));
+                    else Missing("tmp", s, __instance);
                 }
-                SeenLog.Shown("tmp", s, src, () => PathOf(__instance));
+                if (SeenLog.ShownOn) Shown("tmp", s, src, __instance);
             }
             catch (Exception e) { Once("tmp-text", e); }
         }
+
+        // The log calls take the path as a function, so it is only worked out for a line that is written. A lambda in
+        // the hooks themselves would allocate a closure on every text the game sets, logged or not: it lives here.
+        static void Missing(string where, string s, GObject box) => SeenLog.Untranslated(where, s, () => PathOf(box));
+        static void Missing(string where, string s, UnityEngine.Component box) => SeenLog.Untranslated(where, s, () => PathOf(box));
+        static void Shown(string where, string s, string src, GObject box) => SeenLog.Shown(where, s, src, () => PathOf(box));
+        static void Shown(string where, string s, string src, UnityEngine.Component box) => SeenLog.Shown(where, s, src, () => PathOf(box));
 
         /// <summary>scene path of a Unity UI text component, outermost first.</summary>
         internal static string PathOf(UnityEngine.Component c)

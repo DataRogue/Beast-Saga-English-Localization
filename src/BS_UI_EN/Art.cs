@@ -30,7 +30,9 @@ namespace BeastSagaEN
 
         static readonly Dictionary<string, string> TextureFiles = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly Dictionary<string, byte[]> TextureBytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-        static readonly HashSet<IntPtr> DoneTextures = new HashSet<IntPtr>();
+        // By Unity's instance id, not the wrapper's address: an address freed with a map's textures can come back for the
+        // same picture loaded again, which was then taken as done and stayed Chinese.
+        static readonly HashSet<int> DoneTextures = new HashSet<int>();
         static readonly List<Fgui> FguiItems = new List<Fgui>();
         static int _swappedTextures, _swappedFgui;
 
@@ -96,10 +98,12 @@ namespace BeastSagaEN
             if (all == null) return;
             foreach (var o in all)
             {
-                if (o == null || DoneTextures.Contains(o.Pointer)) continue;
+                if (o == null) continue;
+                int id = o.GetInstanceID();
+                if (DoneTextures.Contains(id)) continue;
                 var name = o.name;
                 if (string.IsNullOrEmpty(name) || !TextureFiles.TryGetValue(name, out var file)) continue;
-                DoneTextures.Add(o.Pointer);
+                DoneTextures.Add(id);
                 var tex = o.TryCast<Texture2D>();
                 if (tex == null) continue;
                 try
