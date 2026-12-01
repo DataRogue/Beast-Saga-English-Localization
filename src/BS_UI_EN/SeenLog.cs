@@ -19,6 +19,11 @@ namespace BeastSagaEN
 
         static string _dir;
 
+        /// <summary>Most lines per log in one session. A text with a number that keeps changing (a timer) is a new text
+        /// each time; without a cap the sets and files would grow for as long as the game runs.</summary>
+        const int Most = 20000;
+        internal static bool ShownOn => _seen != null;
+
         static void OpenMissing()
         {
             _missing = new StreamWriter(Path.Combine(_dir, "untranslated.tsv"), false, new UTF8Encoding(false)) { AutoFlush = true };
@@ -53,7 +58,7 @@ namespace BeastSagaEN
         {
             if (!Plugin.LogUntranslated.Value) return;                 // the mod menu can switch it while the game runs
             if (_missing == null) { if (_dir == null) return; OpenMissing(); }
-            if (IsTypewriterStep(text) || !Missing.Add(Core(text))) return;
+            if (Missing.Count >= Most || IsTypewriterStep(text) || !Missing.Add(Core(text))) return;
             string p = "";
             try { if (path != null) p = path(); } catch { }
             _missing.WriteLine(where + "\t" + p + "\t" + Esc(text));
@@ -66,7 +71,7 @@ namespace BeastSagaEN
         /// pieces, not from a row or a pattern of its own. Readable, but the wording was not checked.</summary>
         public static void Glued(string text, string english)
         {
-            if (!Plugin.LogUntranslated.Value || _dir == null || IsTypewriterStep(text) || !GluedSeen.Add(text)) return;
+            if (!Plugin.LogUntranslated.Value || _dir == null || GluedSeen.Count >= Most || IsTypewriterStep(text) || !GluedSeen.Add(text)) return;
             if (_glued == null)
             {
                 _glued = new StreamWriter(Path.Combine(_dir, "glued.tsv"), false, new UTF8Encoding(false)) { AutoFlush = true };
@@ -77,7 +82,7 @@ namespace BeastSagaEN
 
         public static void Shown(string where, string shown, string source, Func<string> path)
         {
-            if (_seen == null || IsTypewriterStep(shown)) return;
+            if (_seen == null || Seen.Count >= Most || IsTypewriterStep(shown)) return;
             string p = "";
             try { if (path != null) p = path(); } catch { }
             if (!Seen.Add(p + "\u0001" + shown)) return;

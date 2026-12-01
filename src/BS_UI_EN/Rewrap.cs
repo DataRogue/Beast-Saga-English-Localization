@@ -23,7 +23,9 @@ namespace BeastSagaEN
 
         static readonly Dictionary<IntPtr, Item> Queue = new Dictionary<IntPtr, Item>();
         static readonly HashSet<string> Said = new HashSet<string>();
-        static readonly Dictionary<IntPtr, Dictionary<string, Piece>> Pieces = new Dictionary<IntPtr, Dictionary<string, Piece>>();
+        // With the box: a bare address can belong to another box once this one is freed.
+        sealed class Pieces_ { public GTextField Box; public readonly Dictionary<string, Piece> Of = new Dictionary<string, Piece>(StringComparer.Ordinal); }
+        static readonly Dictionary<IntPtr, Pieces_> Pieces = new Dictionary<IntPtr, Pieces_>();
         const int MostPieceBoxes = 3000;
         static readonly string[] Ubb = { "b", "i", "u", "color", "size", "font", "url", "img", "align", "sup", "sub", "strike" };
         const string BreakAfter = "-–—/";
@@ -60,8 +62,9 @@ namespace BeastSagaEN
             if (box.singleLine) return;
             var auto = box.autoSize;
             if (auto == AutoSizeType.Shrink || auto == AutoSizeType.Both) return;
-            if (Pieces.Count > MostPieceBoxes) Pieces.Clear();
-            if (!Pieces.TryGetValue(box.Pointer, out var d)) Pieces[box.Pointer] = d = new Dictionary<string, Piece>(StringComparer.Ordinal);
+            if (Pieces.Count > MostPieceBoxes) DropDead();
+            if (!Pieces.TryGetValue(box.Pointer, out var pb)) Pieces[box.Pointer] = pb = new Pieces_ { Box = box };
+            var d = pb.Of;
             if (d.TryGetValue(name, out var p) && p.Was == value && Math.Abs(p.Width - box.width) < 0.5f)
             {
                 if (p.Now != null) value = p.Now;                              // else: looked at, nothing to move
@@ -70,6 +73,19 @@ namespace BeastSagaEN
             d[name] = new Piece { Was = value, Now = null, Width = box.width };
             if (value.Length < 8 || value.IndexOf(' ') < 0) return;
             if (!Queue.ContainsKey(box.Pointer)) Queue[box.Pointer] = new Item { Box = box, Text = null };
+        }
+
+        static void DropDead()
+        {
+            var dead = new List<IntPtr>();
+            foreach (var kv in Pieces)
+            {
+                bool gone;
+                try { gone = kv.Value.Box == null || kv.Value.Box.isDisposed; } catch { gone = true; }
+                if (gone) dead.Add(kv.Key);
+            }
+            foreach (var k in dead) Pieces.Remove(k);
+            if (Pieces.Count > MostPieceBoxes / 2) Pieces.Clear();          // mostly alive: start again rather than look each time
         }
 
         internal static void Flush()
@@ -136,7 +152,8 @@ namespace BeastSagaEN
         /// place is looked up in it, and the piece it lies in is set again with the line end in it.</summary>
         static bool InPieces(GTextField box, string src, string shown, int at, bool space)
         {
-            if (src.IndexOf('{') < 0 || !Pieces.TryGetValue(box.Pointer, out var d) || d.Count == 0) return false;
+            if (src.IndexOf('{') < 0 || !Pieces.TryGetValue(box.Pointer, out var pb) || pb.Of.Count == 0) return false;
+            var d = pb.Of;
             var whole = new System.Text.StringBuilder(shown.Length + 16);
             var who = new List<string>(shown.Length + 16);
             var where = new List<int>(shown.Length + 16);

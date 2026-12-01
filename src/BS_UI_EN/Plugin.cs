@@ -45,8 +45,8 @@ namespace BeastSagaEN
             LogSeen = Config.Bind("Logs", "LogSeen", false,
                 "Also write every text the UI shows (translated or not) with its UI path to logs/seen.tsv. For mapping screens.");
 
-            LogOverflow = Config.Bind("Logs", "LogOverflow", true,
-                "Write every text that does not fit its place (cut, drawn small, out of its button, over its neighbour) to logs/overflow.tsv.");
+            LogOverflow = Config.Bind("Logs", "LogOverflow", false,
+                "Write every text that does not fit its place (cut, drawn small, out of its button, over its neighbour) to logs/overflow.tsv. For checking the mod: works only while Dev.Commands is on.");
 
             FontFile = Config.Bind("Font", "File", "Alegreya-Regular.bundle",
                 "Latin font bundle in the plugin's fonts folder, used for text without Chinese characters. Empty = keep the game's font.");

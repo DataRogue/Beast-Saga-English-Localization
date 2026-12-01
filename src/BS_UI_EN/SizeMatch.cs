@@ -329,6 +329,10 @@ namespace BeastSagaEN
 
         static void Prune()
         {
+            // Boxes that never got into a group (no parent when they were measured) are in Known only.
+            var lost = new List<IntPtr>();
+            foreach (var kv in Known) if (kv.Value.Key == null && Gone(kv.Value.Box)) lost.Add(kv.Key);
+            foreach (var k in lost) Known.Remove(k);
             var dead = new List<string>();
             foreach (var kv in Groups)
             {

@@ -337,7 +337,26 @@ namespace BeastSagaEN
 
         sealed class Trail { public GTextField Box; public Rule R; public int Left; }
         static readonly Dictionary<IntPtr, Trail> Trails = new Dictionary<IntPtr, Trail>();
-        static readonly Dictionary<IntPtr, Rule> Trailed = new Dictionary<IntPtr, Rule>();    // boxes to look at again when a value goes in
+        // Boxes to look at again when a value goes in. The entry holds the box: a place in memory is only that box's
+        // while something holds it, and a key with nothing behind it went to another box once this one was freed
+        // (its rule then moved a box it was never meant for). Disposed boxes are dropped as the map grows.
+        static readonly Dictionary<IntPtr, KeyValuePair<GTextField, Rule>> Trailed = new Dictionary<IntPtr, KeyValuePair<GTextField, Rule>>();
+        static int _trailedMost = 256, _holdingMost = 256;
+
+        static bool Dead(GObject o)
+        {
+            try { return o == null || o.isDisposed; } catch { return true; }
+        }
+
+        /// <summary>Drops the entries whose object the game disposed of, once the map has doubled since the last look.</summary>
+        static void DropDead<T>(Dictionary<IntPtr, T> map, Func<T, GObject> of, ref int most)
+        {
+            if (map.Count < most) return;
+            var dead = new List<IntPtr>();
+            foreach (var kv in map) if (Dead(of(kv.Value))) dead.Add(kv.Key);
+            foreach (var k in dead) map.Remove(k);
+            most = Math.Max(256, map.Count * 2);
+        }
 
         /// <summary>Where the baseline of the first line stands, counted from the box's upper edge.</summary>
         internal static bool Baseline(GTextField box, out float y)
@@ -404,7 +423,8 @@ namespace BeastSagaEN
         public static int Based { get; private set; }
 
         /// <summary>The width each fitted list had before it was first fitted, so that it never gets narrower than the design.</summary>
-        static readonly Dictionary<IntPtr, float> ListBase = new Dictionary<IntPtr, float>();
+        static readonly Dictionary<IntPtr, KeyValuePair<GList, float>> ListBase = new Dictionary<IntPtr, KeyValuePair<GList, float>>();
+        static int _listBaseMost = 64;
         public static int Fitted { get; private set; }
         public static string FitLast = "";
 
@@ -414,10 +434,12 @@ namespace BeastSagaEN
             var row = box.parent;
             var list = row == null || row.parent == null ? null : row.parent.TryCast<GList>();
             if (list == null) return;
-            if (!ListBase.TryGetValue(list.Pointer, out var least))
+            float least;
+            if (ListBase.TryGetValue(list.Pointer, out var lb)) least = lb.Value;
+            else
             {
-                if (ListBase.Count > 64) ListBase.Clear();
-                ListBase[list.Pointer] = least = list.width;
+                DropDead(ListBase, x => x.Key, ref _listBaseMost);
+                ListBase[list.Pointer] = new KeyValuePair<GList, float>(list, least = list.width);
             }
             float need = least;
             int n = list.numChildren;
@@ -469,7 +491,7 @@ namespace BeastSagaEN
         /// text again then): a box with "endBefore" is measured once more at the end of the frame.</summary>
         public static void Revisit(GTextField box)
         {
-            if (Trailed.Count > 0 && Trailed.TryGetValue(box.Pointer, out var tr)) Trails[box.Pointer] = new Trail { Box = box, R = tr, Left = 4 };
+            if (Trailed.Count > 0 && Trailed.TryGetValue(box.Pointer, out var tr)) Trails[box.Pointer] = new Trail { Box = box, R = tr.Value, Left = 4 };
             if (Ending.Count == 0 || !Ending.TryGetValue(box.name ?? "", out var list)) return;
             var path = Hooks.PathOf(box);
             foreach (var r in list)
@@ -596,13 +618,14 @@ namespace BeastSagaEN
         // The game writes a text size again whenever a button is pressed, chosen or under the mouse (a tab that is
         // chosen has 42 px, the others 32), and once more when a placed button gets its own title size. While its
         // box shrank to fit, none of that showed. A box with a fixed size from a rule keeps that size.
-        sealed class Held { public string Id; public int Size; }
+        sealed class Held { public string Id; public int Size; public GTextField Box; }
         static readonly Dictionary<IntPtr, Held> Holding = new Dictionary<IntPtr, Held>();
 
         static void Hold(GTextField box, int size)
         {
             if (box.autoSize == AutoSizeType.Shrink) { Holding.Remove(box.Pointer); return; }      // SizeMatch writes those
-            Holding[box.Pointer] = new Held { Id = box.id, Size = size };
+            Holding[box.Pointer] = new Held { Id = box.id, Size = size, Box = box };
+            DropDead(Holding, x => x.Box, ref _holdingMost);
         }
 
         /// <summary>Called before a text format is written to a box: a held size stays.</summary>
@@ -684,7 +707,8 @@ namespace BeastSagaEN
             if (r.follower != null || r.baseline != null || r.baselineAt.HasValue || r.listFit.HasValue || r.arrange != null)
             {
                 Trails[box.Pointer] = new Trail { Box = box, R = r, Left = 4 };
-                Trailed[box.Pointer] = r;
+                Trailed[box.Pointer] = new KeyValuePair<GTextField, Rule>(box, r);
+                DropDead(Trailed, x => x.Key, ref _trailedMost);
             }
             if (r.endBefore != null && r.endBefore.Length > 0)
             {

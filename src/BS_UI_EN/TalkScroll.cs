@@ -68,7 +68,8 @@ namespace BeastSagaEN
             if (s == null) return;
             int typed = s.IndexOf(Hidden, StringComparison.OrdinalIgnoreCase);
             float viewH = _view.rect.height, contentH = content.rect.height, itemH = item.rect.height;
-            Last = "text " + s.Length + " letters, written " + typed + ", item " + itemH.ToString("0") + " px, list " + contentH.ToString("0") + " px, box " + viewH.ToString("0") + " px";
+            bool dev = Plugin.DevCommandsOn.Value;            // the line for the dev command "talk": not built for play
+            if (dev) Last = "text " + s.Length + " letters, written " + typed + ", item " + itemH.ToString("0") + " px, list " + contentH.ToString("0") + " px, box " + viewH.ToString("0") + " px";
             if (typed < 0) return;                                  // complete: the reader scrolls
             if (itemH <= viewH + 1f || contentH <= viewH + 1f) return;
 
@@ -90,7 +91,7 @@ namespace BeastSagaEN
             if (want < 0f) want = 0f;
             if (want > room) want = room;
             _rect.verticalNormalizedPosition = 1f - want / room;
-            Last += ", row " + (row + 1) + " of " + rows + ", moved to " + want.ToString("0") + " of " + room.ToString("0");
+            if (dev) Last += ", row " + (row + 1) + " of " + rows + ", moved to " + want.ToString("0") + " of " + room.ToString("0");
             Followed++;
         }
     }

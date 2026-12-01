@@ -27,7 +27,9 @@ namespace BeastSagaEN
 
         public static void Tick()
         {
-            if (_failed || !Plugin.LogOverflow.Value || ++_frame % 120 != 0) return;
+            // A walk over every text of every panel, hidden ones too, every two seconds: a check for making the mod,
+            // not for play (it ran for every player before 0.1.4 and cost a hitch each time). Only with Dev.Commands on.
+            if (_failed || !Plugin.LogOverflow.Value || !Plugin.DevCommandsOn.Value || ++_frame % 120 != 0) return;
             try { Scan(); }
             catch (Exception e) { _failed = true; Plugin.L.LogWarning("overflow log switched off: " + e.Message); }
         }
