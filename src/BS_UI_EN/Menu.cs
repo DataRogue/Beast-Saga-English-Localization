@@ -24,6 +24,7 @@ namespace BeastSagaEN
 
         sealed class Row_
         {
+            public string Heading;           // the first row of a section carries the section's title
             public string Label, Note; public ConfigEntry<bool> Entry; public Action<bool> Apply; public GButton Box;
             // a row with a choice of several: one box per value, only one of them ticked
             public ConfigEntry<string> Choice; public string[] Values, Names; public Action<int> ApplyChoice; public GButton[] Boxes;
@@ -59,16 +60,17 @@ namespace BeastSagaEN
             TravelMarkers = c.Bind("Menu", "TravelMarkers", false, "An icon over the head of everyone who can take you to other cities (relay stations, ferries), and on the local map.");
             EnglishPictures = c.Bind("Menu", "EnglishPictures", true, "Pictures with Chinese painted in (map signs, plaques, the logo) are swapped for English ones. Read when the game starts.");
             Rows.Clear();
-            Rows.Add(new Row_ { Label = "Badge icons", Note = "Off: the first three letters of the name", Entry = BadgeIcons, Apply = v => Badge.Show = v });
+            // Two sections: what belongs to the translation, then the helps for play (quality of life).
+            Rows.Add(new Row_ { Heading = "Translation", Label = "Badge icons", Note = "Off: the first three letters of the name", Entry = BadgeIcons, Apply = v => Badge.Show = v });
             Rows.Add(new Row_ { Label = "Badge names on hover", Note = "The full name while the mouse is on a badge", Entry = HoverNames, Apply = v => Tip.Hover = v });
             Rows.Add(new Row_ { Label = "Film subtitles", Note = "English lines under the opening film", Entry = FilmSubtitles, Apply = v => FilmSubs.On = v });
-            Rows.Add(new Row_ { Label = "Entrance arrows", Note = "Inspect Mode: while the highlight key (Alt) is held", Choice = EntranceArrows,
+            Rows.Add(new Row_ { Label = "English signs and pictures *", Note = "Map signs, plaques and the logo", Entry = EnglishPictures, Apply = null });
+            Rows.Add(new Row_ { Label = "Log untranslated text", Note = "Chinese that still shows is listed in logs/untranslated.tsv", Entry = Plugin.LogUntranslated, Apply = null });
+            Rows.Add(new Row_ { Heading = "Quality of Life", Label = "Entrance arrows", Note = "Inspect Mode: while the highlight key (Alt) is held", Choice = EntranceArrows,
                 Values = ArrowModes, Names = new[] { "Off", "Inspect Mode", "Always On" }, ApplyChoice = i => Doors.Mode = i });
             Rows.Add(new Row_ { Label = "Travel markers", Note = "An icon over relay station keepers, also on the local map", Entry = TravelMarkers, Apply = v => Relay.On = v });
             Rows.Add(new Row_ { Label = "Shop filter by kind", Note = "A Kind box under the tabs on both sides of a shop", Entry = ShopKinds, Apply = v => { Shop.KindOn = v; Shop.Apply(); } });
             Rows.Add(new Row_ { Label = "Shop Buy All button", Note = "Puts everything listed into the trade; Trade pays", Entry = ShopBuyAll, Apply = v => { Shop.BuyAllOn = v; Shop.Apply(); } });
-            Rows.Add(new Row_ { Label = "English signs and pictures *", Note = "Map signs, plaques and the logo", Entry = EnglishPictures, Apply = null });
-            Rows.Add(new Row_ { Label = "Log untranslated text", Note = "Chinese that still shows is listed in logs/untranslated.tsv", Entry = Plugin.LogUntranslated, Apply = null });
             foreach (var r in Rows) { if (r.Choice != null) r.ApplyChoice?.Invoke(r.Index); else r.Apply?.Invoke(r.Entry.Value); }
         }
 
@@ -172,11 +174,26 @@ namespace BeastSagaEN
 
             var page = new GComponent();
             page.name = "bs_page";
-            page.SetXY(760f, 317f);
-            const float RowStep = 62f, BoxX = 420f, NoteX = 482f;
+            page.SetXY(760f, 262f);                  // higher than the game's pages: two section titles and nine rows
+            const float RowStep = 54f, BoxX = 420f, NoteX = 482f, HeadStep = 56f, SectionGap = 18f;
+            var gold = new Color(0.93f, 0.78f, 0.42f, 1f);
             float y = 0f;
             foreach (var r in Rows)
             {
+                if (r.Heading != null)
+                {
+                    // a section title in gold with a thin line under it, across the page
+                    if (y > 0f) y += SectionGap;
+                    var head = Text(r.Heading, 30, gold);
+                    head.SetXY(0f, y);
+                    page.AddChild(head);
+                    var rule = new GGraph();
+                    rule.DrawRect(940f, 1f, 0, grey, new Color(grey.r, grey.g, grey.b, 0.6f));
+                    rule.SetXY(0f, y + 42f);
+                    rule.touchable = false;
+                    page.AddChild(rule);
+                    y += HeadStep;
+                }
                 var name = Text(r.Label, 28, white);
                 name.SetXY(0f, y);
                 page.AddChild(name);
@@ -199,9 +216,9 @@ namespace BeastSagaEN
                         x = word.x + word.width + 40f;
                     }
                     var under = Text(r.Note, 20, grey);
-                    under.SetXY(BoxX, y + 50f);
+                    under.SetXY(BoxX, y + 46f);
                     page.AddChild(under);
-                    y += RowStep + 26f;
+                    y += RowStep + 24f;
                     continue;
                 }
                 var box = UIPackage.CreateObjectFromURL(check.resourceURL)?.TryCast<GButton>();

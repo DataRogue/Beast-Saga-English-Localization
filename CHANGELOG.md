@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The English Mod settings page has two sections, each with a gold title: **Translation** (badge icons, badge names on hover, film subtitles, English signs and pictures, log untranslated text) and **Quality of Life** (entrance arrows, travel markers, shop filter by kind, shop Buy All button). Rows are a little closer (54 px) and the page starts higher (y 262) so both fit above Back. Options and config keys are unchanged (`Menu.cs`, `Row_.Heading`).
+
 ## 0.1.6 (test build, 2026-12-01)
 
 The quality-of-life options and the fix for the spikes after a map change. The options were built on branches
