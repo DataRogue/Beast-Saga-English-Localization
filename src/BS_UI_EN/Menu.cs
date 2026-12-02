@@ -18,7 +18,7 @@ namespace BeastSagaEN
     /// </summary>
     internal static class Menu
     {
-        internal static ConfigEntry<bool> BadgeIcons, HoverNames, FilmSubtitles, EnglishPictures, ShopKinds, ShopBuyAll, TravelMarkers;
+        internal static ConfigEntry<bool> BadgeIcons, HoverNames, FilmSubtitles, EnglishPictures, ShopKinds, ShopBuyAll, TravelMarkers, CrushButton, LifeLevelNotice;
         internal static ConfigEntry<string> EntranceArrows;
         static readonly string[] ArrowModes = { "Off", "Inspect", "Always" };
 
@@ -44,7 +44,7 @@ namespace BeastSagaEN
         internal static int Built { get; private set; }
         internal static string State => _host == null ? (_failed ? "failed, see the log" : "not built yet (open Settings once)") :
             $"built {Built}x, tab {(_tab != null && !_tab.isDisposed ? (_tab.selected ? "chosen" : "not chosen") : "gone")}, page {(_open ? "open" : "closed")}; " +
-            $"icons {BadgeIcons.Value}, hover {HoverNames.Value}, film {FilmSubtitles.Value}, arrows {EntranceArrows.Value}, shop kinds {ShopKinds.Value}, buy all {ShopBuyAll.Value}, travel {TravelMarkers.Value}, pictures {EnglishPictures.Value}, log {Plugin.LogUntranslated.Value}";
+            $"icons {BadgeIcons.Value}, hover {HoverNames.Value}, film {FilmSubtitles.Value}, arrows {EntranceArrows.Value}, shop kinds {ShopKinds.Value}, buy all {ShopBuyAll.Value}, travel {TravelMarkers.Value}, crush button {CrushButton.Value}, life skill notice {LifeLevelNotice.Value}, pictures {EnglishPictures.Value}, log {Plugin.LogUntranslated.Value}";
 
         /// <summary>The options exist from the start, so every feature can read its own before it begins.</summary>
         internal static void Bind(ConfigFile c)
@@ -58,6 +58,8 @@ namespace BeastSagaEN
             ShopKinds = c.Bind("Menu", "ShopKindFilter", false, "A Kind box under the tabs on both sides of a shop: show only one kind of thing (Fist Technique, Tools, Swords).");
             ShopBuyAll = c.Bind("Menu", "ShopBuyAll", false, "A Buy All button in shops: puts everything the shop lists right now into the trade; the game's Trade button pays.");
             TravelMarkers = c.Bind("Menu", "TravelMarkers", false, "An icon over the head of everyone who can take you to other cities (relay stations, ferries), and on the local map.");
+            CrushButton = c.Bind("Menu", "CrushingVictoryButton", false, "A round fist button in the main screen, left of the round button under the clock: turns the game's own Crushing Victory (Settings, Difficulty) on and off.");
+            LifeLevelNotice = c.Bind("Menu", "LifeSkillLevelNotice", false, "A line in the game's notices when a life skill (Fishing, Cooking, Lockpicking, ...) goes up a level.");
             EnglishPictures = c.Bind("Menu", "EnglishPictures", true, "Pictures with Chinese painted in (map signs, plaques, the logo) are swapped for English ones. Read when the game starts.");
             Rows.Clear();
             // Two sections: what belongs to the translation, then the helps for play (quality of life).
@@ -71,6 +73,8 @@ namespace BeastSagaEN
             Rows.Add(new Row_ { Label = "Travel markers", Note = "An icon over relay station keepers, also on the local map", Entry = TravelMarkers, Apply = v => Relay.On = v });
             Rows.Add(new Row_ { Label = "Shop filter by kind", Note = "A Kind box under the tabs on both sides of a shop", Entry = ShopKinds, Apply = v => { Shop.KindOn = v; Shop.Apply(); } });
             Rows.Add(new Row_ { Label = "Shop Buy All button", Note = "Puts everything listed into the trade; Trade pays", Entry = ShopBuyAll, Apply = v => { Shop.BuyAllOn = v; Shop.Apply(); } });
+            Rows.Add(new Row_ { Label = "Crushing Victory button", Note = "A fist under the clock turns the Difficulty option on and off", Entry = CrushButton, Apply = v => Crush.On = v });
+            Rows.Add(new Row_ { Label = "Life skill level-up notice", Note = "A notice when Fishing, Cooking and the others level up", Entry = LifeLevelNotice, Apply = v => LifeLevel.On = v });
             foreach (var r in Rows) { if (r.Choice != null) r.ApplyChoice?.Invoke(r.Index); else r.Apply?.Invoke(r.Entry.Value); }
         }
 

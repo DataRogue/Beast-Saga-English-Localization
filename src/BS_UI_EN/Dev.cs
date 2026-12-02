@@ -298,6 +298,8 @@ namespace BeastSagaEN
                 case "buyall": Shop.BuyAll(); Say(Shop.Last); return;
                 case "doors": Say(Doors.Dump(arg.Trim())); return;
                 case "relay": Say(Relay.Dump(arg.Trim())); return;
+                case "crush": if (arg.Trim() == "click") Crush.Toggle(); Say(Crush.Dump()); return;
+                case "lifelv": Say(LifeLevel.Dev(arg)); return;
                 case "loadobj": Say(Relay.LoadObjs(arg.Trim())); return;
                 case "relaymap": Say(Relay.MapDump()); return;
                 case "relaywake": Say(Relay.Wake()); return;

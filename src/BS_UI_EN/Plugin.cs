@@ -83,6 +83,8 @@ namespace BeastSagaEN
                 Compat.Try("entrance-arrows", () => Doors.Begin(this));
                 Compat.Try("shop-tools", () => Shop.Begin(this, harmony));
                 Compat.Try("travel-markers", () => Relay.Begin(this, harmony));
+                Compat.Try("crush-button", () => Crush.Begin(this, Path.Combine(Dir, "art", "hud")));
+                Compat.Try("life-skill-notice", () => LifeLevel.Begin(this, harmony));
                 Compat.Try("mod-menu", () => Menu.Begin(this));
                 Compat.Note("files: " + Fingerprint());
                 Compat.Try("perf", () => AddComponent<PerfTick>());
