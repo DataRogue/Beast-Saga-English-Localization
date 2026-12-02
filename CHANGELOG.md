@@ -1,9 +1,12 @@
 # Changelog
 
-## Not released yet
+## 0.1.9 (test build, 2026-12-01)
+
+Two more quality-of-life options, both Off by default (Settings, English Mod), and a clock that counts 24 hours.
 
 - Life skill level-up notice (`[Menu] LifeSkillLevelNotice`, Off by default; `LifeLevel.cs`). The game notes life skill experience ("Cooking EXP +40", bottom left) but says nothing when Fishing, Cooking, Lockpicking and the others go up a level. With the option on, a line follows in the same place and wording the game uses for martial arts: "Cooking rose to level 3". Every gain goes through `PlayerDataManager.AddLifeExp`; a prefix and postfix compare the level before and after (several levels at once give one line with the new level). Dev command `lifelv` (`lifelv test [lv]`, `lifelv style 0|1|2`).
 - Crushing Victory button (`[Menu] CrushingVictoryButton`, Off by default; `Crush.cs`). A round fist button in the main screen, left of the round button under the clock, turns the game's own Crushing Victory option (Settings, Difficulty) on and off: red fist = on, grey = off, a box on hover says which. It sets `ParaManager.BattleLvWin` and saves it with `SaveOptionDiffBattleLvWin`, as the Settings page does, so both always agree and the choice is kept. Pictures `art/hud/crush_on.png`, `crush_off.png`, made by `tools/build_hud_icons.js` around Lorc's punch-blast (Game-icons.net, CC BY 3.0). Dev command `crush` (`crush click` toggles).
+- The clock in the main screen counts 24 hours: 0 on top (midnight), then 2, 4 ... 22, with 12 below (noon). With 12, 2, 4 ... every number stood on the dial twice, once for the morning and once for the evening, and nothing said which. The large clock of the pass-time screen and the text keep "Midnight", "2 AM", "2 PM" (`tools/build_art.py`, HOURS_SHORT).
 
 ## 0.1.8 (test build, 2026-12-01)
 
