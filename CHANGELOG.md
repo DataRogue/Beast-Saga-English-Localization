@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.1.6 (test build, 2026-12-01)
+
+The quality-of-life options and the fix for the spikes after a map change. The options were built on branches
+of their own and were not part of 0.1.5, so the English Mod tab of the settings did not show them. All are Off
+by default and switch on and off while the game runs (Settings, English Mod).
+
+- Entrance arrows (`[Menu] EntranceArrowMode` = Off, Inspect or Always; `Doors.cs`). A gold arrow hangs over
+  the door of every place the player can enter. The game marks each way in with a pair of triggers; the arrow
+  belongs to the outside one, bobs, fades near the player and is hidden while the player is inside a room.
+  Inspect Mode shows the arrows only while the game's own highlight key is held (Alt by default; it follows
+  the key the player has set).
+- Shop filter by kind (`[Menu] ShopKindFilter`). A "Kind" box under the tabs on each side of a shop. The
+  game's own tabs are wide groups (Manuals, Items, Equipment, Materials); the box lists the kinds under the
+  chosen tab with how many of each, and a click shows only that kind. Kinds: the kind of martial art for
+  manuals (the game's own names: Fist Technique, Qinggong, Ultimate Art...), slot for clothes (Headwear,
+  Clothing, Trousers, Accessories), the art a weapon serves (Sabers, Swords, Staves, Footwear...), the craft
+  of a blueprint or recipe, the life skill of a material, Tools / Medicine / Food / Hidden Weapons / Books
+  for items. It works after the game's tab and Search; a new shop or a finished trade starts at All, like
+  the game's tabs. The tab list ends above the box, so a long list of tabs scrolls instead of running under it.
+- Shop Buy All button (`[Menu] ShopBuyAll`). Beside the shop's side, under its list. It puts every row the
+  shop lists right now (after tab, Kind and Search) into the trade with its whole stock, as each row's own
+  "All" button would. It pays nothing: the trade shows the total and the game's Trade button and Confirm
+  pay. Rows the money cannot cover (after what the trade already costs) are left out, and a line beside the
+  button says how many ("Not enough money for 2 items"); a second press adds nothing more.
+- Dev commands `shop` (both sides, kinds, the trade's balance), `kinds` (the game's names of the kinds of
+  martial art and recipe groups), `buyall`. `tools/dev/idle.ps1` prints how long the PC has been idle and what
+  is in front, to check before driving the game.
+- Travel markers (`[Menu] TravelMarkers`; `Relay.cs`). A gold badge over everyone who can take the player to
+  three or more other places (relay station keepers, the relay ladies of the cities, ferries, the sect guides
+  of the late story) and a pin for each on the local map. The game has no flag for them: the rule reads the
+  person's conversation for answers that lead to a trip.
+- Spikes after a map change (`Art.cs`, `Pictures.cs`, `Perf.cs`). After every change of map the mod made all
+  its English pictures again and looked through every texture in one frame: frames of 20 to 58 ms, several
+  times. Pictures are made again only when they are broken, the materials of old ones are freed, and the look
+  through the textures is spread over frames at about 2 ms each: 2 to 9 ms for about a second after a change.
+  `[Logs] LogPerf` (Off) writes the mod's time per frame to `logs\perf.tsv`. Whether this was the camera
+  stutter in cut scenes that was reported is not proven.
+- Dev tools: `tools/dev/dev.ps1` sends a dev command and waits for its answer, `drive.ps1` can hold a key
+  (`hold ALT 1500`), dev commands `doors`, `relay`, `relaymap`, `perf`.
+
 ## 0.1.5 (test build, 2026-12-01)
 
 Issues 29 to 40, and the kind of problem behind each.

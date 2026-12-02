@@ -76,6 +76,9 @@ namespace BeastSagaEN
                 Compat.Try("layout-later", () => Layout.Begin(this));
                 Compat.Try("badge-tips", () => Tip.Begin(this));
                 Compat.Try("badge-icons", () => Badge.Begin(this, Path.Combine(Dir, "art", "badges")));
+                Compat.Try("entrance-arrows", () => Doors.Begin(this));
+                Compat.Try("shop-tools", () => Shop.Begin(this, harmony));
+                Compat.Try("travel-markers", () => Relay.Begin(this, harmony));
                 Compat.Try("mod-menu", () => Menu.Begin(this));
                 Compat.Note("files: " + Fingerprint());
                 Compat.End();

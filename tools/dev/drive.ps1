@@ -17,7 +17,7 @@ public class BsDrive {
 "@
 $game = Get-Process BeastSaga -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $game) { "ABORT: the game is not running"; exit 1 }
-$keys = @{ ESC = 0x1B; ENTER = 0x0D; SPACE = 0x20; TAB = 0x09; UP = 0x26; DOWN = 0x28; LEFT = 0x25; RIGHT = 0x27; SHIFT = 0x10; BACK = 0x08 }
+$keys = @{ ESC = 0x1B; ENTER = 0x0D; SPACE = 0x20; TAB = 0x09; UP = 0x26; DOWN = 0x28; LEFT = 0x25; RIGHT = 0x27; SHIFT = 0x10; BACK = 0x08; ALT = 0xA4 }
 function Vk($n) { $n = $n.ToUpper(); if ($keys.ContainsKey($n)) { return [byte]$keys[$n] }; return [byte][char]$n }
 function Front { if ([BsDrive]::Fg() -ne $game.Id) { "ABORT: another window is in front"; exit 2 } }
 function Click($x, $y) { Front; [BsDrive]::SetCursorPos($x, $y) | Out-Null; Start-Sleep -Milliseconds 80; [BsDrive]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60; [BsDrive]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero) }
