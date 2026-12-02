@@ -44,6 +44,7 @@ namespace BeastSagaEN
         {
             try
             {
+                if (what == "shanhai-rows") { Shanhai.RowsDue(box); return; }      // GitHub issue 42, see Shanhai.cs
                 if (what == "filter-drop")
                 {
                     // box: the title of a row; row, list, drop-down panel above it

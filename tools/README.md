@@ -35,7 +35,7 @@ and otherwise falls back to a scan for length-prefixed strings. `dump_dialogue.p
 | `build_code_patterns.py` | Turns the templates in the game's code that have English (`{0}升为{1}级`) into pattern rows, `workspace/text/patterns_code.tsv`. Run it again after the strings change. |
 | `export_art_sources.py`, `build_art.py` | Pictures with Chinese painted in: the first writes the game's own pictures to `base_ref/art`, the second draws the English versions into `workspace/art` (hint boxes, clock faces, tags). The plugin swaps them in while the game runs. Neither folder is in git. |
 | `fix_hours.py` | Rewrites the English of the texts that name one of the twelve old hours (子时, 辰初, 午正) as clock times ("at 7 AM", "midnight"), the owner's choice. The wording is a hand-made table inside the tool, one entry per row, found by a hash of the Chinese. Works on `workspace/text/strings*.tsv` in place, can be run again, `--check` only reports, and it names rows that still need an entry. The clock pictures in `build_art.py` show the same times. |
-| `dev/cycle.ps1` | On the Windows PC: stop the game, build the plugin, publish it, start the game through Steam. `dev/shot.ps1 <bundle or none>` does the same after setting the Latin font. `dev/game.ps1 start|stop|front` handles the game alone. |
+| `dev/cycle.ps1` | On the Windows PC: build the plugin, publish it, start the game through Steam. It refuses while the game runs ("NOT BUILT: the game is running"); `-Kill` closes a game you started yourself first, `-NoStart` leaves the game closed. `dev/shot.ps1 <bundle or none>` does the same after setting the Latin font. `dev/game.ps1 start|stop|front` handles the game alone. |
 
 Build on Windows (needs the .NET SDK, 8.0 works):
 

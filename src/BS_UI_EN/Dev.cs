@@ -279,6 +279,7 @@ namespace BeastSagaEN
                     return;
                 }
                 case "ended": Say("layout rules with endBefore changed a width " + Layout.Ended + " times"); return;
+                case "shanhai": Say("element rows and small panels arranged " + Shanhai.Done + " times; " + Shanhai.Last + "; " + Shanhai.Sizes()); return;
                 case "detail": Say("detail-panel grew a panel " + DetailPanel.Grown + " times; " + DetailPanel.Last); return;
                 case "perf": Say(Perf.Report()); return;
                 case "renew": ArtSwap.OldRenew = arg == "old"; Say("pictures made again " + (ArtSwap.OldRenew ? "all at each change (old)" : "only when broken")); return;

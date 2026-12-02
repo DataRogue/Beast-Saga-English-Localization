@@ -1,6 +1,14 @@
 # Dev loop on Windows: stop the game, build the plugin, publish it, start the game.
-#   cycle.ps1 [seconds to wait after launch] [-NoStart]
-param([int]$wait = 45, [switch]$NoStart)
+#   cycle.ps1 [seconds to wait after launch] [-NoStart] [-Kill]
+#   A running game is NOT closed any more: the script stops and says so. Someone may be playing in it (on 2026-12-01 a
+#   build closed the game the owner was in). Close it with game.ps1 stop once you know it is yours, or pass -Kill.
+param([int]$wait = 45, [switch]$NoStart, [switch]$Kill)
+$running = Get-Process -Name BeastSaga -ErrorAction SilentlyContinue
+if ($running -and -not $Kill) {
+    "NOT BUILT: the game is running (started $($running[0].StartTime.ToString('HH:mm:ss'))). It may be someone's game, so it was left alone."
+    'Check who is in it (idle time, front window, the other threads). If it is yours: game.ps1 stop, or cycle.ps1 -Kill.'
+    exit 2
+}
 $repo = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $game = Split-Path $repo -Parent
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'; $env:DOTNET_NOLOGO = '1'

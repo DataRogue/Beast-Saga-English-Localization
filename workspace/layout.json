@@ -138,7 +138,7 @@
     },
     {
       "path": "<Common/DetailKFSimpleBase> > KFN",
-      "fontSize": 18, "autoSize": "None", "singleLine": false, "y": 4, "height": 54, "valign": "middle"
+      "fontSize": 18, "autoSize": "None", "singleLine": false, "y": 4, "width": 244, "height": 54, "valign": "middle"
     },
     {
       "path": "<AmbrosiaBeetleBattle/BeetleBattlePanel> > Change0<Common/EmptyBtn3> > title",
@@ -351,6 +351,29 @@
       "path": "<Common/DescriptionTxt> > title",
       "fontSize": 22,
       "note": "The description at the foot of every detail panel (item, equipment, martial art): the game's 26 was drawn for Chinese characters and is large for Latin letters (the owner: 'Description and ability effect text is pretty massive'). 22, which is 18 in a panel beside the mouse"
+    },
+    {
+      "path": "<Common/SkillTextCopy2> > title",
+      "fontSize": 22,
+      "note": "GitHub issue 42. An art with element lines (Seal Breaker) shows its plain rows (Attack Power, Can act again ...) in rows of their own kind, which no rule knew: 26 px beside the 22 of every other line of the detail panels. Shanhai.cs makes each row as high as its text and the list as high as its rows"
+    },
+    {
+      "path": "<Common/SkillTextCopy2> > n3",
+      "fontSize": 22
+    },
+    {
+      "path": "<Common/SkillTextCopy2> > T1",
+      "fontSize": 22, "autoSize": "Shrink"
+    },
+    {
+      "path": "<Common/ShanhaiListItemText> > title",
+      "fontSize": 22, "arrange": "shanhai-rows",
+      "note": "GitHub issue 42. The lines beside the element pictures of such an art: 24 px in the game. Shanhai.cs lets them start right after the pictures that show (the game leaves room for five) and makes the row as high as its lines"
+    },
+    {
+      "path": "<Common/DetailKFSimpleBase> > Txt_3",
+      "fontSize": 18, "autoSize": "Height",
+      "note": "GitHub issue 42. Ability Bonus in the small panel a fight shows for an art: 20 px beside a name and a cooldown of 18 and rows of 22 drawn at 0.8. One size for the panel; Shanhai.cs puts its parts one under the other and makes the panel as high as what it holds"
     },
     {
       "path": "<Common/SkillText> > title",

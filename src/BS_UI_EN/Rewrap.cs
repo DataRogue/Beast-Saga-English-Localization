@@ -27,6 +27,10 @@ namespace BeastSagaEN
         sealed class Pieces_ { public GTextField Box; public readonly Dictionary<string, Piece> Of = new Dictionary<string, Piece>(StringComparer.Ordinal); }
         static readonly Dictionary<IntPtr, Pieces_> Pieces = new Dictionary<IntPtr, Pieces_>();
         const int MostPieceBoxes = 3000;
+        // The boxes whose text got line ends from here, with the text as it came: when such a box gets another
+        // width later (a row laid out anew, GitHub issue 42), the line ends are taken out and looked for again.
+        static readonly Dictionary<IntPtr, Item> Wrapped = new Dictionary<IntPtr, Item>();
+        const int MostWrapped = 1500;
         static readonly string[] Ubb = { "b", "i", "u", "color", "size", "font", "url", "img", "align", "sup", "sub", "strike" };
         const string BreakAfter = "-–—/";
         const int MostBreaks = 6;
@@ -48,10 +52,37 @@ namespace BeastSagaEN
         public static void Touch(GTextField box, string text)
         {
             if (!_on || _writing || box == null || text == null || text.Length < 8 || text.IndexOf(' ') < 0) return;
+            if (Wrapped.Count > 0) Wrapped.Remove(box.Pointer);      // a new text: the line ends of the old one are gone with it
             if (box.singleLine) return;
             var auto = box.autoSize;
             if (auto == AutoSizeType.Shrink || auto == AutoSizeType.Both) return;
             Queue[box.Pointer] = new Item { Box = box, Text = text };
+        }
+
+        /// <summary>The box has another width than when its text was set: the line ends put in for the old width
+        /// are taken out, and the text is looked at again once it is laid out.</summary>
+        public static void Again(GTextField box)
+        {
+            if (!_on || _writing || box == null) return;
+            try
+            {
+                string text = box.text;
+                if (Wrapped.TryGetValue(box.Pointer, out var w))
+                {
+                    Wrapped.Remove(box.Pointer);
+                    if (w.Box != null && w.Box.Pointer == box.Pointer && w.Text != null && Bare(w.Text) == Bare(text ?? ""))
+                    {
+                        text = w.Text;
+                        _writing = true;
+                        try { box.text = text; } finally { _writing = false; }
+                    }
+                }
+                if (text == null || text.Length < 8 || text.IndexOf(' ') < 0 || box.singleLine) return;
+                var auto = box.autoSize;
+                if (auto == AutoSizeType.Shrink || auto == AutoSizeType.Both) return;
+                Queue[box.Pointer] = new Item { Box = box, Text = text };
+            }
+            catch (Exception e) { if (Said.Add("again " + e.GetType().Name)) Plugin.L.LogWarning("word-wrap again: " + e.GetType().Name + ": " + e.Message); }
         }
 
         /// <summary>A value goes into a text the game fills piece by piece. The value is kept, and the box is
@@ -88,7 +119,9 @@ namespace BeastSagaEN
             if (Pieces.Count > MostPieceBoxes / 2) Pieces.Clear();          // mostly alive: start again rather than look each time
         }
 
-        internal static string Sizes() => "rewrap pieces " + Pieces.Count;
+        static string Bare(string s) => s.Replace("\n", "").Replace(" ", "");
+
+        internal static string Sizes() => "rewrap pieces " + Pieces.Count + " wrapped " + Wrapped.Count;
 
         internal static void Flush()
         {
@@ -111,6 +144,7 @@ namespace BeastSagaEN
             if (tf == null || !tf.wordWrap) return;
             string src = it.Text ?? box.text;
             if (src == null) return;
+            string came = src;
             for (int round = 0; round < MostBreaks; round++)
             {
                 float w = tf.textWidth;                               // builds the lines if they are stale
@@ -146,6 +180,11 @@ namespace BeastSagaEN
                 _writing = true;
                 try { box.text = src; } finally { _writing = false; }
                 Fixed++;
+                if (round == 0)
+                {
+                    if (Wrapped.Count > MostWrapped) Wrapped.Clear();
+                    Wrapped[box.Pointer] = new Item { Box = box, Text = came };
+                }
                 if (Plugin.DevCommandsOn.Value && round == 0) { if (Last.Count >= 30) Last.RemoveAt(0); Last.Add(Hooks.PathOf(box) + " | " + src.Replace("\n", " / ")); }
             }
         }

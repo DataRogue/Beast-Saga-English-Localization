@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.1.8 (test build, 2026-12-01)
+
+Issues 41 and 42, each fixed as a kind.
+
+- A line or choice that starts with a small letter (issue 41). The game cuts one sentence into several lines
+  or hands its end to a choice; the English followed the sentence and started the next line small. 84 lines
+  and choices, all in the story table. Every text shown on its own starts with a capital now, as after an
+  ellipsis. `tools/qa_text.py` has rule 5 "line starts" for it (it reads which texts are whole dialogue lines
+  or choices from the game's conversations, skips a leading stage direction, and `--apply-starts` writes the
+  capitals); the rule is part of the release gate.
+- Martial arts with element lines (issue 42; `Shanhai.cs`). An art such as Seal Breaker lists its effects in
+  two more lists than other arts: plain rows and rows with an element icon. No layout rule knew their three
+  row kinds, the lists have fixed places drawn for Chinese, and the code that grows a detail panel left such
+  panels alone. In a fight the small panel over the art bar showed two lists on top of each other in two
+  text sizes, and cut. Four places share the rows and all are arranged now: the small panel of a fight (one
+  text size, every row, as high as its content, lower edge where the game put it), the large panel of an art
+  (pinned and beside the mouse), a Shanhai Record in the item panel, and the list a fight shows to choose a
+  Seal Breaker from (a virtual list: the heights it noted for its rows are set right, so the rows stand
+  evenly). A text box that gets another width has its line ends looked for again (`Rewrap.Again`).
+- The art panel beside the mouse on the martial arts page is drawn in front of the row of equipped arts when
+  it grew (the last lines of a long description lay behind the row).
+- A pinned panel whose description does not fit even from edge to edge of the screen stays below the icons
+  at the top (they covered the two badges of its head); the description scrolls with the wheel as before.
+- `tools/dev/cycle.ps1` does not close a running game any more: it stops with "NOT BUILT: the game is
+  running" unless `-Kill` is given. A build had closed a game that was being played.
+- Dev command `shanhai` (how often element rows and small panels were arranged, the last change).
+- Not seen in the game: an art with more element rows than the choose list shows at once (it scrolls), the
+  detail panels DetailChong, DetailChongPot and DetailSuit, which the growing code does not
+  know.
+
 ## 0.1.7 (test build, 2026-12-02)
 
 - The English Mod settings page has two sections, each with a gold title: **Translation** (badge icons, badge names on hover, film subtitles, English signs and pictures, log untranslated text) and **Quality of Life** (entrance arrows, travel markers, shop filter by kind, shop Buy All button). Rows are a little closer (54 px) and the page starts higher (y 262) so both fit above Back. Options and config keys are unchanged (`Menu.cs`, `Row_.Heading`).

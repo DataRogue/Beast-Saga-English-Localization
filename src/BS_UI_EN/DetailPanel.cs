@@ -151,6 +151,7 @@ namespace BeastSagaEN
                 var p = box.parent;
                 if (p == null) return;
                 var pi = p.packageItem;
+                if (pi != null && pi.name == "DetailKFSimpleBase") { Shanhai.TipVar(p); return; }      // the small panel of a fight
                 if (pi == null || !Kinds.TryGetValue(pi.name ?? "", out var kind)) return;
                 if (!Known.TryGetValue(p.Pointer, out var st))
                 {
@@ -344,6 +345,7 @@ namespace BeastSagaEN
             {
                 st.Nudge = 0f;
                 if (!grown) return 0f;
+                Front(panel);
                 if (!Measure(st, out float top, out float k)) { st.K = k; return 0f; }
                 st.Top = top; st.K = k;
                 float bottom = top + st.Base.height * k;
@@ -363,6 +365,24 @@ namespace BeastSagaEN
                 return over / k;
             }
             catch (Exception e) { Once(e); return 0f; }
+        }
+
+        /// <summary>On the martial arts page the panel beside the mouse lies under the filter tabs and under the row
+        /// of equipped arts; the room between them holds the game's own panel, not a grown one (the last lines of
+        /// the longest description lay behind the row). A grown panel is drawn in front of both.</summary>
+        static void Front(GComponent panel)
+        {
+            try
+            {
+                if (!(panel.name ?? "").EndsWith("Roll", StringComparison.Ordinal)) return;
+                var par = panel.parent;
+                if (par == null) return;
+                var bar = par.GetChild("KFItem");
+                if (bar == null) return;
+                int a = par.GetChildIndex(panel), b = par.GetChildIndex(bar);
+                if (a >= 0 && b > a) par.SetChildIndex(panel, b);
+            }
+            catch (Exception e) { Once(e); }
         }
 
         /// <summary>The height on the screen a grown panel must end above: in a shop the row of buttons under the
@@ -495,7 +515,11 @@ namespace BeastSagaEN
                     SetSizeOf(tt, st.DescSize);
                 }
             }
-            if (!(Shown(list) && Shown(txt) && sep != null && st.Was.TryGetValue("List", out var ml)
+            // An art with element lines shows two other lists in the place of the effect list (see Shanhai.cs).
+            GObject shd = b.GetChild("ListShanhaidefault"), sh = b.GetChild("ListShanhai");
+            bool shan = st.Kind.Head != null && shd != null && sh != null && !Shown(list) && (Shown(shd) || Shown(sh))
+                && st.Was.ContainsKey("ListShanhaidefault") && st.Was.ContainsKey("ListShanhai");
+            if (!((Shown(list) || shan) && Shown(txt) && sep != null && st.Was.TryGetValue("List", out var ml)
                 && st.Was.TryGetValue("Txt", out var mt) && st.Was.TryGetValue(st.Kind.Sep, out var ms)))
             {
                 Foot_(st, panel, dy);          // another kind of panel (a recipe, a letter): only the row moves it
@@ -506,17 +530,45 @@ namespace BeastSagaEN
             // standing where the game drew room for five large rows: the rows of the list closer, no empty row
             // above the list, the line right under its last row, the description under the line, and a panel
             // that is free to (a pinned one, the one in a shop) as high as what it holds.
-            var gl = list.TryCast<GList>();
-            if (gl != null && gl.lineGap > RowGap) gl.lineGap = RowGap;
-            float need = Content(list);
             // the effect list starts right under the last head row, wherever the game drew it
             float pull = st.Kind.Head == null ? 0f : ml.y + dy - (st.Kind.HeadY + rows * HeadStep + HeadGap);
+            float need;
+            if (shan)
+            {
+                // the plain rows, then the element rows, each list as high as its rows
+                Shanhai.Changed = false;
+                float y0 = ml.y + dy - pull, y = y0;
+                var md = st.Was["ListShanhaidefault"]; var mh = st.Was["ListShanhai"];
+                if (Shown(shd))
+                {
+                    float h = Shanhai.Plain(shd);
+                    XY(shd, md.x, y); Size(shd, md.w, h + 2f);
+                    y += h + 6f;
+                }
+                if (Shown(sh))
+                {
+                    float h = Shanhai.Rows(sh);
+                    XY(sh, mh.x, y); Size(sh, mh.w, h + 2f);
+                    y += h + 2f;
+                }
+                need = y - y0;
+                if (Shanhai.Changed && st.Budget > 0 && st.Passes < 3) st.Passes = 3;      // the lines break anew in their new width: look again
+            }
+            else
+            {
+                var gl = list.TryCast<GList>();
+                if (gl != null && gl.lineGap > RowGap) gl.lineGap = RowGap;
+                need = Content(list);
+            }
             float shift = need + 4f - ml.h;                         // the list as high as its rows, fewer or more than five
             float top = mt.y + dy - pull + shift;
             float foot = panel != null && Shown(panel.GetChild("BtnPanel")) ? st.Kind.FootButtons : st.Kind.FootFree;
             float desc = tt == null ? 0f : Math.Max(tt.height, tt._textField.textHeight) + 6f;
-            XY(list, ml.x, ml.y + dy - pull);
-            Size(list, ml.w, Math.Max(1f, ml.h + shift));
+            if (!shan)
+            {
+                XY(list, ml.x, ml.y + dy - pull);
+                Size(list, ml.w, Math.Max(1f, ml.h + shift));
+            }
             XY(sep, ms.x, ms.y + dy - pull + shift);
             XY(txt, mt.x, top);
             float least = Free(st, panel) && st.Was.TryGetValue(".", out var mb0) ? -(1f - MostShrink) * mb0.h : 0f;
@@ -533,10 +585,17 @@ namespace BeastSagaEN
                     grow = Fit(st, panel, txt, mt, top, foot, Math.Min(Math.Max(least, top + desc - foot), MostGrow), Margin);
                     room = foot + grow - top;
                     desc = Shrink(tt, ref size, Math.Min(SmallestText, size), room, desc);
+                    if (desc > room + 0.5f)
+                    {
+                        // Even so it does not fit and its end is reached with the wheel: then the panel need not
+                        // lie under the row of icons, which hid the two badges of its head.
+                        grow = Fit(st, panel, txt, mt, top, foot, Math.Min(Math.Max(least, top + desc - foot), MostGrow), HeadRoom);
+                        room = foot + grow - top;
+                    }
                 }
             }
             Veil(panel, grow);
-            Last = $"list {need:0} of {ml.h:0}, description {desc:0} in {room:0} at size {size}, head rows {rows}, pulled up {pull:0}, grown by {grow:0}, top at {st.Top:0}, scale {st.K:0.00}, moved {st.Nudge:0}";
+            Last = (shan ? "element rows, " : "") + $"list {need:0} of {ml.h:0}, description {desc:0} in {room:0} at size {size}, head rows {rows}, pulled up {pull:0}, grown by {grow:0}, top at {st.Top:0}, scale {st.K:0.00}, moved {st.Nudge:0}";
         }
 
         /// <summary>May this panel be shorter than the game drew it? A pinned one (DetailItem, DetailKF) and the
@@ -633,6 +692,7 @@ namespace BeastSagaEN
         internal static void Flush()
         {
             if (!_on) return;
+            Shanhai.Flush();
             if (Veiled.Count > 0) Unveil();
             if (Due.Count == 0) return;
             for (int i = Due.Count - 1; i >= 0; i--)
