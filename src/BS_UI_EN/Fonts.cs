@@ -48,6 +48,7 @@ namespace BeastSagaEN
             catch (Exception e)
             {
                 Plugin.L.LogWarning("latin-font is off: " + e.GetType().Name + ": " + e.Message);
+                Compat.Break("latin-font", e);
                 return false;
             }
         }
@@ -129,6 +130,7 @@ namespace BeastSagaEN
             catch (Exception e)
             {
                 Plugin.L.LogWarning("the Latin font is gone and would not load again: " + e.GetType().Name + ": " + e.Message);
+                Compat.Break("latin-font", e);
                 return false;
             }
         }

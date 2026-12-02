@@ -37,16 +37,19 @@ namespace BeastSagaEN
                 postfix: new HarmonyMethod(typeof(LifeLevel).GetMethod(nameof(After), System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
         }
 
+        static readonly Feature F = Compat.Get("life-skill-notice");
+
         static void Before(PlayerDataManager __instance, LifeType lifeType, out int __state)
         {
             __state = -1;
+            if (!F.Ok) return;
             try { __state = __instance.GetLifeTypeLV(lifeType); }
-            catch (Exception e) { Warn("before", e); }
+            catch (Exception e) { Warn("before", e); Compat.Fail(F, e); }
         }
 
         static void After(PlayerDataManager __instance, LifeType lifeType, int exp, int __state)
         {
-            if (__state < 0) return;
+            if (__state < 0 || !F.Ok) return;
             try
             {
                 int now = __instance.GetLifeTypeLV(lifeType);
@@ -57,7 +60,7 @@ namespace BeastSagaEN
                 if (!On) return;
                 Show(name, now);
             }
-            catch (Exception e) { Warn("after", e); }
+            catch (Exception e) { Warn("after", e); Compat.Fail(F, e); }
         }
 
         /// <summary>The English name of a life skill, as the game's own pages show it.</summary>

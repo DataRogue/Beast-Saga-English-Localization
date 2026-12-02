@@ -26,6 +26,8 @@ namespace BeastSagaEN
         {
             public string Heading;           // the first row of a section carries the section's title
             public string Label, Note; public ConfigEntry<bool> Entry; public Action<bool> Apply; public GButton Box;
+            public string Part;              // the feature behind the row (Compat): its note turns red when that feature is down
+            public GTextField NoteBox;
             // a row with a choice of several: one box per value, only one of them ticked
             public ConfigEntry<string> Choice; public string[] Values, Names; public Action<int> ApplyChoice; public GButton[] Boxes;
             public int Index { get { int i = Array.IndexOf(Values, Choice.Value); return i < 0 ? 0 : i; } }
@@ -38,6 +40,41 @@ namespace BeastSagaEN
         static GComponent _host;        // the game's AllOptionsPanel
         static GButton _tab;
         static GComponent _page;
+        static GTextField _health;
+        static Color _grey, _white;
+        static int _shownChanges = -1;
+        static readonly Color Red = new Color(0.96f, 0.47f, 0.42f, 1f);
+        static readonly Color Green = new Color(0.55f, 0.82f, 0.55f, 1f);
+
+        /// <summary>Mark the rows whose feature is down and say on the last line which parts do not work.
+        /// Done when the page is built and again whenever a feature changes state while it is up.</summary>
+        static void Health()
+        {
+            if (_shownChanges == Compat.Changes) return;
+            _shownChanges = Compat.Changes;
+            foreach (var r in Rows)
+            {
+                if (r.NoteBox == null || r.NoteBox.isDisposed) continue;
+                var f = r.Part == null ? null : Compat.Get(r.Part);
+                bool down = f != null && f.Down;
+                string text = down ? (f.Broken ? "Not working: switched off after errors (game updated?)" : "Not working with this version of the game") : r.Note;
+                if (r.NoteBox.text != text) r.NoteBox.text = text;
+                var tf = r.NoteBox.textFormat;
+                var want = down ? Red : _grey;
+                if (tf.color != want) { tf.color = want; r.NoteBox.textFormat = tf; }
+            }
+            if (_health == null || _health.isDisposed) return;
+            var list = Compat.DownList();
+            var names = new List<string>();
+            foreach (var f in list) names.Add(Compat.Label(f.Name));
+            string line = list.Count == 0
+                ? "All " + Compat.TriedCount + " parts of the mod are working."
+                : "Not working (" + list.Count + "): " + string.Join(", ", names) + ". The rest of the mod works; the reason is in BepInEx/LogOutput.log.";
+            if (_health.text != line) _health.text = line;
+            var hf = _health.textFormat;
+            var c = list.Count == 0 ? Green : Red;
+            if (hf.color != c) { hf.color = c; _health.textFormat = hf; }
+        }
         static bool _open;
         static bool _warned;
 
@@ -63,18 +100,18 @@ namespace BeastSagaEN
             EnglishPictures = c.Bind("Menu", "EnglishPictures", true, "Pictures with Chinese painted in (map signs, plaques, the logo) are swapped for English ones. Read when the game starts.");
             Rows.Clear();
             // Two sections: what belongs to the translation, then the helps for play (quality of life).
-            Rows.Add(new Row_ { Heading = "Translation", Label = "Badge icons", Note = "Off: the first three letters of the name", Entry = BadgeIcons, Apply = v => Badge.Show = v });
-            Rows.Add(new Row_ { Label = "Badge names on hover", Note = "The full name while the mouse is on a badge", Entry = HoverNames, Apply = v => Tip.Hover = v });
-            Rows.Add(new Row_ { Label = "Film subtitles", Note = "English lines under the opening film", Entry = FilmSubtitles, Apply = v => FilmSubs.On = v });
-            Rows.Add(new Row_ { Label = "English signs and pictures *", Note = "Map signs, plaques and the logo", Entry = EnglishPictures, Apply = null });
+            Rows.Add(new Row_ { Heading = "Translation", Label = "Badge icons", Part = "badge-icons", Note = "Off: the first three letters of the name", Entry = BadgeIcons, Apply = v => Badge.Show = v });
+            Rows.Add(new Row_ { Label = "Badge names on hover", Part = "badge-tips", Note = "The full name while the mouse is on a badge", Entry = HoverNames, Apply = v => Tip.Hover = v });
+            Rows.Add(new Row_ { Label = "Film subtitles", Part = "film-subtitles", Note = "English lines under the opening film", Entry = FilmSubtitles, Apply = v => FilmSubs.On = v });
+            Rows.Add(new Row_ { Label = "English signs and pictures *", Part = "art", Note = "Map signs, plaques and the logo", Entry = EnglishPictures, Apply = null });
             Rows.Add(new Row_ { Label = "Log untranslated text", Note = "Chinese that still shows is listed in logs/untranslated.tsv", Entry = Plugin.LogUntranslated, Apply = null });
-            Rows.Add(new Row_ { Heading = "Quality of Life", Label = "Entrance arrows", Note = "Inspect Mode: while the highlight key (Alt) is held", Choice = EntranceArrows,
+            Rows.Add(new Row_ { Heading = "Quality of Life", Label = "Entrance arrows", Part = "entrance-arrows", Note = "Inspect Mode: while the highlight key (Alt) is held", Choice = EntranceArrows,
                 Values = ArrowModes, Names = new[] { "Off", "Inspect Mode", "Always On" }, ApplyChoice = i => Doors.Mode = i });
-            Rows.Add(new Row_ { Label = "Travel markers", Note = "An icon over relay station keepers, also on the local map", Entry = TravelMarkers, Apply = v => Relay.On = v });
-            Rows.Add(new Row_ { Label = "Shop filter by kind", Note = "A Kind box under the tabs on both sides of a shop", Entry = ShopKinds, Apply = v => { Shop.KindOn = v; Shop.Apply(); } });
-            Rows.Add(new Row_ { Label = "Shop Buy All button", Note = "Puts everything listed into the trade; Trade pays", Entry = ShopBuyAll, Apply = v => { Shop.BuyAllOn = v; Shop.Apply(); } });
-            Rows.Add(new Row_ { Label = "Crushing Victory button", Note = "A fist under the clock turns the Difficulty option on and off", Entry = CrushButton, Apply = v => Crush.On = v });
-            Rows.Add(new Row_ { Label = "Life skill level-up notice", Note = "A notice when Fishing, Cooking and the others level up", Entry = LifeLevelNotice, Apply = v => LifeLevel.On = v });
+            Rows.Add(new Row_ { Label = "Travel markers", Part = "travel-markers", Note = "An icon over relay station keepers, also on the local map", Entry = TravelMarkers, Apply = v => Relay.On = v });
+            Rows.Add(new Row_ { Label = "Shop filter by kind", Part = "shop-tools", Note = "A Kind box under the tabs on both sides of a shop", Entry = ShopKinds, Apply = v => { Shop.KindOn = v; Shop.Apply(); } });
+            Rows.Add(new Row_ { Label = "Shop Buy All button", Part = "shop-tools", Note = "Puts everything listed into the trade; Trade pays", Entry = ShopBuyAll, Apply = v => { Shop.BuyAllOn = v; Shop.Apply(); } });
+            Rows.Add(new Row_ { Label = "Crushing Victory button", Part = "crush-button", Note = "A fist under the clock turns the Difficulty option on and off", Entry = CrushButton, Apply = v => Crush.On = v });
+            Rows.Add(new Row_ { Label = "Life skill level-up notice", Part = "life-skill-notice", Note = "A notice when Fishing, Cooking and the others level up", Entry = LifeLevelNotice, Apply = v => LifeLevel.On = v });
             foreach (var r in Rows) { if (r.Choice != null) r.ApplyChoice?.Invoke(r.Index); else r.Apply?.Invoke(r.Entry.Value); }
         }
 
@@ -130,7 +167,7 @@ namespace BeastSagaEN
                     }
                 if (host != null) Attach(host);
             }
-            catch (Exception e) { Warn("attach", e); _failed = true; }      // no second try: half a page may be there
+            catch (Exception e) { Warn("attach", e); _failed = true; Compat.Break("mod-menu", e); }      // no second try: half a page may be there
         }
 
         static void Warn(string where, Exception e)
@@ -178,7 +215,7 @@ namespace BeastSagaEN
 
             var page = new GComponent();
             page.name = "bs_page";
-            page.SetXY(760f, 262f);                  // higher than the game's pages: two section titles and nine rows
+            page.SetXY(760f, 205f);                  // higher than the game's pages: two section titles, eleven rows and two lines under them
             const float RowStep = 54f, BoxX = 420f, NoteX = 482f, HeadStep = 56f, SectionGap = 18f;
             var gold = new Color(0.93f, 0.78f, 0.42f, 1f);
             float y = 0f;
@@ -222,6 +259,7 @@ namespace BeastSagaEN
                     var under = Text(r.Note, 20, grey);
                     under.SetXY(BoxX, y + 46f);
                     page.AddChild(under);
+                    r.NoteBox = under;
                     y += RowStep + 24f;
                     continue;
                 }
@@ -234,12 +272,27 @@ namespace BeastSagaEN
                 var note = Text(r.Note, 20, grey);
                 note.SetXY(NoteX, y + 8f);
                 page.AddChild(note);
+                r.NoteBox = note;
                 y += RowStep;
             }
             var foot = Text("* Takes effect the next time the game starts.   Beast Saga English " + Plugin.Version, 20, grey);
             foot.SetXY(0f, y + 14f);
             page.AddChild(foot);
-            page.SetSize(1000f, y + 60f);
+            // The last line: every part of the mod that does not work (switched off at start or at run time).
+            var health = new GTextField();
+            health.autoSize = AutoSizeType.Height;
+            health.singleLine = false;
+            health.SetSize(940f, 24f);
+            var hf = health.textFormat;
+            hf.size = 20; hf.color = grey; hf.font = Fonts.Alias;
+            health.textFormat = hf;
+            health.SetXY(0f, y + 42f);
+            page.AddChild(health);
+            _health = health;
+            _grey = grey; _white = white;
+            _shownChanges = -1;
+            Health();
+            page.SetSize(1000f, y + 90f);
             page.visible = false;
             host.AddChild(page);
             _page = page;
@@ -311,6 +364,7 @@ namespace BeastSagaEN
                     return;
                 }
                 if (!_open) return;
+                Health();
                 foreach (var r in Rows)
                 {
                     if (r.Boxes != null) { Choose(r); continue; }
@@ -320,17 +374,18 @@ namespace BeastSagaEN
                     Plugin.L.LogInfo($"mod menu: {r.Entry.Definition.Key} = {r.Entry.Value}");
                 }
             }
-            catch (Exception e) { Warn("frame", e); }
+            catch (Exception e) { Warn("frame", e); Compat.Fail("mod-menu", e); }
         }
     }
 
     public class MenuTick : MonoBehaviour
     {
+        static readonly Feature F = Compat.Get("mod-menu");
         public MenuTick(IntPtr ptr) : base(ptr) { }
         void Update()
         {
             long t = Perf.Start();
-            try { Menu.Flush(); } catch (Exception) { }
+            if (!F.Ok) return; try { Menu.Flush(); } catch (Exception e) { Compat.Fail(F, e); }
             Perf.Stop(Perf.Menu, t);
         }
     }

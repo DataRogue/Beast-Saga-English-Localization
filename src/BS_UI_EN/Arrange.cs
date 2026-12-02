@@ -40,8 +40,27 @@ namespace BeastSagaEN
         public static string Last = "";
         static string What = "";
 
+        // Each arrangement is a feature of its own: one that keeps failing after a game update is switched off and
+        // its panel stays as the game (and the plain layout rules) drew it.
+        static readonly Feature FDrop = Compat.Get("arrange-filter-drop"), FAttack = Compat.Get("arrange-attack-list"),
+            FCompanion = Compat.Get("arrange-companion"), FRows = Compat.Get("arrange-kungfu-rows");
+
+        static Feature FeatureOf(string what)
+        {
+            switch (what)
+            {
+                case "filter-drop": return FDrop;
+                case "attack-list": return FAttack;
+                case "companion": return FCompanion;
+                case "kungfu-rows": return FRows;
+                default: return null;
+            }
+        }
+
         public static void Run(string what, GTextField box)
         {
+            var feature = FeatureOf(what);
+            if (feature != null && !feature.Ok) return;
             try
             {
                 if (what == "shanhai-rows") { Shanhai.RowsDue(box); return; }      // GitHub issue 42, see Shanhai.cs
@@ -85,7 +104,7 @@ namespace BeastSagaEN
                 Watched[panel.Pointer] = panel;
                 KungFuRows(panel);
             }
-            catch (Exception e) { Last = what + " failed: " + e.GetType().Name + ": " + e.Message; }
+            catch (Exception e) { Last = what + " failed: " + e.GetType().Name + ": " + e.Message; if (feature != null) Compat.Fail(feature, e); }
         }
 
         // The game puts the rows back to their designed size whenever it fills the page again (the panel's
@@ -157,7 +176,7 @@ namespace BeastSagaEN
 
         internal static void Tick()
         {
-            if (Drops.Count > 0)
+            if (Drops.Count > 0 && FDrop.Ok)
             {
                 foreach (var kv in Drops)
                 {
@@ -167,12 +186,12 @@ namespace BeastSagaEN
                         if (p == null || p.isDisposed) { Gone.Add(kv.Key); continue; }
                         if (p.parent != null) FilterDrop(kv.Value);
                     }
-                    catch (Exception e) { Gone.Add(kv.Key); DropLast = "watch failed: " + e.GetType().Name + ": " + e.Message; }
+                    catch (Exception e) { Gone.Add(kv.Key); DropLast = "watch failed: " + e.GetType().Name + ": " + e.Message; Compat.Fail(FDrop, e); }
                 }
                 foreach (var g in Gone) Drops.Remove(g);
                 Gone.Clear();
             }
-            if (Attacks.Count > 0)
+            if (Attacks.Count > 0 && FAttack.Ok)
             {
                 foreach (var kv in Attacks)
                 {
@@ -182,12 +201,12 @@ namespace BeastSagaEN
                         if (p == null || p.isDisposed) { Gone.Add(kv.Key); continue; }
                         if (p.parent != null) AttackList(p);
                     }
-                    catch (Exception e) { Gone.Add(kv.Key); AttackLast = "watch failed: " + e.GetType().Name + ": " + e.Message; }
+                    catch (Exception e) { Gone.Add(kv.Key); AttackLast = "watch failed: " + e.GetType().Name + ": " + e.Message; Compat.Fail(FAttack, e); }
                 }
                 foreach (var g in Gone) Attacks.Remove(g);
                 Gone.Clear();
             }
-            if (Companions.Count > 0)
+            if (Companions.Count > 0 && FCompanion.Ok)
             {
                 foreach (var kv in Companions)
                 {
@@ -197,12 +216,12 @@ namespace BeastSagaEN
                         if (p == null || p.isDisposed) { Gone.Add(kv.Key); continue; }
                         if (p.parent != null) Companion(kv.Value);
                     }
-                    catch (Exception e) { Gone.Add(kv.Key); CompanionLast = "watch failed: " + e.GetType().Name + ": " + e.Message; }
+                    catch (Exception e) { Gone.Add(kv.Key); CompanionLast = "watch failed: " + e.GetType().Name + ": " + e.Message; Compat.Fail(FCompanion, e); }
                 }
                 foreach (var g in Gone) Companions.Remove(g);
                 Gone.Clear();
             }
-            if (Watched.Count == 0) return;
+            if (Watched.Count == 0 || !FRows.Ok) return;
             foreach (var kv in Watched)
             {
                 try
@@ -212,7 +231,7 @@ namespace BeastSagaEN
                     if (p.parent == null) continue;
                     KungFuRows(p);
                 }
-                catch (Exception e) { Gone.Add(kv.Key); Last = "watch failed: " + e.GetType().Name + ": " + e.Message; }
+                catch (Exception e) { Gone.Add(kv.Key); Last = "watch failed: " + e.GetType().Name + ": " + e.Message; Compat.Fail(FRows, e); }
             }
             if (Gone.Count == 0) return;
             foreach (var g in Gone) Watched.Remove(g);
@@ -240,6 +259,8 @@ namespace BeastSagaEN
         static readonly int[] Lines = new int[3];
         static readonly int[] Slots = new int[3];
         static readonly int[] Used = new int[3];
+        static readonly bool[] Folded = new bool[3];
+        const int FoldSize = 18;
 
         /// <summary>
         /// The three rows of slots. Each row's box is as high as its slots (GitHub issue 23: the design shows two
@@ -264,6 +285,11 @@ namespace BeastSagaEN
                 var lo = row.GetChild("List");
                 var list = lo == null ? null : lo.TryCast<GComponent>();
                 Slots[i] = list == null ? 2 : list.numChildren;
+                // GitHub issue 43: a click on a row folds it (the game's CostOpenClose): the list is hidden and the
+                // game's count ("5/5", 32 px) shows in its place. A folded row is one line high.
+                // The game hides the list through a page of the row's controller (a gear), which leaves its
+                // visible flag as it was: a box out of the display list is hidden.
+                Folded[i] = lo != null && (!lo.visible || lo.displayObject == null || lo.displayObject.parent == null);
                 Used[i] = 0;
                 // The equipped arts stand first in the list; an empty slot shows its two rings and no name.
                 for (int k = 0; list != null && k < Slots[i]; k++)
@@ -274,7 +300,7 @@ namespace BeastSagaEN
                     var no = bc == null ? null : bc.GetChild("Name");
                     if (no != null && no.visible && no.onStage && !string.IsNullOrEmpty(no.text)) Used[i] = k + 1;
                 }
-                Lines[i] = Math.Max(1, Slots[i]);
+                Lines[i] = Folded[i] ? 1 : Math.Max(1, Slots[i]);
                 want += Lines[i];
             }
             if (rows == 0) return;
@@ -316,6 +342,7 @@ namespace BeastSagaEN
                 moved += Place(row, "emptyclick2", 0f, 0f, 434f, RowH + Lift + more);
                 moved += Place(row, "emptyclick", 0f, 2f, 434f, RowH + Lift + more - 2f);
                 moved += Count(row, i);
+                moved += Fold(row, i, more);
             }
             // The trunk ends at the last connector: two lifts lower, less the 24 px the connector went up in its row,
             // and lower by what the two rows above it grew.
@@ -353,6 +380,42 @@ namespace BeastSagaEN
             }
             if (count.text != said) { count.text = said; n++; }
             n += XY(count, 128f, 9f);
+            return n;
+        }
+
+        // A folded row: the game shows its count big in the middle of the box, and the count already stands beside
+        // the plaque. In its place a grey line says how to open the row again (the click goes to the game's own
+        // emptyclick, which is shown while the row is folded).
+        static int Fold(GComponent row, int i, float more)
+        {
+            int n = 0;
+            var to = row.GetChild("title");
+            // (the game shows and hides it by its gear; our flag only takes it away while the row is folded)
+            if (to != null && to.visible == Folded[i]) { to.visible = !Folded[i]; n++; }
+            var fo = row.GetChild("bs_fold");
+            var fold = fo == null ? null : fo.TryCast<GTextField>();
+            if (fold == null)
+            {
+                if (!Folded[i]) return n;
+                fold = new GTextField();
+                fold.name = "bs_fold";
+                fold.touchable = false;
+                fold.singleLine = true;
+                fold.autoSize = AutoSizeType.None;
+                fold.align = AlignType.Center;
+                fold.verticalAlign = VertAlignType.Middle;
+                var f = fold.textFormat;
+                f.size = FoldSize;
+                f.color = new UnityEngine.Color(0.72f, 0.72f, 0.72f, 1f);
+                var tf = to == null ? null : to.TryCast<GTextField>();
+                if (tf != null) f.font = tf.textFormat.font;
+                fold.textFormat = f;
+                fold.text = "Folded: click to show";
+                row.AddChild(fold);                     // last child: no place the game counts on changes
+                n++;
+            }
+            if (fold.visible != Folded[i]) { fold.visible = Folded[i]; n++; }
+            if (Folded[i]) n += Place(row, "bs_fold", 47f, 8f + Lift, 387f, 86f + more);
             return n;
         }
 

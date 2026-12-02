@@ -142,7 +142,7 @@ namespace BeastSagaEN
                     }
                 }
             }
-            catch (Exception e) { Last = "kind: " + e.GetType().Name + ": " + e.Message; }
+            catch (Exception e) { Last = "kind: " + e.GetType().Name + ": " + e.Message; Compat.Fail("shop-tools", e); }
             var sub = f.d_subtag;
             if (!string.IsNullOrEmpty(sub)) return Child.TryGetValue(sub, out var s) ? s : (TextStore.TryTranslate(sub, out var t2) ? t2 : sub);
             return "Other";
@@ -168,8 +168,11 @@ namespace BeastSagaEN
 
         static Side SideOf(ShopUILogicResident.CShopScript s) => s.isOwn ? Own : Sell;
 
+        static readonly Feature F = Compat.Get("shop-tools");
+
         static void FilterPostfix(ShopUILogicResident.CShopScript __instance)
         {
+            if (!F.Ok) return;
             try
             {
                 var side = SideOf(__instance);
@@ -207,7 +210,7 @@ namespace BeastSagaEN
                 }
                 Refresh(side);
             }
-            catch (Exception e) { Last = "filter: " + e.GetType().Name + ": " + e.Message; }
+            catch (Exception e) { Last = "filter: " + e.GetType().Name + ": " + e.Message; Compat.Fail("shop-tools", e); }
         }
 
         static void LogicPostfix(ShopUILogicResident __instance) { _logic = __instance; }
@@ -216,6 +219,7 @@ namespace BeastSagaEN
         static void OpenPostfix(ShopUILogicResident __instance)
         {
             _logic = __instance;
+            if (!F.Ok) return;
             try
             {
                 foreach (var side in new[] { Own, Sell })
@@ -228,7 +232,7 @@ namespace BeastSagaEN
                 }
                 if (Alive(_buyNote)) _buyNote.text = "";
             }
-            catch (Exception e) { Last = "open: " + e.GetType().Name + ": " + e.Message; }
+            catch (Exception e) { Last = "open: " + e.GetType().Name + ": " + e.Message; Compat.Fail("shop-tools", e); }
         }
 
         // ---------- the controls ----------
@@ -402,7 +406,7 @@ namespace BeastSagaEN
                 _main.AddChild(pop);
                 side.Pop = pop;
             }
-            catch (Exception e) { Last = "pop: " + e.GetType().Name + ": " + e.Message; }
+            catch (Exception e) { Last = "pop: " + e.GetType().Name + ": " + e.Message; Compat.Fail("shop-tools", e); }
         }
 
         static void Pick(Side side, string kind)
@@ -419,7 +423,7 @@ namespace BeastSagaEN
                 Refresh(side);
                 Last = "kind " + (kind.Length == 0 ? "All" : kind) + (side == Own ? " (pack)" : " (shop)");
             }
-            catch (Exception e) { Last = "pick: " + e.GetType().Name + ": " + e.Message; }
+            catch (Exception e) { Last = "pick: " + e.GetType().Name + ": " + e.Message; Compat.Fail("shop-tools", e); }
         }
 
         // ---------- Buy All ----------
@@ -467,7 +471,7 @@ namespace BeastSagaEN
                 else if (left > 0) Note(left == 1 ? "Not enough money for 1 item" : "Not enough money for " + left + " items");
                 else Note("");
             }
-            catch (Exception e) { Last = "buy all: " + e.GetType().Name + ": " + e.Message; }
+            catch (Exception e) { Last = "buy all: " + e.GetType().Name + ": " + e.Message; Compat.Fail("shop-tools", e); }
             finally { _busy = false; }
         }
 
@@ -494,7 +498,7 @@ namespace BeastSagaEN
                 if (Alive(_buyNote) && _buyNote.text.Length > 0 && Time.realtimeSinceStartup > _noteUntil) _buyNote.text = "";
                 if (Alive(_buyNote) && !BuyAllOn && _buyNote.text.Length > 0) _buyNote.text = "";
             }
-            catch (Exception e) { Last = "tick: " + e.GetType().Name + ": " + e.Message; }
+            catch (Exception e) { Last = "tick: " + e.GetType().Name + ": " + e.Message; Compat.Fail("shop-tools", e); }
         }
 
         /// <summary>The mod menu changed an option: show or hide the controls, and give back the full list when the filter goes off.</summary>
@@ -508,7 +512,7 @@ namespace BeastSagaEN
                     Refresh(side);
                 }
             }
-            catch (Exception e) { Last = "apply: " + e.GetType().Name + ": " + e.Message; }
+            catch (Exception e) { Last = "apply: " + e.GetType().Name + ": " + e.Message; Compat.Fail("shop-tools", e); }
         }
 
         // ---------- dev ----------
@@ -569,10 +573,11 @@ namespace BeastSagaEN
 
     public class ShopTick : MonoBehaviour
     {
+        static readonly Feature F = Compat.Get("shop-tools");
         public ShopTick(IntPtr ptr) : base(ptr) { }
         void Update()
         {
-            try { Shop.Tick(); } catch (Exception) { }
+            if (!F.Ok) return; try { Shop.Tick(); } catch (Exception e) { Compat.Fail(F, e); }
         }
     }
 }

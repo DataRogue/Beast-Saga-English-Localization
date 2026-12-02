@@ -293,6 +293,12 @@ namespace BeastSagaEN
                 case "uishow": UiShow(arg); return;
                 case "baselines": Baselines(arg); return;
                 case "menu": Say("mod menu: " + Menu.State); return;
+                // for checking the feature switches: "break shop-tools" acts as if that feature had failed at run time
+                case "break": Compat.Break(arg.Trim(), new InvalidOperationException("switched off by the dev command break")); Say("broken: " + arg.Trim()); return;
+                case "health":
+                    foreach (var f in Compat.Features) Say($"{f.Name}: {(f.Ok ? "ok" : f.Broken ? "BROKEN" : f.Tried ? "OFF" : "not tried")}, {f.Errors} errors {f.Why}");
+                    Say("corner: " + Corner.State);
+                    return;
                 case "shop": Say(Shop.Dump()); return;
                 case "kinds": Say(Shop.Kinds()); return;
                 case "buyall": Shop.BuyAll(); Say(Shop.Last); return;

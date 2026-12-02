@@ -67,7 +67,7 @@ namespace BeastSagaEN
                 Plugin.L.LogInfo("crushing victory button: the game's Crushing Victory is now " + (v ? "on" : "off"));
                 Show();
             }
-            catch (Exception e) { Warn("click", e); }
+            catch (Exception e) { Warn("click", e); Compat.Fail("crush-button", e); }
         }
 
         static void Warn(string where, Exception e)
@@ -220,7 +220,7 @@ namespace BeastSagaEN
                     if (_hover) Show();
                 }
             }
-            catch (Exception e) { Warn("frame", e); _failed = true; Hide(); }
+            catch (Exception e) { Warn("frame", e); _failed = true; Hide(); Compat.Break("crush-button", e); }
         }
 
         internal static string Dump()
@@ -234,10 +234,11 @@ namespace BeastSagaEN
 
     public class CrushTick : MonoBehaviour
     {
+        static readonly Feature F = Compat.Get("crush-button");
         public CrushTick(IntPtr ptr) : base(ptr) { }
         void Update()
         {
-            try { Crush.Flush(); } catch (Exception) { }
+            if (!F.Ok) return; try { Crush.Flush(); } catch (Exception e) { Compat.Fail(F, e); }
         }
     }
 }

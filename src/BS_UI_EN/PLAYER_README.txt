@@ -5,7 +5,10 @@ An unofficial English text layer for Beast Saga (Steam). It shows the game's men
 martial arts in English while the game itself stays untouched: no game file is replaced.
 
 Made for game version 1.16. After a game update the mod checks each of its parts when the game starts and
-switches off the parts that no longer fit, so the worst case is some text back in Chinese, not a broken game.
+switches off the parts that no longer fit; a part that keeps failing while you play is switched off as well,
+and the rest of the mod goes on. So the worst case is some text back in Chinese, not a broken game. Settings,
+English Mod lists any part that is not working, and the version line in the bottom-right corner of the screen
+turns red and says how many.
 
 This is a fan work. It is not made or endorsed by the game's developer. You need to own the game.
 
@@ -37,7 +40,8 @@ What is not in English
 
 If you meet Chinese text anywhere else, the mod writes it to
 BepInEx\plugins\BS_UI_EN\logs\untranslated.tsv. That file, together with compat_report.txt from the same
-folder, is the most useful thing to send with a report.
+folder, is the most useful thing to send with a report, with a screenshot that shows the version line in the
+bottom-right corner.
 
 
 Settings

@@ -22,6 +22,14 @@ namespace BeastSagaEN
     {
         static Harmony _h;
 
+        // The record of each door, held here so the hooks check it without a lookup: a door that keeps failing at
+        // run time is switched off by Compat and its hook returns at once from then on.
+        static readonly Feature FStrings = Compat.Get("ui-strings-file"), FStory = Compat.Get("story-text"), FData = Compat.Get("data-text"),
+            FCode = Compat.Get("code-text"), FSimple = Compat.Get("simplified-source"), FUi = Compat.Get("ui-text"), FPrompt = Compat.Get("ui-prompt"),
+            FSearch = Compat.Get("search-english"), FUgui = Compat.Get("ugui-text"), FTmp = Compat.Get("tmp-text"), FFont = Compat.Get("latin-font"),
+            FLayout = Compat.Get("layout-rules"), FHold = Compat.Get("size-hold"), FMatch = Compat.Get("size-match"), FWrap = Compat.Get("word-wrap"),
+            FDetail = Compat.Get("detail-panel");
+
         public static void Install(Harmony h)
         {
             _h = h;
@@ -60,6 +68,7 @@ namespace BeastSagaEN
 
         static void ChangeLanguagePrefix(ref string __0)
         {
+            if (!FStrings.Ok) return;
             try
             {
                 if (string.IsNullOrEmpty(__0)) return;
@@ -81,6 +90,7 @@ namespace BeastSagaEN
         static bool StringLanguagePrefix(ref string __result, string __0) { long t = Perf.Start(); var r = StringLanguagePrefixBody(ref __result, __0); Perf.Stop(Perf.StoryText, t); return r; }
         static bool StringLanguagePrefixBody(ref string __result, string __0)
         {
+            if (!FStory.Ok) return true;
             try
             {
                 if (TextStore.TryTranslate(__0, out var en)) { __result = en; return false; }
@@ -101,6 +111,7 @@ namespace BeastSagaEN
         static bool AutoLanguagePrefix(ref string __result, string __0) { long t = Perf.Start(); var r = AutoLanguagePrefixBody(ref __result, __0); Perf.Stop(Perf.DataText, t); return r; }
         static bool AutoLanguagePrefixBody(ref string __result, string __0)
         {
+            if (!FData.Ok) return true;
             try
             {
                 if (TextStore.TryTranslate(__0, out var en)) { __result = en; return false; }
@@ -123,6 +134,7 @@ namespace BeastSagaEN
 
         static void NumberPostfix(ref string __result, int __0)
         {
+            if (!FCode.Ok) return;
             try
             {
                 if (string.IsNullOrEmpty(__result) || !TextStore.HasHan(__result)) return;
@@ -133,6 +145,7 @@ namespace BeastSagaEN
 
         static void CodeTextPostfix(ref string __result)
         {
+            if (!FCode.Ok) return;
             try
             {
                 if (string.IsNullOrEmpty(__result) || !TextStore.HasHan(__result)) return;
@@ -161,8 +174,8 @@ namespace BeastSagaEN
             _h.Patch(dset, prefix: Mine(nameof(UseLanguagePrefix)));
         }
 
-        static void LoadLanguagePostfix(ref int __result) { __result = Simplified; }
-        static void UseLanguagePrefix(ref int __0) { __0 = Simplified; }
+        static void LoadLanguagePostfix(ref int __result) { if (FSimple.Ok) __result = Simplified; }
+        static void UseLanguagePrefix(ref int __0) { if (FSimple.Ok) __0 = Simplified; }
 
         // ---- ui-text ---------------------------------------------------------
 
@@ -188,6 +201,7 @@ namespace BeastSagaEN
         static void SetFormatPrefix(GTextField __instance, TextFormat __0) { long t = Perf.Start(); SetFormatPrefixBody(__instance, __0); Perf.Stop(Perf.Format, t); }
         static void SetFormatPrefixBody(GTextField __instance, TextFormat __0)
         {
+            if (!FHold.Ok) return;
             try { Layout.KeepSize(__instance, __0); }
             catch (Exception e) { Once("size-hold", e); }
         }
@@ -195,10 +209,11 @@ namespace BeastSagaEN
         static void SetTextPrefix(GTextField __instance, ref string __0) { long t = Perf.Start(); SetTextPrefixBody(__instance, ref __0); Perf.Stop(Perf.UiText, t); }
         static void SetTextPrefixBody(GTextField __instance, ref string __0)
         {
+            if (!FUi.Ok) return;
+            string s;
             try
             {
-                if (!_flagsRead) ReadFlags();
-                var s = __0;
+                s = __0;
                 if (string.IsNullOrEmpty(s)) return;
                 string src = null;
                 if (TextStore.HasHan(s))
@@ -206,59 +221,91 @@ namespace BeastSagaEN
                     if (TextStore.TryTranslate(s, out var en)) { src = s; __0 = s = en; }
                     else Missing("ui", s, __instance);
                 }
-                // one Chinese word can need two English ones: a layout rule may name the wording for its box
-                if (_layoutOn && Layout.Reword(__instance, s, out var other)) __0 = s = other;
                 if (SeenLog.ShownOn) Shown("ui", s, src, __instance);
-                if (_fontOn) Fonts.Apply(__instance, s);
             }
-            catch (Exception e) { Once("ui-text", e); }
+            catch (Exception e) { Once("ui-text", e); return; }
+            // one Chinese word can need two English ones: a layout rule may name the wording for its box
+            if (_layoutOn)
+            {
+                try { if (Layout.Reword(__instance, s, out var other)) __0 = s = other; }
+                catch (Exception e) { Once("layout-rules", e); }
+            }
+            if (_fontOn)
+            {
+                try { Fonts.Apply(__instance, s); }
+                catch (Exception e) { Once("latin-font", e); }
+            }
         }
 
-        static bool _fontOn, _layoutOn, _flagsRead;
+        // Read live: a door switched off at run time stops being used at once.
+        static bool _fontOn => FFont.Ok;
+        static bool _layoutOn => FLayout.Ok;
 
         static void SetTextPostfix(GTextField __instance, string __0) { long t = Perf.Start(); SetTextPostfixBody(__instance, __0); Perf.Stop(Perf.UiText, t); }
         static void SetTextPostfixBody(GTextField __instance, string __0)
         {
-            try
+            // three features ride on this door: each fails on its own
+            if (_layoutOn)
             {
-                if (!_flagsRead) ReadFlags();
-                if (_layoutOn) Layout.Apply(__instance);
-                SizeMatch.Touch(__instance, __0);
-                Rewrap.Touch(__instance, __0);
+                try { Layout.Apply(__instance); }
+                catch (Exception e) { Once("layout-rules", e); }
             }
-            catch (Exception e) { Once("layout-rules", e); }
-        }
-
-        static void ReadFlags()
-        {
-            _fontOn = Compat.IsOn("latin-font");
-            _layoutOn = Compat.IsOn("layout-rules");
-            _flagsRead = true;
+            if (FMatch.Ok)
+            {
+                try { SizeMatch.Touch(__instance, __0); }
+                catch (Exception e) { Once("size-match", e); }
+            }
+            if (FWrap.Ok)
+            {
+                try { Rewrap.Touch(__instance, __0); }
+                catch (Exception e) { Once("word-wrap", e); }
+            }
         }
 
         static void SetVarPrefix(GTextField __instance, string __0, ref string __1) { long t = Perf.Start(); SetVarPrefixBody(__instance, __0, ref __1); Perf.Stop(Perf.UiVar, t); }
         static void SetVarPrefixBody(GTextField __instance, string __0, ref string __1)
         {
-            try
+            if (_layoutOn)
             {
-                if (!_flagsRead) ReadFlags();
-                if (_layoutOn) Layout.Revisit(__instance);
-                SizeMatch.Refill(__instance, __0, __1);
-                var s = __1;
-                if (string.IsNullOrEmpty(s)) { DetailPanel.Var(__instance, __0, s); return; }
-                if (TextStore.HasHan(s))
+                try { Layout.Revisit(__instance); }
+                catch (Exception e) { Once("layout-rules", e); }
+            }
+            if (FMatch.Ok)
+            {
+                try { SizeMatch.Refill(__instance, __0, __1); }
+                catch (Exception e) { Once("size-match", e); }
+            }
+            var s = __1;
+            if (FUi.Ok && !string.IsNullOrEmpty(s))
+            {
+                try
                 {
-                    if (TextStore.TryTranslate(s, out var en)) __1 = s = en;
-                    else Missing("ui-var", s, __instance);
+                    if (TextStore.HasHan(s))
+                    {
+                        if (TextStore.TryTranslate(s, out var en)) __1 = s = en;
+                        else Missing("ui-var", s, __instance);
+                    }
                 }
+                catch (Exception e) { Once("ui-var", e); }
                 // A value can need another word in one box than elsewhere, and the game may have had it
                 // translated already (AutoLanguage): the dice table's Large is Big, like its plate. A layout
                 // rule with whenText names the wording, as for a whole text.
-                if (_layoutOn && Layout.Reword(__instance, s, out var other)) __1 = other;
-                Rewrap.Var(__instance, __0, ref __1);
-                DetailPanel.Var(__instance, __0, __1);
+                if (_layoutOn)
+                {
+                    try { if (Layout.Reword(__instance, s, out var other)) __1 = other; }
+                    catch (Exception e) { Once("layout-rules", e); }
+                }
+                if (FWrap.Ok)
+                {
+                    try { Rewrap.Var(__instance, __0, ref __1); }
+                    catch (Exception e) { Once("word-wrap", e); }
+                }
             }
-            catch (Exception e) { Once("ui-var", e); }
+            if (FDetail.Ok)
+            {
+                try { DetailPanel.Var(__instance, __0, __1); }
+                catch (Exception e) { Once("detail-panel", e); }
+            }
         }
 
         // ---- search-english --------------------------------------------------
@@ -279,6 +326,7 @@ namespace BeastSagaEN
         static void SmithFilterPrefix(SmithUILogicResident __instance, out string __state)
         {
             __state = null;
+            if (!FSearch.Ok) return;
             try
             {
                 string typed = __instance._SearchTxt;
@@ -316,6 +364,7 @@ namespace BeastSagaEN
 
         static void SearchPostfix(InfoFormatUnit __instance, string __0, ref bool __result)
         {
+            if (!FSearch.Ok) return;
             try
             {
                 if (__result || __instance == null || string.IsNullOrWhiteSpace(__0) || TextStore.HasHan(__0)) return;
@@ -365,6 +414,7 @@ namespace BeastSagaEN
 
         static void PromptPrefix(InputTextField __instance, ref string __0)
         {
+            if (!FPrompt.Ok) return;
             try
             {
                 var s = __0;
@@ -387,7 +437,7 @@ namespace BeastSagaEN
         static void PromptFont(InputTextField box)
         {
             try { if (_fontOn) Fonts.Apply(box); }
-            catch (Exception e) { Once("ui-prompt font", e); }
+            catch (Exception e) { Once("latin-font", e); }
         }
 
         // ---- ugui-text / tmp-text --------------------------------------------
@@ -403,9 +453,9 @@ namespace BeastSagaEN
         static void UguiTextPrefix(UnityEngine.UI.Text __instance, ref string __0) { long t = Perf.Start(); UguiTextPrefixBody(__instance, ref __0); Perf.Stop(Perf.Ugui, t); }
         static void UguiTextPrefixBody(UnityEngine.UI.Text __instance, ref string __0)
         {
+            if (!FUgui.Ok) return;
             try
             {
-                if (!_flagsRead) ReadFlags();
                 var s = __0;
                 if (string.IsNullOrEmpty(s)) return;
                 string src = null;
@@ -423,9 +473,13 @@ namespace BeastSagaEN
                     if (s[k] == '\u3001') __0 = s = s.Substring(0, k) + ". " + s.Substring(k + 1).TrimStart();
                 }
                 if (SeenLog.ShownOn) Shown("ugui", s, src, __instance);
-                if (_fontOn) Fonts.Apply(__instance, s);
             }
-            catch (Exception e) { Once("ugui-text", e); }
+            catch (Exception e) { Once("ugui-text", e); return; }
+            if (_fontOn)
+            {
+                try { Fonts.Apply(__instance, __0); }
+                catch (Exception e) { Once("latin-font", e); }
+            }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -438,6 +492,7 @@ namespace BeastSagaEN
 
         static void TmpTextPrefix(TMPro.TMP_Text __instance, ref string __0)
         {
+            if (!FTmp.Ok) return;
             try
             {
                 var s = __0;
@@ -493,9 +548,13 @@ namespace BeastSagaEN
         }
 
         static readonly HashSet<string> Reported = new HashSet<string>();
+
+        /// <summary>An error inside a door: logged once per kind, and counted against the feature it belongs to
+        /// (repeated errors switch that feature off, see Compat).</summary>
         static void Once(string where, Exception e)
         {
             if (Reported.Add(where + e.GetType().Name)) Plugin.L.LogWarning($"{where}: {e.GetType().Name}: {e.Message}");
+            Compat.Fail(where == "ui-var" ? "ui-text" : where, e);
         }
     }
 }

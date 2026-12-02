@@ -141,11 +141,12 @@ namespace BeastSagaEN
 
     public class TipTick : MonoBehaviour
     {
+        static readonly Feature F = Compat.Get("badge-tips");
         public TipTick(IntPtr ptr) : base(ptr) { }
         void LateUpdate()
         {
             long t = Perf.Start();
-            try { Tip.Flush(); } catch (Exception) { }
+            if (!F.Ok) return; try { Tip.Flush(); } catch (Exception e) { Compat.Fail(F, e); }
             Perf.Stop(Perf.Tip, t);
         }
     }

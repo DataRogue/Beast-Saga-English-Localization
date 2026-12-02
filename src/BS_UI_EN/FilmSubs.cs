@@ -16,6 +16,7 @@ namespace BeastSagaEN
     /// </summary>
     public class FilmSubs : MonoBehaviour
     {
+        static readonly Feature F = Compat.Get("film-subtitles");
         public FilmSubs(IntPtr ptr) : base(ptr) { }
 
         readonly struct Line
@@ -73,8 +74,9 @@ namespace BeastSagaEN
 
         void Update()
         {
+            if (!F.Ok) return;
             long __t = Perf.Start();
-            try { Step(); } finally { Perf.Stop(Perf.Film, __t); }
+            try { Step(); } catch (Exception e) { Compat.Fail(F, e); } finally { Perf.Stop(Perf.Film, __t); }
         }
 
         void Step()
@@ -99,6 +101,7 @@ namespace BeastSagaEN
             catch (Exception e)
             {
                 if (!_warned) { _warned = true; Plugin.L.LogWarning("film: " + e.GetType().Name + ": " + e.Message); }
+                Compat.Fail(F, e);
                 _player = null;
             }
         }

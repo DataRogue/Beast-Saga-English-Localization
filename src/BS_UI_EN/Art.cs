@@ -18,6 +18,7 @@ namespace BeastSagaEN
     /// </summary>
     public class ArtSwap : MonoBehaviour
     {
+        static readonly Feature F = Compat.Get("art");
         public ArtSwap(IntPtr ptr) : base(ptr) { }
 
         class Fgui
@@ -65,8 +66,9 @@ namespace BeastSagaEN
 
         void Update()
         {
+            if (!F.Ok) return;
             long __t = Perf.Start();
-            try { Step(); } finally { Perf.Stop(Perf.Art, __t); }
+            try { Step(); } catch (Exception e) { Compat.Fail(F, e); } finally { Perf.Stop(Perf.Art, __t); }
         }
 
         void Step()
@@ -75,12 +77,12 @@ namespace BeastSagaEN
             {
                 long t = Perf.Start();
                 try { ScanSome(); }
-                catch (Exception e) { _pending = null; Plugin.L.LogWarning("art (textures): " + e.GetType().Name + ": " + e.Message); }
+                catch (Exception e) { _pending = null; Plugin.L.LogWarning("art (textures): " + e.GetType().Name + ": " + e.Message); Compat.Fail(F, e); }
                 finally { Perf.Stop(Perf.Extra, t); }
             }
             if (++_tick % 30 != 0) return;
             try { FguiPass(); }
-            catch (Exception e) { Plugin.L.LogWarning("art (FairyGUI): " + e.GetType().Name + ": " + e.Message); }
+            catch (Exception e) { Plugin.L.LogWarning("art (FairyGUI): " + e.GetType().Name + ": " + e.Message); Compat.Fail(F, e); }
             if (TextureFiles.Count == 0) return;
             try
             {

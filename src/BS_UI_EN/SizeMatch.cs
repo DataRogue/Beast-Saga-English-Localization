@@ -348,6 +348,7 @@ namespace BeastSagaEN
         {
             var root = e.InnerException ?? e;
             if (Said.Add(root.GetType().Name + root.Message)) Plugin.L.LogWarning("size-match: " + root.GetType().Name + ": " + root.Message);
+            Compat.Fail("size-match", e);
         }
 
         /// <summary>For the dev command "sizes": every group with more than one box, or one that was made smaller.</summary>
@@ -379,7 +380,9 @@ namespace BeastSagaEN
     public class SizeMatchTick : MonoBehaviour
     {
         public SizeMatchTick(IntPtr ptr) : base(ptr) { }
-        void Update() { long t = Perf.Start(); SizeMatch.Flush(); Perf.Stop(Perf.SizeMatch, t); }
-        void LateUpdate() { long t = Perf.Start(); SizeMatch.Flush(); Perf.Stop(Perf.SizeMatch, t); }
+        static readonly Feature F = Compat.Get("size-match");
+        void Update() { Step(); }
+        void LateUpdate() { Step(); }
+        void Step() { if (!F.Ok) return; long t = Perf.Start(); try { SizeMatch.Flush(); } catch (Exception e) { Compat.Fail(F, e); } Perf.Stop(Perf.SizeMatch, t); }
     }
 }

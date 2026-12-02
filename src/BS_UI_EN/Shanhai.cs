@@ -27,6 +27,9 @@ namespace BeastSagaEN
     /// </summary>
     internal static class Shanhai
     {
+        /// <summary>Element rows ride on the detail panels and the layout rules; they fail on their own.</summary>
+        internal static readonly Feature F = Compat.Get("element-rows");
+
         const float IconGap = 8f;         // between the last picture of an element row and its lines
         const float TipTop = 58f;         // under the name of the small panel (a rule gives the name 4 to 58)
         const float TipLeft = 10f;
@@ -225,6 +228,7 @@ namespace BeastSagaEN
         /// <summary>A line of an element row got its text (the rule "arrange": "shanhai-rows" on its title).</summary>
         internal static void RowsDue(GTextField title)
         {
+            if (!F.Ok) return;
             try
             {
                 var line = title.parent;
@@ -371,6 +375,7 @@ namespace BeastSagaEN
         {
             var root = e.InnerException ?? e;
             if (Said.Add(root.GetType().Name + root.Message)) Plugin.L.LogWarning("shanhai: " + root.GetType().Name + ": " + root.Message);
+            Compat.Fail(F, e);
         }
     }
 }

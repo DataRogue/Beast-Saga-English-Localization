@@ -159,6 +159,7 @@ namespace BeastSagaEN
             catch (Exception e)
             {
                 if (!_warned) { _warned = true; Plugin.L.LogWarning("entrance arrows: " + e.GetType().Name + ": " + e.Message); }
+                Compat.Fail("entrance-arrows", e);
             }
         }
 
@@ -265,6 +266,7 @@ namespace BeastSagaEN
             catch (Exception e)
             {
                 if (!_keysWarned) { _keysWarned = true; Plugin.L.LogWarning("entrance arrows: highlight key: " + e.Message); }
+                Compat.Fail("entrance-arrows", e);
                 _keys = null;
             }
             return false;
@@ -398,10 +400,11 @@ namespace BeastSagaEN
 
     public class DoorsTick : MonoBehaviour
     {
+        static readonly Feature F = Compat.Get("entrance-arrows");
         public DoorsTick(IntPtr ptr) : base(ptr) { }
         void Update()
         {
-            try { Doors.Tick(); } catch (Exception) { }
+            if (!F.Ok) return; try { Doors.Tick(); } catch (Exception e) { Compat.Fail(F, e); }
         }
     }
 }

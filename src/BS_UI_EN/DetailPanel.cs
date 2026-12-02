@@ -151,7 +151,7 @@ namespace BeastSagaEN
                 var p = box.parent;
                 if (p == null) return;
                 var pi = p.packageItem;
-                if (pi != null && pi.name == "DetailKFSimpleBase") { Shanhai.TipVar(p); return; }      // the small panel of a fight
+                if (pi != null && pi.name == "DetailKFSimpleBase") { if (Shanhai.F.Ok) Shanhai.TipVar(p); return; }      // the small panel of a fight
                 if (pi == null || !Kinds.TryGetValue(pi.name ?? "", out var kind)) return;
                 if (!Known.TryGetValue(p.Pointer, out var st))
                 {
@@ -517,7 +517,7 @@ namespace BeastSagaEN
             }
             // An art with element lines shows two other lists in the place of the effect list (see Shanhai.cs).
             GObject shd = b.GetChild("ListShanhaidefault"), sh = b.GetChild("ListShanhai");
-            bool shan = st.Kind.Head != null && shd != null && sh != null && !Shown(list) && (Shown(shd) || Shown(sh))
+            bool shan = Shanhai.F.Ok && st.Kind.Head != null && shd != null && sh != null && !Shown(list) && (Shown(shd) || Shown(sh))
                 && st.Was.ContainsKey("ListShanhaidefault") && st.Was.ContainsKey("ListShanhai");
             if (!((Shown(list) || shan) && Shown(txt) && sep != null && st.Was.TryGetValue("List", out var ml)
                 && st.Was.TryGetValue("Txt", out var mt) && st.Was.TryGetValue(st.Kind.Sep, out var ms)))
@@ -692,7 +692,7 @@ namespace BeastSagaEN
         internal static void Flush()
         {
             if (!_on) return;
-            Shanhai.Flush();
+            if (Shanhai.F.Ok) { try { Shanhai.Flush(); } catch (Exception e) { Compat.Fail(Shanhai.F, e); } }
             if (Veiled.Count > 0) Unveil();
             if (Due.Count == 0) return;
             for (int i = Due.Count - 1; i >= 0; i--)
@@ -732,12 +732,14 @@ namespace BeastSagaEN
         {
             var root = e.InnerException ?? e;
             if (Said.Add(root.GetType().Name + root.Message)) Plugin.L.LogWarning("detail-panel: " + root.GetType().Name + ": " + root.Message);
+            Compat.Fail("detail-panel", e);
         }
     }
 
     public class DetailPanelTick : MonoBehaviour
     {
         public DetailPanelTick(IntPtr ptr) : base(ptr) { }
-        void LateUpdate() { long t = Perf.Start(); DetailPanel.Flush(); Perf.Stop(Perf.Detail, t); }
+        static readonly Feature F = Compat.Get("detail-panel");
+        void LateUpdate() { if (!F.Ok) return; long t = Perf.Start(); try { DetailPanel.Flush(); } catch (Exception e) { Compat.Fail(F, e); } Perf.Stop(Perf.Detail, t); }
     }
 }

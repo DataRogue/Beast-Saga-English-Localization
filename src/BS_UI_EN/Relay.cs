@@ -189,6 +189,7 @@ namespace BeastSagaEN
             catch (Exception e)
             {
                 if (!_warned) { _warned = true; Plugin.L.LogWarning("travel markers: " + e.GetType().Name + ": " + e.Message); }
+                Compat.Fail("travel-markers", e);
             }
         }
 
@@ -298,7 +299,8 @@ namespace BeastSagaEN
 
         static void MapPostfix(MapUILogicResident.CMapBase __instance)
         {
-            try { if (__instance != null && __instance.isLocal) { _map = __instance; _pinsAt = 0f; } } catch (Exception) { }
+            if (!Compat.IsOn("travel-markers")) return;
+            try { if (__instance != null && __instance.isLocal) { _map = __instance; _pinsAt = 0f; } } catch (Exception e) { Compat.Fail("travel-markers", e); }
         }
 
         static float _pinsAt;
@@ -356,6 +358,7 @@ namespace BeastSagaEN
             catch (Exception e)
             {
                 if (!_mapWarned) { _mapWarned = true; Plugin.L.LogWarning("travel markers, map: " + e.GetType().Name + ": " + e.Message); }
+                Compat.Fail("travel-markers", e);
                 _map = null;
             }
         }
@@ -586,10 +589,11 @@ namespace BeastSagaEN
 
     public class RelayTick : MonoBehaviour
     {
+        static readonly Feature F = Compat.Get("travel-markers");
         public RelayTick(IntPtr ptr) : base(ptr) { }
         void Update()
         {
-            try { Relay.Tick(); } catch (Exception) { }
+            if (!F.Ok) return; try { Relay.Tick(); } catch (Exception e) { Compat.Fail(F, e); }
         }
     }
 }

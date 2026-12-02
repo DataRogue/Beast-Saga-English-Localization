@@ -31,10 +31,13 @@ namespace BeastSagaEN
             plugin.AddComponent<TalkScrollTick>();
         }
 
+        static readonly Feature F = Compat.Get("talk-scroll");
+
         internal static void Tick()
         {
+            if (!F.Ok) return;
             try { Follow(); }
-            catch (Exception e) { if (!_said) { _said = true; Plugin.L.LogWarning("talk-scroll: " + e.GetType().Name + ": " + e.Message); } }
+            catch (Exception e) { if (!_said) { _said = true; Plugin.L.LogWarning("talk-scroll: " + e.GetType().Name + ": " + e.Message); } Compat.Fail(F, e); }
         }
 
         static void Follow()

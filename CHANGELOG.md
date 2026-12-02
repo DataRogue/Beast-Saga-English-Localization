@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.10 (test build, 2026-12-02)
+
+Issue 43, every part of the mod failing on its own, and the version in the corner of the screen.
+
+- A folded slot row (issue 43). A click on a row of the martial arts page (Martial Arts, Grand Circulation, Minor Circulation) folds it: the game hides the list of arts and shows only its count. The English layout made every row as high as its slots and did not know that state, so a folded row stood tall and empty with a large "5/5" in it, which read as if the equipped arts were gone. A folded row is one line high now and says "Folded: click to show" (a click opens it again); the rows under it move up. The count beside the plaque stays. Kind: an arranged panel that ignores a state the game can switch it to. Swept: the other four arrangements (filter lists, attack list, companion page, element rows) and the detail panels; none of them has such a state. The battle buff list can fold too, but the mod does not arrange it.
+- Every feature fails on its own (`Compat.cs`). Each part of the mod (the text doors, the layout rules and each arrangement, size groups, word wrap, detail panels, the English pictures, film subtitles, badges, the mod menu and each quality-of-life option, 36 in all) has its own record. A part whose game code is missing at start stays off, as before; new: a part whose hooks or per-frame steps keep failing while the game runs (5 errors within two minutes) is switched off by itself, logs why in `BepInEx/LogOutput.log` and in `compat_report.txt`, and the rest of the mod goes on. The English Mod page marks the row of such a part in red and its last line lists every part that does not work (or says that all work). Dev commands `health` and `break <part>`.
+- A small line in the bottom-right corner of every screen: "Beast Saga English 0.1.10", so a screenshot in a bug report says which version it came from. When a part of the mod is switched off it turns red and says how many (`Corner.cs`).
+
 ## 0.1.9 (test build, 2026-12-01)
 
 Two more quality-of-life options, both Off by default (Settings, English Mod), and a clock that counts 24 hours.

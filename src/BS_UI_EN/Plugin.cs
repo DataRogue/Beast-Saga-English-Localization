@@ -21,7 +21,7 @@ namespace BeastSagaEN
     public class Plugin : BasePlugin
     {
         public const string Id = "bs.ui.en";
-        public const string Version = "0.1.9";
+        public const string Version = "0.1.10";
 
         internal static ManualLogSource L;
         internal static string Dir;          // BepInEx/plugins/BS_UI_EN
@@ -66,8 +66,9 @@ namespace BeastSagaEN
             {
                 Directory.CreateDirectory(Path.Combine(Dir, "logs"));
                 Compat.Begin(Path.Combine(Dir, "compat_report.txt"));
-                TextStore.Load(Path.Combine(Dir, "text"));
-                SeenLog.Open(Path.Combine(Dir, "logs"));
+                Compat.Try("text-tables", () => TextStore.Load(Path.Combine(Dir, "text")));
+                try { SeenLog.Open(Path.Combine(Dir, "logs")); }
+                catch (Exception e) { L.LogWarning("Logs could not open: " + e.Message); }
                 var harmony = new Harmony(Id);
                 Hooks.Install(harmony);
                 if (Menu.EnglishPictures.Value) Compat.Try("art", () => ArtSwap.Begin(this, Path.Combine(Dir, "art")));
@@ -77,7 +78,10 @@ namespace BeastSagaEN
                 Compat.Try("talk-scroll", () => TalkScroll.Begin(this));
                 Compat.Try("film-subtitles", () => FilmSubs.Begin(this));
                 Compat.Try("detail-panel", () => DetailPanel.Begin(this));
+                Compat.Child("element-rows", "detail-panel");
                 Compat.Try("layout-later", () => Layout.Begin(this));
+                // the arrangements of single panels ride on the layout rules and fail one by one
+                foreach (var a in new[] { "arrange-kungfu-rows", "arrange-companion", "arrange-attack-list", "arrange-filter-drop" }) Compat.Child(a, "layout-rules");
                 Compat.Try("badge-tips", () => Tip.Begin(this));
                 Compat.Try("badge-icons", () => Badge.Begin(this, Path.Combine(Dir, "art", "badges")));
                 Compat.Try("entrance-arrows", () => Doors.Begin(this));
@@ -86,6 +90,7 @@ namespace BeastSagaEN
                 Compat.Try("crush-button", () => Crush.Begin(this, Path.Combine(Dir, "art", "hud")));
                 Compat.Try("life-skill-notice", () => LifeLevel.Begin(this, harmony));
                 Compat.Try("mod-menu", () => Menu.Begin(this));
+                Compat.Try("version-line", () => Corner.Begin(this));
                 Compat.Note("files: " + Fingerprint());
                 Compat.Try("perf", () => AddComponent<PerfTick>());
                 Compat.End();

@@ -96,7 +96,7 @@ namespace BeastSagaEN
                 }
                 else Plugin.L.LogWarning($"badge: no picture {name}.png, the badge keeps its letters");
             }
-            catch (Exception e) { Plugin.L.LogWarning($"badge: {name} keeps its letters: {e.GetType().Name}: {e.Message}"); }
+            catch (Exception e) { Plugin.L.LogWarning($"badge: {name} keeps its letters: {e.GetType().Name}: {e.Message}"); Compat.Fail("badge-icons", e); }
             Textures[name] = t;
             return t;
         }
@@ -128,7 +128,7 @@ namespace BeastSagaEN
                 Last = name;
                 return true;
             }
-            catch (Exception e) { Plugin.L.LogWarning($"badge: {name}: {e.GetType().Name}: {e.Message}"); return false; }
+            catch (Exception e) { Plugin.L.LogWarning($"badge: {name}: {e.GetType().Name}: {e.Message}"); Compat.Fail("badge-icons", e); return false; }
         }
 
         internal static void Clear(GTextField box)
@@ -235,11 +235,12 @@ namespace BeastSagaEN
 
     public class BadgeTick : MonoBehaviour
     {
+        static readonly Feature F = Compat.Get("badge-icons");
         public BadgeTick(IntPtr ptr) : base(ptr) { }
         void LateUpdate()
         {
             long t = Perf.Start();
-            try { Badge.Flush(); } catch (Exception) { }
+            if (!F.Ok) return; try { Badge.Flush(); } catch (Exception e) { Compat.Fail(F, e); }
             Perf.Stop(Perf.Badge, t);
         }
     }

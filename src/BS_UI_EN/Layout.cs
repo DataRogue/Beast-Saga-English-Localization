@@ -723,6 +723,15 @@ namespace BeastSagaEN
     public class LayoutTick : UnityEngine.MonoBehaviour
     {
         public LayoutTick(IntPtr ptr) : base(ptr) { }
-        void LateUpdate() { long t = Perf.Start(); Layout.Flush(); Perf.Stop(Perf.Layout, t); t = Perf.Start(); Overflow.Tick(); Perf.Stop(Perf.Overflow, t); }
+        static readonly Feature F = Compat.Get("layout-later");
+        void LateUpdate()
+        {
+            long t = Perf.Start();
+            if (F.Ok) { try { Layout.Flush(); } catch (Exception e) { Compat.Fail(F, e); } }
+            Perf.Stop(Perf.Layout, t);
+            t = Perf.Start();
+            try { Overflow.Tick(); } catch (Exception) { }
+            Perf.Stop(Perf.Overflow, t);
+        }
     }
 }

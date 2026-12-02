@@ -82,7 +82,7 @@ namespace BeastSagaEN
                 if (auto == AutoSizeType.Shrink || auto == AutoSizeType.Both) return;
                 Queue[box.Pointer] = new Item { Box = box, Text = text };
             }
-            catch (Exception e) { if (Said.Add("again " + e.GetType().Name)) Plugin.L.LogWarning("word-wrap again: " + e.GetType().Name + ": " + e.Message); }
+            catch (Exception e) { if (Said.Add("again " + e.GetType().Name)) Plugin.L.LogWarning("word-wrap again: " + e.GetType().Name + ": " + e.Message); Compat.Fail("word-wrap", e); }
         }
 
         /// <summary>A value goes into a text the game fills piece by piece. The value is kept, and the box is
@@ -131,7 +131,7 @@ namespace BeastSagaEN
             foreach (var it in items)
             {
                 try { Fix(it); }
-                catch (Exception e) { if (Said.Add(e.GetType().Name)) Plugin.L.LogWarning("word-wrap: " + e.GetType().Name + ": " + e.Message); }
+                catch (Exception e) { if (Said.Add(e.GetType().Name)) Plugin.L.LogWarning("word-wrap: " + e.GetType().Name + ": " + e.Message); Compat.Fail("word-wrap", e); }
             }
         }
 
@@ -268,6 +268,7 @@ namespace BeastSagaEN
     public class RewrapTick : MonoBehaviour
     {
         public RewrapTick(IntPtr ptr) : base(ptr) { }
-        void LateUpdate() { long t = Perf.Start(); Rewrap.Flush(); Perf.Stop(Perf.Rewrap, t); }
+        static readonly Feature F = Compat.Get("word-wrap");
+        void LateUpdate() { if (!F.Ok) return; long t = Perf.Start(); try { Rewrap.Flush(); } catch (Exception e) { Compat.Fail(F, e); } Perf.Stop(Perf.Rewrap, t); }
     }
 }
