@@ -16,5 +16,7 @@ obj/
 /workspace/art/*
 # ... but not the badge icons: they are not the game's art (tools/build_badges.js, SOURCES.tsv)
 !/workspace/art/badges/
+# ... nor the HUD button pictures (tools/build_hud_icons.js)
+!/workspace/art/hud/
 # Packaged zips
 /release/dist/
