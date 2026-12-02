@@ -11,7 +11,7 @@ Output, read by the plugin (Art.cs):
 
 What is drawn:
   - 21 tutorial hint boxes (keyboard, PlayStation and Xbox variants): the box is kept, the text is new.
-  - The clock face: the twelve hours as clock times, the middle of each: 12, 2, 4 ... (the text says "7 AM", "midnight").
+  - The clock face: the twelve hours as clock times, the middle of each, counted to 24: 0, 2, 4 ... 22 (the text says "7 AM", "midnight").
   - The large clock of the "pass time" screen, same words.
   - The tags on the martial arts page: Martial Arts, Grand Circulation, Minor Circulation.
   - The two help pages (fishing, catching gu insects): the Chinese notes are taken out of the picture and
@@ -39,9 +39,11 @@ RED = (209, 33, 33, 255)
 # The twelve hours, from the one on top of the clock, clockwise, as clock times (owner's ruling of 2026-11-29,
 # see tools/fix_hours.py for the text). Each field of the dial is two hours, 子 from
 # 11 PM to 1 AM, and its label sits in the middle of the field, so the labels are the middles: midnight, 2 AM ...
-# The small dial has room for the number only; its night fields are light and its day fields dark.
+# The small dial has room for the number only. It counts 24 hours, 0 on top and 12 below (owner's choice of
+# 2026-12-01: with 12, 2, 4 ... every number stood on the dial twice, once for the morning and once for the
+# evening, and nothing said which). The text and the large clock keep "2 AM" and "2 PM", which say it themselves.
 HOURS = ["Midnight", "2 AM", "4 AM", "6 AM", "8 AM", "10 AM", "Noon", "2 PM", "4 PM", "6 PM", "8 PM", "10 PM"]
-HOURS_SHORT = ["12", "2", "4", "6", "8", "10", "12", "2", "4", "6", "8", "10"]
+HOURS_SHORT = [str(2 * k) for k in range(12)]      # 0, 2, 4 ... 22
 
 # Tutorial hint boxes. A line is a list of parts: plain text, ("r", text) for red, ("g", glyph) for a
 # controller button from the CommonPictures atlas.
