@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.7 (test build, 2026-12-02)
 
 - The English Mod settings page has two sections, each with a gold title: **Translation** (badge icons, badge names on hover, film subtitles, English signs and pictures, log untranslated text) and **Quality of Life** (entrance arrows, travel markers, shop filter by kind, shop Buy All button). Rows are a little closer (54 px) and the page starts higher (y 262) so both fit above Back. Options and config keys are unchanged (`Menu.cs`, `Row_.Heading`).
 
