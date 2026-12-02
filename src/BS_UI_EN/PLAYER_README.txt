@@ -56,6 +56,9 @@ In the game: Settings (title screen, or Esc in a game) has a tab "English Mod".
   Shop Buy All button          puts every row the shop lists right now (after tab, Kind and Search)
                                into the trade, as much as your money covers; you still pay with the
                                game's Trade button and its Confirm; off by default
+  Travel markers               a gold badge over everyone who can take you to other places (relay
+                               station keepers, ferries) and a pin for each on the local map; off by
+                               default
   English signs and pictures   map signs, plaques and other pictures in English (acts at the next start)
   Log untranslated text        keeps the untranslated.tsv log
 
