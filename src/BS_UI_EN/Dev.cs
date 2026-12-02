@@ -57,6 +57,12 @@ namespace BeastSagaEN
 
         void Update()
         {
+            long __t = Perf.Start();
+            try { Step(); } finally { Perf.Stop(Perf.Dev, __t); }
+        }
+
+        void Step()
+        {
             HoverStep();
             if (++_tick % 20 != 0) return;
             string line;
@@ -274,6 +280,8 @@ namespace BeastSagaEN
                 }
                 case "ended": Say("layout rules with endBefore changed a width " + Layout.Ended + " times"); return;
                 case "detail": Say("detail-panel grew a panel " + DetailPanel.Grown + " times; " + DetailPanel.Last); return;
+                case "perf": Say(Perf.Report()); return;
+                case "renew": ArtSwap.OldRenew = arg == "old"; Say("pictures made again " + (ArtSwap.OldRenew ? "all at each change (old)" : "only when broken")); return;
                 case "talk": Say("talk-scroll moved the box " + TalkScroll.Followed + " times; " + TalkScroll.Last); return;
                 case "comps": Comps(arg); return;
                 case "get": Get(arg); return;

@@ -73,6 +73,12 @@ namespace BeastSagaEN
 
         void Update()
         {
+            long __t = Perf.Start();
+            try { Step(); } finally { Perf.Stop(Perf.Film, __t); }
+        }
+
+        void Step()
+        {
             try
             {
                 if (!On) { if (_shown >= 0) Hide(); _player = null; return; }

@@ -88,6 +88,8 @@ namespace BeastSagaEN
             if (Pieces.Count > MostPieceBoxes / 2) Pieces.Clear();          // mostly alive: start again rather than look each time
         }
 
+        internal static string Sizes() => "rewrap pieces " + Pieces.Count;
+
         internal static void Flush()
         {
             if (Queue.Count == 0) return;
@@ -227,6 +229,6 @@ namespace BeastSagaEN
     public class RewrapTick : MonoBehaviour
     {
         public RewrapTick(IntPtr ptr) : base(ptr) { }
-        void LateUpdate() { Rewrap.Flush(); }
+        void LateUpdate() { long t = Perf.Start(); Rewrap.Flush(); Perf.Stop(Perf.Rewrap, t); }
     }
 }

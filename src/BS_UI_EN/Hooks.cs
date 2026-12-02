@@ -78,7 +78,8 @@ namespace BeastSagaEN
                 prefix: Mine(nameof(StringLanguagePrefix)));
         }
 
-        static bool StringLanguagePrefix(ref string __result, string __0)
+        static bool StringLanguagePrefix(ref string __result, string __0) { long t = Perf.Start(); var r = StringLanguagePrefixBody(ref __result, __0); Perf.Stop(Perf.StoryText, t); return r; }
+        static bool StringLanguagePrefixBody(ref string __result, string __0)
         {
             try
             {
@@ -97,7 +98,8 @@ namespace BeastSagaEN
             _h.Patch(Need(typeof(SolGameHelp), "AutoLanguage", typeof(string)), prefix: Mine(nameof(AutoLanguagePrefix)));
         }
 
-        static bool AutoLanguagePrefix(ref string __result, string __0)
+        static bool AutoLanguagePrefix(ref string __result, string __0) { long t = Perf.Start(); var r = AutoLanguagePrefixBody(ref __result, __0); Perf.Stop(Perf.DataText, t); return r; }
+        static bool AutoLanguagePrefixBody(ref string __result, string __0)
         {
             try
             {
@@ -183,13 +185,15 @@ namespace BeastSagaEN
             _h.Patch(setter, prefix: Mine(nameof(SetFormatPrefix)));
         }
 
-        static void SetFormatPrefix(GTextField __instance, TextFormat __0)
+        static void SetFormatPrefix(GTextField __instance, TextFormat __0) { long t = Perf.Start(); SetFormatPrefixBody(__instance, __0); Perf.Stop(Perf.Format, t); }
+        static void SetFormatPrefixBody(GTextField __instance, TextFormat __0)
         {
             try { Layout.KeepSize(__instance, __0); }
             catch (Exception e) { Once("size-hold", e); }
         }
 
-        static void SetTextPrefix(GTextField __instance, ref string __0)
+        static void SetTextPrefix(GTextField __instance, ref string __0) { long t = Perf.Start(); SetTextPrefixBody(__instance, ref __0); Perf.Stop(Perf.UiText, t); }
+        static void SetTextPrefixBody(GTextField __instance, ref string __0)
         {
             try
             {
@@ -212,7 +216,8 @@ namespace BeastSagaEN
 
         static bool _fontOn, _layoutOn, _flagsRead;
 
-        static void SetTextPostfix(GTextField __instance, string __0)
+        static void SetTextPostfix(GTextField __instance, string __0) { long t = Perf.Start(); SetTextPostfixBody(__instance, __0); Perf.Stop(Perf.UiText, t); }
+        static void SetTextPostfixBody(GTextField __instance, string __0)
         {
             try
             {
@@ -231,7 +236,8 @@ namespace BeastSagaEN
             _flagsRead = true;
         }
 
-        static void SetVarPrefix(GTextField __instance, string __0, ref string __1)
+        static void SetVarPrefix(GTextField __instance, string __0, ref string __1) { long t = Perf.Start(); SetVarPrefixBody(__instance, __0, ref __1); Perf.Stop(Perf.UiVar, t); }
+        static void SetVarPrefixBody(GTextField __instance, string __0, ref string __1)
         {
             try
             {
@@ -394,7 +400,8 @@ namespace BeastSagaEN
             _h.Patch(setter, prefix: Mine(nameof(UguiTextPrefix)));
         }
 
-        static void UguiTextPrefix(UnityEngine.UI.Text __instance, ref string __0)
+        static void UguiTextPrefix(UnityEngine.UI.Text __instance, ref string __0) { long t = Perf.Start(); UguiTextPrefixBody(__instance, ref __0); Perf.Stop(Perf.Ugui, t); }
+        static void UguiTextPrefixBody(UnityEngine.UI.Text __instance, ref string __0)
         {
             try
             {

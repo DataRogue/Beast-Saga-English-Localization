@@ -678,6 +678,6 @@ namespace BeastSagaEN
     public class DetailPanelTick : MonoBehaviour
     {
         public DetailPanelTick(IntPtr ptr) : base(ptr) { }
-        void LateUpdate() { DetailPanel.Flush(); }
+        void LateUpdate() { long t = Perf.Start(); DetailPanel.Flush(); Perf.Stop(Perf.Detail, t); }
     }
 }

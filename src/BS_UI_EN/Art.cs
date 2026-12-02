@@ -65,6 +65,19 @@ namespace BeastSagaEN
 
         void Update()
         {
+            long __t = Perf.Start();
+            try { Step(); } finally { Perf.Stop(Perf.Art, __t); }
+        }
+
+        void Step()
+        {
+            if (_pending != null)
+            {
+                long t = Perf.Start();
+                try { ScanSome(); }
+                catch (Exception e) { _pending = null; Plugin.L.LogWarning("art (textures): " + e.GetType().Name + ": " + e.Message); }
+                finally { Perf.Stop(Perf.Extra, t); }
+            }
             if (++_tick % 30 != 0) return;
             try { FguiPass(); }
             catch (Exception e) { Plugin.L.LogWarning("art (FairyGUI): " + e.GetType().Name + ": " + e.Message); }
@@ -81,7 +94,10 @@ namespace BeastSagaEN
                 if (bundles != _bundles || scenes != _scenes || scene != _scene)
                 {
                     // Whatever the game threw away with the change: our pictures get new wrappers (GitHub issues 17, 18).
-                    if (_scene != null) { Badge.Renew(); Renew(); }
+                    // Only pictures that really broke are made again. Making every one again at each change (as before
+                    // 0.1.6) cost 5 to 60 ms right when the game loads something, in a cutscene too, and left the old
+                    // wrappers' materials behind each time.
+                    if (_scene != null) { if (OldRenew) { Badge.Renew(); Renew(); } else { Badge.Check(); Check(); } Renews++; }
                     _bundles = bundles; _scenes = scenes; _scene = scene;
                     _scanAt = now + 0.2f; _scanAgainAt = now + 1.5f; _scanLateAt = now + 4f;
                 }
@@ -94,13 +110,40 @@ namespace BeastSagaEN
 
         static void TexturePass()
         {
+            long __t = Perf.Start();
+            try { TexturePassBody(); } finally { Perf.Stop(Perf.Extra, __t); }
+        }
+
+        // The textures of one look, worked through a few at a time: one pass over all of them (1,200 to 1,800, each
+        // name read through the interop, a picture decoded for each match) took 25 to 60 ms in one frame after every
+        // map change, and the game may load in the middle of a cutscene.
+        static Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<UnityEngine.Object> _pending;
+        static int _at;
+        const double Budget = 2.0;                 // ms of one frame
+        // Every texture whose name was read once (a name does not change): a later look skips it.
+        static readonly HashSet<int> Looked = new HashSet<int>();
+
+        static void TexturePassBody()
+        {
+            if (_pending != null) return;          // a look is still going on
             var all = Resources.FindObjectsOfTypeAll(Il2CppType.Of<Texture2D>());
-            if (all == null) return;
-            foreach (var o in all)
+            if (all == null || all.Length == 0) return;
+            _pending = all; _at = 0;
+            ScanSome();
+        }
+
+        static void ScanSome()
+        {
+            var all = _pending;
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            double tick = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            while (_at < all.Length)
             {
+                if ((System.Diagnostics.Stopwatch.GetTimestamp() - t0) * tick > Budget) return;
+                var o = all[_at++];
                 if (o == null) continue;
                 int id = o.GetInstanceID();
-                if (DoneTextures.Contains(id)) continue;
+                if (DoneTextures.Contains(id) || !Looked.Add(id)) continue;
                 var name = o.name;
                 if (string.IsNullOrEmpty(name) || !TextureFiles.TryGetValue(name, out var file)) continue;
                 DoneTextures.Add(id);
@@ -118,6 +161,23 @@ namespace BeastSagaEN
                     Plugin.L.LogInfo($"art: texture {name} is English now ({_swappedTextures} so far)");
                 }
                 catch (Exception e) { Plugin.L.LogWarning($"art: texture {name} stays as it was: {e.GetType().Name}: {e.Message}"); }
+            }
+            _pending = null;
+        }
+
+        internal static int Renews;
+        /// <summary>Dev ("renew old"): make every picture again at each change, as before, to compare.</summary>
+        internal static bool OldRenew;
+
+        /// <summary>After the game loaded or unloaded something: a swapped picture whose texture, shader or materials the
+        /// game threw away gets a new wrapper on the next pass; the others stay as they are.</summary>
+        static void Check()
+        {
+            foreach (var a in FguiItems)
+            {
+                if (a.Failed || a.Ours == null || !Pictures.Broken(a.Ours)) continue;
+                Pictures.Free(a.Ours);
+                a.Ours = null;
             }
         }
 

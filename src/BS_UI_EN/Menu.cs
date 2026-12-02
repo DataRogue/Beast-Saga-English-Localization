@@ -308,7 +308,9 @@ namespace BeastSagaEN
         public MenuTick(IntPtr ptr) : base(ptr) { }
         void Update()
         {
+            long t = Perf.Start();
             try { Menu.Flush(); } catch (Exception) { }
+            Perf.Stop(Perf.Menu, t);
         }
     }
 }

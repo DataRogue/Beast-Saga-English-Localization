@@ -152,6 +152,8 @@ namespace BeastSagaEN
             if (moved > 0) { Dropped++; DropLast = "filter-drop: " + rows + " rows, longest " + need.ToString("0") + " px, rows " + d.ListW + " -> " + rowW + ", " + moved + " changes, the last: " + What; }
         }
 
+        internal static string Sizes() => "arrange watched " + Watched.Count + " drops " + Drops.Count + " attacks " + Attacks.Count + " attackrows " + AttackRows.Count + " companions " + Companions.Count;
+
         internal static void Tick()
         {
             if (Drops.Count > 0)
