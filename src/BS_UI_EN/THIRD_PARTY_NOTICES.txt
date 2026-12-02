@@ -31,6 +31,10 @@ shape is filled with one colour. The icons, by author:
   Delapouite: bo, leg, pagoda, sound-on
   Sbed: cancel, fire
 
+The pictures in art\hud\ (the Crushing Victory button) are drawn around the icon punch-blast by Lorc from
+Game-icons.net, under the same licence. Changes made: the shape is coloured and set on a round button
+with a ring, in the look of the game's own buttons.
+
 Mod loader
 ----------
 

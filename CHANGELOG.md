@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+
+- Crushing Victory button (`[Menu] CrushingVictoryButton`, Off by default; `Crush.cs`). A round fist button in the main screen, left of the round button under the clock, turns the game's own Crushing Victory option (Settings, Difficulty) on and off: red fist = on, grey = off, a box on hover says which. It sets `ParaManager.BattleLvWin` and saves it with `SaveOptionDiffBattleLvWin`, as the Settings page does, so both always agree and the choice is kept. Pictures `art/hud/crush_on.png`, `crush_off.png`, made by `tools/build_hud_icons.js` around Lorc's punch-blast (Game-icons.net, CC BY 3.0). Dev command `crush` (`crush click` toggles).
+
 ## 0.1.8 (test build, 2026-12-01)
 
 Issues 41 and 42, each fixed as a kind.
