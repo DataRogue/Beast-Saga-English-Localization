@@ -19,6 +19,10 @@ import UnityPy
 import bs_paths as P
 
 MARK = b"CustomFieldType_"
+# A field title is short ("Entry 3 State"), but the writers sometimes pasted a whole line into one
+# ("Entry 1 我在官府旁看到一个可怜的小女孩在哭泣，..." in the quest 支线咩咩咩, 134 bytes). A limit of 128
+# dropped that quest whole, title and steps (issue 47), so the limit is far above any real title.
+TITLE_MAX = 4096
 
 
 def read_string(d, i, max_len):
@@ -35,7 +39,7 @@ def read_string(d, i, max_len):
 
 
 def read_field(d, i):
-    a = read_string(d, i, 128)
+    a = read_string(d, i, TITLE_MAX)
     if not a or not a[0].isprintable():
         return None       # blank titles exist: fields the writers added and left empty
     b = read_string(d, a[1], 4_000_000)
@@ -103,7 +107,7 @@ def parse_database(d):
     unpack = struct.unpack_from
     while i + 16 <= n:
         asset_id, count, tlen = unpack("<iii", d, i)
-        if not (0 < count <= 400 and 0 < tlen <= 128 and asset_id >= -1) or d[i + 12:i + 28] == MARK:
+        if not (0 < count <= 400 and 0 < tlen <= TITLE_MAX and asset_id >= -1) or d[i + 12:i + 28] == MARK:
             i += 4
             continue
         j = i + 8

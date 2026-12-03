@@ -869,6 +869,12 @@
       "note": "See the rule above. The whole column of tabs is also drawn 1.1 times as large; it grows to the left, up to the quest tracker One fixed size, no shrinking (2026-11-30)."
     },
     {
+      "path": "<Common/ListItemTag2> > title",
+      "x": 5, "width": 112, "fontSize": 16, "autoSize": "None", "singleLine": true, "align": "center",
+      "parent": {"x": 0, "width": 122}, "also": [ {"name": "n9", "x": 1, "width": 120} ],
+      "note": "The small kind tags that open under a tab of the storehouse and the shop (Items: Tools, Books, Spirit Bead, Letter, Hidden Weapon ...). The game made each tag as wide as its word at 20 px, and the list under the tab is 123 px wide, so Spirit Bead and Hidden Weapon were cut at both ends (GitHub issue 46). One width for every tag (the list's) and one size, 16 px, at which the longest kind, Shanhai Record (108 px), fits; the frame (n9) spans the tag. The game centres each tag in the list by the width it gave it, so the tag is also put at the list's left edge (x 0), or a long word stood half outside the list. 2026-12-03."
+    },
+    {
       "path": "<Smith/LisItemPlan> > title",
       "y": 0, "height": 44, "width": 194, "fontSize": 14, "singleLine": false, "valign": "middle", "listGap": 8,
       "note": "Recipe names such as Qiyao Palace Superior Weapon shrank to 13 px on one line; two lines fit in the row. Round 20: one name that could not break (Ten-Fragrance Sinew-Softening Powder) took its whole tab to 13 px while the other tabs stood at 15; at 14 px in a box that reaches the row's end every name fits on two lines, and a one-line name stands beside its marker. 2026-11-30: the rows stand 8 px apart (listGap), because two two-line names in a row read as one block of four lines"
