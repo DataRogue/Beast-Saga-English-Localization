@@ -15,7 +15,7 @@
       "also": [{"name": "T51", "x": 5, "y": 194, "width": 150}, {"name": "T52", "x": 160, "y": 194, "width": 150}, {"name": "T53", "x": 5, "y": 220, "width": 150}, {"name": "T54", "x": 160, "y": 220, "width": 150}, {"name": "T55", "x": 5, "y": 246, "width": 150}, {"name": "TT1", "y": 278}, {"name": "List2", "y": 307}],
       "note": "Resistance: at 22 px. The five elements stand in two columns of 150 px (were three of 90 px, where Water: 0% lost its % at 22 px); the talent row and its list move down one row."
     },
-    // Fixed sizes on every screen, 2026-11-30 (Dmitri: no auto-sizing text). These stand first: the first rule that fits a box wins.
+    // Fixed sizes on every screen, 2026-11-30 (owner: no auto-sizing text). These stand first: the first rule that fits a box wins.
     {
       "path": "<StateBag/TextValue2> > title",
       "fontSize": 22, "autoSize": "None", "singleLine": true,
@@ -689,7 +689,7 @@
       "words": { "Wu": "Wuz", "Kun": "Kun", "Bi": "Req", "Break": "Pod", "Vault": "Qio", "Hundred": "Bai", "Sovereign": "Hua", "River": "Jia" },
       "icons": { "Wu": "sect_wuzi", "Kun": "sect_kunlun", "Bi": "sect_requital", "Break": "sect_podao", "Vault": "sect_qiongkong", "Hundred": "sect_bailing", "Sovereign": "sect_huangyu", "River": "sect_jianghu" },
       "tips": { "Wu": "Wuzi Temple", "Kun": "Kunlun Divine Cult", "Bi": "Requital Manor", "Break": "Podao Heavenly Palace", "Vault": "Qiongkong Sect", "Hundred": "Bailingyu", "Sovereign": "Huangyu Valley", "River": "Jianghu" },
-      "note": "Sect badge of a martial art. The game shows the first character of the sect's name; the run had translated each character by itself (River, Break, Vault, Hundred, Sovereign, Bi). Dmitri, 2026-11-30: the first three letters of each word, and the full name on hover. So the badge is the first three letters of the sect's English name (Wuzi, Kunlun, Requital, Podao, Qiongkong, Bailing, Huangyu, Jianghu), and tips holds the name shown while the mouse is on the ring"
+      "note": "Sect badge of a martial art. The game shows the first character of the sect's name; the run had translated each character by itself (River, Break, Vault, Hundred, Sovereign, Bi). The owner, 2026-11-30: the first three letters of each word, and the full name on hover. So the badge is the first three letters of the sect's English name (Wuzi, Kunlun, Requital, Podao, Qiongkong, Bailing, Huangyu, Jianghu), and tips holds the name shown while the mouse is on the ring"
     },
     {
       "path": "<KungFu/NeiPanel> > KFS",
