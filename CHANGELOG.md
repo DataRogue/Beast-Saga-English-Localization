@@ -1,5 +1,9 @@
 # Changelog
 
+## Next (not released yet)
+
+- The Crushing Victory button stays beside the game's round button under the clock (issue 45). The mod placed it once, when the main screen was built; the game lays that screen out again afterwards (here when a save loads), and its round button moved down while the fist stayed above, on the last icon of the top row. The fist now follows the game's button every frame (dev `crush` says how often it moved). Kind: a button the mod adds, placed once beside a game button that the game moves later. Swept every place the mod adds something to a game screen (badges, travel pins, entrance arrows, the corner line, the shop's Kind boxes and Buy All, the arranged rows, the mod menu): one more of this kind, the shop's Buy All, which took the Haggle button's place when the shop had none and stayed there if the game showed Haggle later. It now moves aside the same way. The rest are placed again each time already.
+
 ## 0.1.11 (test build, 2026-12-03)
 
 The packages carry none of the game's text, and a page for players.

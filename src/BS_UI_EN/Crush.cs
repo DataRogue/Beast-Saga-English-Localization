@@ -24,6 +24,8 @@ namespace BeastSagaEN
         static string _dir;
         static GComponent _panel;      // <Main/MainCom> > MainPanel: city name, clock and the round buttons
         static GComponent _btn;
+        static GObject _anchor;        // the game's round button under the clock (Btn_5); the button follows it
+        internal static int Moves { get; private set; }
         static GLoader _pic;
         static GComponent _tip;
         static GGraph _tipBack;
@@ -141,7 +143,7 @@ namespace BeastSagaEN
             btn.opaque = true;                         // the whole square takes the click, not only the drawn pixels
             float size = anchor.width > 0f ? anchor.width : 45f;
             btn.SetSize(size, size);
-            // one step to the left of the game's round button under the clock, at the same height
+            // one step to the left of the game's round button under the clock, at the same height (Follow keeps it there)
             btn.SetXY(anchor.x - size - 6f, anchor.y);
             var pic = new GLoader { name = "bs_crush_pic", fill = FillType.ScaleFree, touchable = false };
             pic.SetSize(size, size);
@@ -150,8 +152,18 @@ namespace BeastSagaEN
             btn.onRollOver.Add((EventCallback0)(Action)(() => { _hover = true; Show(); }));
             btn.onRollOut.Add((EventCallback0)(Action)(() => { _hover = false; Show(); }));
             panel.AddChild(btn);
-            _panel = panel; _btn = btn; _pic = pic; _state = -1; _hover = false;
+            _panel = panel; _btn = btn; _pic = pic; _anchor = anchor; _state = -1; _hover = false;
             _shown = true;
+        }
+
+        /// <summary>The game moves its round button after the main screen is built (the clock and the panel are
+        /// laid out again when a save loads or the window changes size); a button placed once beside it then
+        /// lies over the row of icons above (issue 45). So the place is checked every frame.</summary>
+        static void Follow()
+        {
+            if (_anchor == null || _anchor.isDisposed || _anchor.parent == null) { _anchor = _panel.GetChild("Btn_5"); if (_anchor == null) return; }
+            float x = _anchor.x - _btn.width - 6f, y = _anchor.y;
+            if (Math.Abs(_btn.x - x) > 0.5f || Math.Abs(_btn.y - y) > 0.5f) { _btn.SetXY(x, y); Moves++; }
         }
 
         /// <summary>The box under the button while the mouse is on it.</summary>
@@ -208,6 +220,7 @@ namespace BeastSagaEN
                 if (_panel == null || _panel.isDisposed || _btn == null || _btn.isDisposed || _btn.parent == null) { _panel = null; _btn = null; Look(); return; }
                 if (!_btn.visible) { _btn.visible = true; _state = -1; }
                 _shown = true;
+                Follow();
                 if (!_btn.onStage) { if (_hover) { _hover = false; Show(); } return; }
                 bool? g = Game;
                 int want = g == true ? 1 : 0;
@@ -228,7 +241,7 @@ namespace BeastSagaEN
             bool? g = Game;
             return "crushing victory button: option " + (On ? "on" : "off") + ", game's Crushing Victory " + (g == null ? "unknown" : g.Value ? "on" : "off")
                 + ", button " + (_btn == null || _btn.isDisposed ? "not built" : (_btn.onStage ? "on screen" : "built, not on screen") + " at " + _btn.x + "," + _btn.y)
-                + ", clicks " + Clicks + (Last.Length > 0 ? " (last " + Last + ")" : "") + (_failed ? ", FAILED (see the log)" : "");
+                + (_anchor != null && !_anchor.isDisposed ? " (game's button at " + _anchor.x + "," + _anchor.y + ", moved " + Moves + " times)" : "") + ", clicks " + Clicks + (Last.Length > 0 ? " (last " + Last + ")" : "") + (_failed ? ", FAILED (see the log)" : "");
         }
     }
 

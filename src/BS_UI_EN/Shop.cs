@@ -302,9 +302,7 @@ namespace BeastSagaEN
                     _buyAll.title = "Buy All";
                     var joy = _buyAll.GetChild("JoyIcon");
                     if (joy != null) joy.visible = false;
-                    var haggle = host.GetChild("Btn2");
-                    if (haggle != null && !haggle.visible) _buyAll.SetXY(haggle.x, trade.y);
-                    else _buyAll.SetXY(1211f, trade.y);
+                    PlaceBuyAll(host);
                     _buyAll.onClick.Add((EventCallback0)(Action)BuyAll);
                     host.AddChild(_buyAll);
                     _buyNote = Text("", CaptionSize, Grey, false);
@@ -484,6 +482,24 @@ namespace BeastSagaEN
             _noteUntil = Time.realtimeSinceStartup + 6f;
         }
 
+        /// <summary>In the place of the game's Haggle button when the shop has none, else left of it, on the line of
+        /// the Trade button. The game shows or hides Haggle and moves its buttons after the screen is built, so this
+        /// runs every frame and not only once (a button placed once lay over Haggle; the kind of issue 45).</summary>
+        static void PlaceBuyAll(GComponent host)
+        {
+            var trade = host.GetChild("Btn1");
+            if (trade == null || !Alive(_buyAll)) return;
+            var haggle = host.GetChild("Btn2");
+            bool free = haggle != null && (!haggle.visible || haggle.displayObject == null || haggle.displayObject.parent == null);
+            float x = free ? haggle.x : 1211f, y = trade.y;
+            if (Math.Abs(_buyAll.x - x) > 0.5f || Math.Abs(_buyAll.y - y) > 0.5f)
+            {
+                _buyAll.SetXY(x, y);
+                if (Alive(_buyNote) && _buyNote.text.Length > 0)
+                    _buyNote.SetXY((float)Math.Round(_buyAll.x - 18f - _buyNote.width), (float)Math.Round(_buyAll.y + (_buyAll.height - _buyNote.height) / 2f));
+            }
+        }
+
         // ---------- each frame ----------
 
         internal static void Tick()
@@ -494,7 +510,7 @@ namespace BeastSagaEN
                 var host = Sell.S?.ui_Panel?.parent;
                 if (!Alive(host) || !host.onStage) return;
                 if ((KindOn || BuyAllOn) && (_main == null || !Alive(_main) || _main.Pointer != host.Pointer)) Attach();
-                if (Alive(_buyAll)) { if (_buyAll.visible != BuyAllOn) _buyAll.visible = BuyAllOn; }
+                if (Alive(_buyAll)) { if (_buyAll.visible != BuyAllOn) _buyAll.visible = BuyAllOn; if (BuyAllOn) PlaceBuyAll(host); }
                 if (Alive(_buyNote) && _buyNote.text.Length > 0 && Time.realtimeSinceStartup > _noteUntil) _buyNote.text = "";
                 if (Alive(_buyNote) && !BuyAllOn && _buyNote.text.Length > 0) _buyNote.text = "";
             }
