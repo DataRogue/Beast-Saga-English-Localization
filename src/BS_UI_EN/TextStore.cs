@@ -10,6 +10,9 @@ namespace BeastSagaEN
     /// <summary>
     /// Translations loaded from text/*.tsv beside the DLL.
     ///   strings*.tsv : Chinese source TAB English      (matched on the exact source text)
+    ///   hashed*.tsv  : the same rows as they ship, keyed on a hash of the Chinese (tools/hash_text.py):
+    ///                  the packages carry none of the game's text. Every table below is keyed on Hash(text),
+    ///                  so both kinds of file give the same tables.
     ///   ui_keys*.tsv : FairyGUI string key TAB English (matched on the game's own UI key)
     ///   patterns*.tsv: regex TAB replacement, for text the game builds at run time
     ///                  (the regex must match the whole text; $1.. are the captures as
@@ -18,11 +21,11 @@ namespace BeastSagaEN
     /// </summary>
     internal static class TextStore
     {
-        static readonly Dictionary<string, string> BySource = new Dictionary<string, string>(StringComparer.Ordinal);
+        static readonly Dictionary<ulong, string> BySource = new Dictionary<ulong, string>();
         static readonly Dictionary<string, string> ByKey = new Dictionary<string, string>(StringComparer.Ordinal);
         // Fragments: rows whose Chinese begins or ends with a space (" 施展了 ", " 对 "), by the text without it.
         // The game glues a line of its battle log from such words; cut at its spaces, the words come without them.
-        static readonly Dictionary<string, string> ByCore = new Dictionary<string, string>(StringComparer.Ordinal);
+        static readonly Dictionary<ulong, string> ByCore = new Dictionary<ulong, string>();
         public static int CoreCount => ByCore.Count;
         static readonly List<KeyValuePair<Regex, string>> Patterns = new List<KeyValuePair<Regex, string>>();
         static readonly Regex GroupToken = new Regex(@"\{\{(\d+)(/?)\}\}", RegexOptions.CultureInvariant);
@@ -31,7 +34,8 @@ namespace BeastSagaEN
 
         // Story lines mark names as [em2]...[/em2]; the game turns the marks into <color=#rrggbbaa>...</color>
         // before it asks for the text. Index those lines by the text with every mark taken out of the picture.
-        static readonly Dictionary<string, string> ByEmShape = new Dictionary<string, string>(StringComparer.Ordinal);
+        sealed class EmRow { public string Marks, En; }      // Marks: the row's [emN] marks in order, "2 /2 3 /3"
+        static readonly Dictionary<ulong, EmRow> ByEmShape = new Dictionary<ulong, EmRow>();
         static readonly Regex EmTag = new Regex(@"\[(/?)em(\d)\]", RegexOptions.CultureInvariant);
         static readonly Regex ColorTag = new Regex(@"<color=(#[0-9a-fA-F]{6,8})>|</color>", RegexOptions.CultureInvariant);
         const string Mark = "\u0001";
@@ -40,14 +44,25 @@ namespace BeastSagaEN
         // Effect texts keep a letter where the game writes a number at run time: "速度属性增加 N" is shown as
         // "速度属性增加 10", "K%" as "25%", "T 回合" as "2 回合". Index those rows by their shape, every letter slot
         // and every number taken out, and find a shown text by the same shape.
-        sealed class NumRow { public string Zh, En; }
-        static readonly Dictionary<string, List<NumRow>> ByNumShape = new Dictionary<string, List<NumRow>>(StringComparer.Ordinal);
+        sealed class NumRow { public string[] Slots; public string En; }      // Slots: the letters and numbers of the Chinese, in order
+        static readonly Dictionary<ulong, List<NumRow>> ByNumShape = new Dictionary<ulong, List<NumRow>>();
         static readonly Regex NumSlot = new Regex(@"(?<![A-Za-z])[NKTM](?![A-Za-z])", RegexOptions.CultureInvariant);
         static readonly Regex NumRun = new Regex(@"-?\d+(?:\.\d+)?", RegexOptions.CultureInvariant);
         static readonly Regex NumEither = new Regex(@"(?<![A-Za-z])[NKTM](?![A-Za-z])|-?\d+(?:\.\d+)?", RegexOptions.CultureInvariant);
         public static int NumCount { get; private set; }
 
         public static int Count => BySource.Count;
+
+        /// <summary>64-bit FNV-1a over the UTF-16 code units of the text (tools/hash_text.py does the same).</summary>
+        public static ulong Hash(string s)
+        {
+            ulong h = 14695981039346656037UL;
+            for (int i = 0; i < s.Length; i++) { h ^= s[i]; h *= 1099511628211UL; }
+            return h;
+        }
+
+        static bool Src(string s, out string en) => BySource.TryGetValue(Hash(s), out en);
+        static bool HasSrc(string s) => BySource.ContainsKey(Hash(s));
         public static int KeyCount => ByKey.Count;
 
         public static void Load(string dir)
@@ -57,11 +72,16 @@ namespace BeastSagaEN
             // and patterns_before_code.tsv counts on being read before patterns_code.tsv.
             var files = Directory.GetFiles(dir, "*.tsv");
             Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            // Plain rows (Chinese TAB English) in the order read, a later row for the same text replacing the
+            // earlier one; the fragment, marked-line and number tables are worked out from them at the end.
+            var plain = new Dictionary<string, string>(StringComparer.Ordinal);
+            var emKey = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var f in files)
             {
                 var name = Path.GetFileName(f);
                 bool patterns = name.StartsWith("patterns", StringComparison.OrdinalIgnoreCase);
-                var target = name.StartsWith("ui_keys", StringComparison.OrdinalIgnoreCase) ? ByKey : BySource;
+                bool hashed = name.StartsWith("hashed", StringComparison.OrdinalIgnoreCase);
+                bool keys = name.StartsWith("ui_keys", StringComparison.OrdinalIgnoreCase);
                 int n = 0;
                 foreach (var raw in File.ReadLines(f, Encoding.UTF8))
                 {
@@ -80,35 +100,80 @@ namespace BeastSagaEN
                         catch (ArgumentException e) { Plugin.L.LogWarning($"text/{name}: bad pattern '{raw.Substring(0, tab)}': {e.Message}"); }
                         continue;
                     }
+                    if (hashed) { if (LoadHashed(raw, tab)) n++; continue; }
                     var k = Unescape(raw.Substring(0, tab));
                     var v = Unescape(raw.Substring(tab + 1));
                     if (v.Length == 0) continue;
-                    target[k] = v;
-                    if (target == BySource && k.IndexOf("[em", StringComparison.Ordinal) >= 0) ByEmShape[EmTag.Replace(k, Mark)] = k;
+                    if (keys) { ByKey[k] = v; n++; continue; }
+                    plain[k] = v;
+                    if (k.IndexOf("[em", StringComparison.Ordinal) >= 0) emKey[EmTag.Replace(k, Mark)] = k;
                     n++;
                 }
                 Plugin.L.LogInfo($"text/{name}: {n} rows");
             }
-            foreach (var kv in BySource)
+            if (plain.Count == 0) return;
+            foreach (var kv in plain) BySource[Hash(kv.Key)] = kv.Value;
+            var core = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var kv in plain)
             {
                 int kl = kv.Key.Length;
                 if (kl > 1 && kl <= 16 && (kv.Key[0] == ' ' || kv.Key[kl - 1] == ' ') && HasHan(kv.Key))
                 {
-                    var core = kv.Key.Trim();
-                    if (core.Length > 0 && !BySource.ContainsKey(core) && !ByCore.ContainsKey(core)) ByCore[core] = kv.Value.Trim();
+                    var c = kv.Key.Trim();
+                    if (c.Length > 0 && !plain.ContainsKey(c) && !core.ContainsKey(c)) core[c] = kv.Value.Trim();
                 }
             }
-            foreach (var kv in BySource)
+            foreach (var kv in core) ByCore[Hash(kv.Key)] = kv.Value;
+            foreach (var kv in emKey) ByEmShape[Hash(kv.Key)] = new EmRow { Marks = MarksOf(kv.Value), En = plain[kv.Value] };
+            foreach (var kv in plain)
             {
                 if (!NumSlot.IsMatch(kv.Key) || !HasHan(kv.Key) || !NumSlot.IsMatch(kv.Value)) continue;
                 // Without outer whitespace: a shown text is asked for trimmed (its own whitespace goes back around
                 // the English), and six rows end in a space ("…则中毒增加 N ") and were never found.
                 string zh = kv.Key.Trim(), e = kv.Value.Trim();
-                var shape = NumEither.Replace(zh, Mark);
-                if (!ByNumShape.TryGetValue(shape, out var list)) ByNumShape[shape] = list = new List<NumRow>();
-                list.Add(new NumRow { Zh = zh, En = e });
-                NumCount++;
+                var slots = new List<string>();
+                foreach (Match m in NumEither.Matches(zh)) slots.Add(m.Value);
+                AddNum(Hash(NumEither.Replace(zh, Mark)), new NumRow { Slots = slots.ToArray(), En = e });
             }
+        }
+
+        static void AddNum(ulong shape, NumRow row)
+        {
+            if (!ByNumShape.TryGetValue(shape, out var list)) ByNumShape[shape] = list = new List<NumRow>();
+            list.Add(row);
+            NumCount++;
+        }
+
+        static string MarksOf(string key)
+        {
+            var sb = new StringBuilder();
+            foreach (Match m in EmTag.Matches(key)) { if (sb.Length > 0) sb.Append(' '); sb.Append(m.Groups[1].Value).Append(m.Groups[2].Value); }
+            return sb.ToString();
+        }
+
+        /// <summary>A row of hashed.tsv: kind TAB hash TAB [marks or slots TAB] English.</summary>
+        static bool LoadHashed(string raw, int tab)
+        {
+            var kind = raw.Substring(0, tab);
+            int t2 = raw.IndexOf('\t', tab + 1);
+            if (t2 < 0 || !ulong.TryParse(raw.Substring(tab + 1, t2 - tab - 1), System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out var h)) return false;
+            string rest = raw.Substring(t2 + 1), extra = null;
+            if (kind == "e" || kind == "n")
+            {
+                int t3 = rest.IndexOf('\t');
+                if (t3 < 0) return false;
+                extra = rest.Substring(0, t3);
+                rest = rest.Substring(t3 + 1);
+            }
+            var en = Unescape(rest);
+            switch (kind)
+            {
+                case "h": if (en.Length == 0) return false; BySource[h] = en; return true;
+                case "c": ByCore[h] = en; return true;
+                case "e": ByEmShape[h] = new EmRow { Marks = extra, En = en }; return true;
+                case "n": AddNum(h, new NumRow { Slots = extra.Length == 0 ? new string[0] : extra.Split(' '), En = en }); return true;
+            }
+            return false;
         }
 
         /// <summary>A text with numbers in it that is a row with letter slots (N, K, T, M) once the numbers are
@@ -131,17 +196,17 @@ namespace BeastSagaEN
         static bool TryNumber(string src, Regex run, out string en)
         {
             en = null;
-            if (!ByNumShape.TryGetValue(run.Replace(src, Mark), out var rows)) return false;
+            if (!ByNumShape.TryGetValue(Hash(run.Replace(src, Mark)), out var rows)) return false;
             var shown = run.Matches(src);
             foreach (var row in rows)
             {
-                var slots = NumEither.Matches(row.Zh);
-                if (slots.Count != shown.Count) continue;
+                var slots = row.Slots;
+                if (slots.Length != shown.Count) continue;
                 var values = new Dictionary<char, Queue<string>>();
                 bool fits = true;
-                for (int i = 0; i < slots.Count && fits; i++)
+                for (int i = 0; i < slots.Length && fits; i++)
                 {
-                    var slot = slots[i].Value;
+                    var slot = slots[i];
                     if (slot.Length == 1 && slot[0] >= 'A') { if (!values.TryGetValue(slot[0], out var q)) values[slot[0]] = q = new Queue<string>(); q.Enqueue(shown[i].Value); }
                     else if (slot != shown[i].Value && slot.TrimStart('-') != shown[i].Value) fits = false;      // a number the row itself holds must be the same
                 }
@@ -238,14 +303,14 @@ namespace BeastSagaEN
         {
             en = null;
             if (string.IsNullOrEmpty(src)) return false;
-            if (BySource.TryGetValue(src, out en)) return true;
+            if (Src(src, out en)) return true;
             // Many book pages and some lines of the game end their lines with CR LF, or carry a stray CR.
             // The tables hold every text without CR, so look it up that way.
             if (src.IndexOf('\r') >= 0) return Known(src.Replace("\r", ""), out en);
             int a = 0, b = src.Length;
             while (a < b && char.IsWhiteSpace(src[a])) a++;
             while (b > a && char.IsWhiteSpace(src[b - 1])) b--;
-            if ((a != 0 || b != src.Length) && BySource.TryGetValue(src.Substring(a, b - a), out var core))
+            if ((a != 0 || b != src.Length) && Src(src.Substring(a, b - a), out var core))
             {
                 en = src.Substring(0, a) + core + src.Substring(b);
                 return true;
@@ -305,7 +370,7 @@ namespace BeastSagaEN
             }
             if (!han || !gap) return false;
             var core = src.Trim(' ', '\u3000');
-            if (BySource.ContainsKey(src) || BySource.ContainsKey(core)) return false;      // a row of its own
+            if (HasSrc(src) || HasSrc(core)) return false;      // a row of its own
             var items = ListCut.Split(core);
             if (items.Length < (trailing ? 2 : 3)) return false;
             var sb = new StringBuilder(n * 3);
@@ -316,7 +381,7 @@ namespace BeastSagaEN
                 if (!Known(item, out e))
                 {
                     var m = NameNumber.Match(item);
-                    if (!m.Success || !BySource.TryGetValue(m.Groups[1].Value, out var name)) return false;
+                    if (!m.Success || !Src(m.Groups[1].Value, out var name)) return false;
                     e = name + " " + m.Groups[2].Value;
                 }
                 if (sb.Length > 0) sb.Append(", ");
@@ -435,7 +500,7 @@ namespace BeastSagaEN
             }
             if (Words(s, out var words)) { Join(sb, words); return true; }
             // a word the game glues in with its own spaces around it: the row is " 施展了 "
-            if (ByCore.TryGetValue(s, out var frag)) { Join(sb, frag); return true; }
+            if (ByCore.TryGetValue(Hash(s), out var frag)) { Join(sb, frag); return true; }
             (missing ??= new List<string>()).Add(s);
             return false;
         }
@@ -457,13 +522,13 @@ namespace BeastSagaEN
             int n = s.Length;
             if (n < 4 || n > 16) return false;
             for (int a = 2; a <= n - 2; a++)
-                if (BySource.TryGetValue(s.Substring(0, a), out var x) && BySource.TryGetValue(s.Substring(a), out var y)) { en = x + " " + y; return true; }
+                if (Src(s.Substring(0, a), out var x) && Src(s.Substring(a), out var y)) { en = x + " " + y; return true; }
             if (n < 6) return false;
             for (int a = 2; a <= n - 4; a++)
             {
-                if (!BySource.TryGetValue(s.Substring(0, a), out var x)) continue;
+                if (!Src(s.Substring(0, a), out var x)) continue;
                 for (int b = a + 2; b <= n - 2; b++)
-                    if (BySource.TryGetValue(s.Substring(a, b - a), out var y) && BySource.TryGetValue(s.Substring(b), out var z)) { en = x + " " + y + " " + z; return true; }
+                    if (Src(s.Substring(a, b - a), out var y) && Src(s.Substring(b), out var z)) { en = x + " " + y + " " + z; return true; }
             }
             return false;
         }
@@ -525,7 +590,7 @@ namespace BeastSagaEN
         /// <summary>For the dev commands "tr" and "selftest": the way the English was found, and the English.</summary>
         public static string Explain(string src, out string en)
         {
-            if (BySource.TryGetValue(src, out en)) return "row";
+            if (Src(src, out en)) return "row";
             if (Known(src, out en)) return "shape";
             PieceCache.Remove(src);
             if (TryPieces(src, out en)) return "pieces";
@@ -579,19 +644,19 @@ namespace BeastSagaEN
         static bool TryEmphasis(string src, out string en)
         {
             en = null;
-            if (ByEmShape.Count == 0 || !ByEmShape.TryGetValue(ColorTag.Replace(src, Mark), out var key)) return false;
+            if (ByEmShape.Count == 0 || !ByEmShape.TryGetValue(Hash(ColorTag.Replace(src, Mark)), out var row)) return false;
             var colours = new Dictionary<string, string>(StringComparer.Ordinal);
-            var marks = EmTag.Matches(key);
+            var marks = row.Marks.Length == 0 ? new string[0] : row.Marks.Split(' ');
             var tags = ColorTag.Matches(src);
-            if (marks.Count != tags.Count) return false;
-            for (int i = 0; i < marks.Count; i++)
+            if (marks.Length != tags.Count) return false;
+            for (int i = 0; i < marks.Length; i++)
             {
-                bool open = marks[i].Groups[1].Length == 0;
+                bool open = marks[i][0] != '/';
                 if (open != tags[i].Groups[1].Success) return false;
-                if (open) colours[marks[i].Groups[2].Value] = tags[i].Groups[1].Value;
+                if (open) colours[marks[i]] = tags[i].Groups[1].Value;
             }
             bool ok = true;
-            var text = EmTag.Replace(BySource[key], m =>
+            var text = EmTag.Replace(row.En, m =>
             {
                 if (m.Groups[1].Length > 0) return "</color>";
                 if (colours.TryGetValue(m.Groups[2].Value, out var c)) return "<color=" + c + ">";

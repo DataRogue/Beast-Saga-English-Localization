@@ -18,5 +18,7 @@ obj/
 !/workspace/art/badges/
 # ... nor the HUD button pictures (tools/build_hud_icons.js)
 !/workspace/art/hud/
+# The text tables as they ship (tools/hash_text.py makes them from workspace/text)
+/workspace/text_ship/
 # Packaged zips
 /release/dist/

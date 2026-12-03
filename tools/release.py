@@ -5,7 +5,8 @@ game, nothing the game or the tools wrote there, checked before and after.
 
 Gates (any failure refuses to package):
   1. Every shipped file in the plugin folder is byte for byte its source in this repository: the built DLL,
-     workspace/text/*.tsv, workspace/layout.json, workspace/art/**/*.png, the font bundle and its licence, and README.txt and
+     workspace/text_ship/*.tsv (workspace/text as it ships, made again here by tools/hash_text.py and compared),
+     workspace/layout.json, workspace/art/**/*.png, the font bundle and its licence, and README.txt and
      THIRD_PARTY_NOTICES.txt from src/BS_UI_EN. Run tools/publish.py first.
   2. Every file in the plugin folder is either shipped (SHIP below) or known not to be (the logs the game
      writes, the two font bundles kept for comparison). An unknown file refuses, so a new file never ships
@@ -120,8 +121,18 @@ def sources():
             "layout.json": REPO / "workspace" / "layout.json",
             "fonts/" + FONT: REPO / "workspace" / "fonts" / "bundles" / FONT,
             "fonts/" + FONT_LICENCE: REPO / "workspace" / "fonts" / FONT_LICENCE}
-    for f in sorted((REPO / "workspace" / "text").glob("*.tsv")):
-        want["text/" + f.name] = f
+    # The text as it ships: keyed on hashes, none of the game's Chinese (tools/hash_text.py). Made again from
+    # workspace/text here, so a stale text_ship refuses instead of shipping.
+    import hash_text
+    made, *_ = hash_text.build()
+    ship = REPO / "workspace" / "text_ship"
+    for name in sorted(made):
+        f = ship / name
+        if not f.exists() or f.read_bytes() != made[name]:
+            raise ReleaseError(f"workspace/text_ship/{name} is not up to date: run tools/publish.py (or cycle.ps1) and start the game")
+        if not (name == "hashed.tsv" or name.lower().startswith(("patterns", "ui_keys"))):
+            raise ReleaseError(f"text/{name} would ship the game's text")
+        want["text/" + name] = f
     art = REPO / "workspace" / "art"
     for f in sorted(art.rglob("*.png")):
         want["art/" + f.relative_to(art).as_posix()] = f

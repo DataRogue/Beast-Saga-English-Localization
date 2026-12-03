@@ -85,8 +85,9 @@ namespace BeastSagaEN
         // ---------- selftest: texts made up outside the game (tools/make_cases.py), asked of the text layer as the game would ----------
         // selftest_in.txt in the plugin folder, one text per line (\n, \t and \\ escaped); selftest_out.tsv gets every
         // text without English ("none") and every text put together from its pieces ("pieces"), with the English.
+        // "selftest full" writes every text with its English, to compare two builds of the tables line by line.
 
-        static void SelfTest()
+        static void SelfTest(bool full = false)
         {
             string fin = Path.Combine(Plugin.Dir, "selftest_in.txt"), fout = Path.Combine(Plugin.Dir, "selftest_out.tsv");
             if (!File.Exists(fin)) { Say("no " + fin); return; }
@@ -103,7 +104,7 @@ namespace BeastSagaEN
                         string text = raw.Replace("\\n", "\n").Replace("\\t", "\t");
                         n++;
                         string how = TextStore.Explain(text, out var en);
-                        if (how == "none") none++; else if (how == "pieces") pieces++; else if (!TextStore.HasHan(en)) continue;
+                        if (how == "none") none++; else if (how == "pieces") pieces++; else if (!full && !TextStore.HasHan(en)) continue;
                         w.WriteLine(how + "\t" + raw + "\t" + en.Replace("\n", "\\n"));
                     }
                 }
@@ -240,7 +241,7 @@ namespace BeastSagaEN
                     return;
                 }
                 case "tr": { TextStore.Quiet = true; try { Say(TextStore.Explain(arg.Replace("\\n", "\n"), out var e) + ": " + e); } finally { TextStore.Quiet = false; } return; }
-                case "selftest": SelfTest(); return;
+                case "selftest": SelfTest(arg == "full"); return;
                 case "pieces": Say("texts put together from their pieces: " + TextStore.PiecesDone + "; last: " + TextStore.PiecesLast); return;
                 case "overflow":
                 {

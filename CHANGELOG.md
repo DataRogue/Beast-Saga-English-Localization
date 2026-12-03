@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.11 (test build, 2026-12-03)
+
+The packages carry none of the game's text, and a page for players.
+
+- The text tables ship keyed on hashes (`tools/hash_text.py`). Until now the text files of a package were "Chinese source TAB English": about 100,000 lines, the whole script of the game. The plugin only has to find a text, not read it, so the shipped `text/hashed.tsv` keys every row on a 64-bit FNV-1a hash of the Chinese instead, and the tables the plugin works out from the Chinese at start (fragments with spaces around them, lines with [emN] marks, rows with number slots) are worked out by the tool and shipped the same way. `TextStore` keys every table on the hash, so plain and hashed files give the same tables. Left in: the patterns (regexes of the game's own formats, 165 lines) and 47 English rows that carry the game's variable names (`[var=...]`, `{t0=...}`). `publish.py` and `cycle.ps1` install the hashed tables (`--plain` / `-Plain` for the Chinese ones); `release.py` makes them again and refuses a stale or a Chinese text file. Checked: 132,040 texts (every row, its marked and spaced forms, numbers filled in, glued pairs and the self test cases) give the same English as 0.1.10, byte for byte; a hash shared by two texts stops the tool.
+- README.md is written for players (what the mod does, install, update, the options, how to report a problem, credits); the maintainer notes moved to `docs/DEVELOPING.md`. A problem report form for GitHub issues, and a LICENSE proposal.
+- Dev command `selftest full` writes every text with its English, to compare two builds line by line.
+
 ## 0.1.10 (test build, 2026-12-02)
 
 Issue 43, every part of the mod failing on its own, and the version in the corner of the screen.

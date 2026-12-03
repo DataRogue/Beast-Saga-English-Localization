@@ -2,6 +2,7 @@
 
     python tools/publish.py            # copy into <game>/BepInEx/plugins/BS_UI_EN
     python tools/publish.py --remove   # take the plugin out again
+    python tools/publish.py --plain    # the Chinese text tables instead of the shipped hashed ones
 
 Build first on Windows:  dotnet build src\\BS_UI_EN -c Release
 The game reads the plugin only at start, so publish while it is closed or
@@ -13,6 +14,7 @@ import sys
 from pathlib import Path
 
 from bs_paths import GAME, REPO
+import hash_text
 
 DLL = REPO / "src" / "BS_UI_EN" / "bin" / "Release" / "BS_UI_EN.dll"
 TEXT = REPO / "workspace" / "text"
@@ -25,6 +27,7 @@ DEST = GAME / "BepInEx" / "plugins" / "BS_UI_EN"
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--remove", action="store_true", help="delete the published plugin folder")
+    ap.add_argument("--plain", action="store_true", help="copy workspace/text as it is (Chinese keys), not as it ships")
     args = ap.parse_args()
 
     if args.remove:
@@ -45,7 +48,9 @@ def main() -> int:
     for old in (DEST / "text").glob("*.tsv"):
         old.unlink()
     rows = 0
-    for f in sorted(TEXT.glob("*.tsv")):
+    if not args.plain:
+        hash_text.main_out(hash_text.OUT)
+    for f in sorted((TEXT if args.plain else hash_text.OUT).glob("*.tsv")):
         shutil.copy2(f, DEST / "text" / f.name)
         rows += sum(1 for line in f.open(encoding="utf-8") if line.strip() and not line.startswith("#"))
     (DEST / "fonts").mkdir(exist_ok=True)

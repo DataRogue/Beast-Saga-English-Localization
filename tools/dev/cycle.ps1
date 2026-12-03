@@ -1,8 +1,9 @@
 # Dev loop on Windows: stop the game, build the plugin, publish it, start the game.
-#   cycle.ps1 [seconds to wait after launch] [-NoStart] [-Kill]
+#   cycle.ps1 [seconds to wait after launch] [-NoStart] [-Kill] [-Plain]
+#   The text goes in as it ships (tools/hash_text.py: keyed on hashes, no Chinese); -Plain copies the Chinese tables.
 #   A running game is NOT closed any more: the script stops and says so. Someone may be playing in it (on 2026-12-01 a
 #   build closed the game the owner was in). Close it with game.ps1 stop once you know it is yours, or pass -Kill.
-param([int]$wait = 45, [switch]$NoStart, [switch]$Kill)
+param([int]$wait = 45, [switch]$NoStart, [switch]$Kill, [switch]$Plain)
 $running = Get-Process -Name BeastSaga -ErrorAction SilentlyContinue
 if ($running -and -not $Kill) {
     "NOT BUILT: the game is running (started $($running[0].StartTime.ToString('HH:mm:ss'))). It may be someone's game, so it was left alone."
@@ -22,7 +23,12 @@ Copy-Item "$repo\src\BS_UI_EN\bin\Release\BS_UI_EN.dll" $dest -Force
 Copy-Item "$repo\src\BS_UI_EN\PLAYER_README.txt" "$dest\README.txt" -Force
 Copy-Item "$repo\src\BS_UI_EN\THIRD_PARTY_NOTICES.txt" $dest -Force
 Remove-Item "$dest\text\*.tsv" -ErrorAction SilentlyContinue
-Copy-Item "$repo\workspace\text\*.tsv" "$dest\text" -Force
+if ($Plain) { Copy-Item "$repo\workspace\text\*.tsv" "$dest\text" -Force }
+else {
+    python "$repo\tools\hash_text.py"
+    if ($LASTEXITCODE -ne 0) { 'HASH FAILED'; exit 1 }
+    Copy-Item "$repo\workspace\text_ship\*.tsv" "$dest\text" -Force
+}
 Remove-Item "$dest\fonts\*.ttf" -ErrorAction SilentlyContinue
 Copy-Item "$repo\workspace\fonts\bundles\*.bundle" "$dest\fonts" -Force
 Copy-Item "$repo\workspace\fonts\OFL_*.txt" "$dest\fonts" -Force

@@ -5,8 +5,8 @@ body:
     id: version
     attributes:
       label: Mod version
-      description: The line in the bottom-right corner of the game screen, for example "Beast Saga English 0.1.10".
-      placeholder: Beast Saga English 0.1.10
+      description: The line in the bottom-right corner of the game screen, for example "Beast Saga English 0.1.11".
+      placeholder: Beast Saga English 0.1.11
     validations:
       required: true
   - type: textarea
