@@ -21,7 +21,7 @@ namespace BeastSagaEN
     public class Plugin : BasePlugin
     {
         public const string Id = "bs.ui.en";
-        public const string Version = "0.1.11";
+        public const string Version = "0.1.12";
 
         internal static ManualLogSource L;
         internal static string Dir;          // BepInEx/plugins/BS_UI_EN
