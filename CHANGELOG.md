@@ -1,6 +1,8 @@
 # Changelog
 
-## Next (not released yet)
+## 0.1.13 (test build, 2026-12-03)
+
+Issues 46 and 47.
 
 - A whole side quest was still in Chinese (issue 47): "Have You Seen My Little Figurine?" (Miemiemie's quest in Hexing City), its name in the tracker and the big banner, its 16 steps and its two endings. The tool that reads the game's quests (`tools/dump_dialogue.py`) skipped any record with a field name over 128 bytes, and in this quest a writer had pasted a whole sentence into a field's name, so the quest never reached the translation. The limit is 4096 now. Kind: a reader that drops a record whole on one odd field. Swept: all 45 dialogue databases read again; this quest (in the base game and the DLC copy) was the only record that came back, 19 texts, translated by hand in `strings_hand.tsv`.
 - The small kind tags under a tab of the storehouse and the shops (Items: Tools, Books, Spirit Bead, Letter, Hidden Weapon ...) were cut at both ends (issue 46). The game made each tag as wide as its word and centred it in a list 123 px wide. All tags are now the list's width with one size of text, 16 px, at which the longest kind (Shanhai Record) fits. Swept the other components the game sizes to their word: the sort lists are already arranged; one more such tag (`Tag2BtnNoSound`) was never seen on a screen.
