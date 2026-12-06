@@ -300,7 +300,18 @@ namespace BeastSagaEN
         static void MapPostfix(MapUILogicResident.CMapBase __instance)
         {
             if (!Compat.IsOn("travel-markers")) return;
-            try { if (__instance != null && __instance.isLocal) { _map = __instance; _pinsAt = 0f; } } catch (Exception e) { Compat.Fail("travel-markers", e); }
+            try { if (__instance != null && __instance.isLocal) { _map = __instance; _pinsAt = 0f; FreshPins(); } } catch (Exception e) { Compat.Fail("travel-markers", e); }
+        }
+
+        /// <summary>When the page opens, before FairyGUI draws it: pins whose picture lost its materials (the game
+        /// destroys them when it unloads a map) get a new picture, or FairyGUI fails on the first of them and draws
+        /// nothing of the page after it: no frame, buttons or Quest Guide (GitHub issue 48).</summary>
+        static void FreshPins()
+        {
+            if (_ntex != null && !Badge.Dead(_ntex)) return;
+            Pictures.Free(_ntex);
+            _ntex = new NTexture(Icon.Texture); try { _ntex.destroyMethod = DestroyMethod.None; } catch (Exception) { }
+            foreach (var p in Pins) if (p != null && !p.isDisposed) p.texture = _ntex;
         }
 
         static float _pinsAt;
@@ -320,7 +331,7 @@ namespace BeastSagaEN
                 if (holder == null || !On) { foreach (var p in Pins) if (p != null && !p.isDisposed) p.visible = false; if (holder == null && (label == null || label.isDisposed)) _map = null; return; }
                 var comp = holder.asCom;
                 if (comp == null) return;
-                if (_ntex == null || Badge.Dead(_ntex)) { _ntex = new NTexture(Icon.Texture); try { _ntex.destroyMethod = DestroyMethod.None; } catch (Exception) { } }
+                FreshPins();
                 // people of the town loaded now, then the ones seen before
                 Scan();
                 int used = 0;

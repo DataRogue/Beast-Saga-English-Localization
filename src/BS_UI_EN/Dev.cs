@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -259,6 +259,30 @@ namespace BeastSagaEN
                     if (arg.Contains("hold")) Badge.HoldUntil = UnityEngine.Time.realtimeSinceStartup + 6f;
                     Say(Badge.Kill(arg.Contains("native")) + "\n" + ArtSwap.Kill(arg.Contains("native")));
                     return;
+                case "pics":
+                {
+                    // dev: pictures on screen whose texture, shader or materials are gone (GitHub issue 48: one such picture
+                    // stops FairyGUI's drawing pass for everything after it), and every component that clips with a mask
+                    int all = 0, bad = 0;
+                    foreach (var o in OnScreen())
+                    {
+                        var c = o.TryCast<GComponent>();
+                        if (c != null && c.mask != null)
+                        {
+                            var g = c.mask.graphics; NTexture mt = null; try { mt = g?.texture; } catch { }
+                            if (arg.Length == 0 || Hooks.PathOf(o).Contains(arg)) Say("mask " + Hooks.PathOf(o) + " reversed " + c.reversedMask + " texture " + (mt == null ? "none" : (Pictures.Broken(mt) ? "BROKEN" : "ok")));
+                        }
+                        var img = o.TryCast<GImage>();
+                        if (img == null) continue;
+                        all++;
+                        NTexture t = null; try { t = img.texture; } catch { }
+                        if (t == null || !Pictures.Broken(t)) continue;
+                        bad++;
+                        if (bad <= 60) Say("BROKEN " + Hooks.PathOf(o) + " " + (img.packageItem == null ? "" : img.packageItem.owner?.name + "/" + img.packageItem.name));
+                    }
+                    Say(all + " pictures, " + bad + " broken");
+                    return;
+                }
                 case "tex": Say("badge pictures made again " + Badge.Rebuilt + " times, swapped pictures " + ArtSwap.Rebuilt + " times"); return;
                 case "font": Say("latin font loaded again " + Fonts.Revived + " times"); return;
                 case "fit": Say("listFit changed a list " + Layout.Fitted + " times; " + Layout.FitLast); return;
@@ -308,6 +332,10 @@ namespace BeastSagaEN
                 case "crush": if (arg.Trim() == "click") Crush.Toggle(); Say(Crush.Dump()); return;
                 case "lifelv": Say(LifeLevel.Dev(arg)); return;
                 case "loadobj": Say(Relay.LoadObjs(arg.Trim())); return;
+                case "stacks":
+                    Application.SetStackTraceLogType(LogType.Exception, StackTraceLogType.Full);
+                    Application.SetStackTraceLogType(LogType.Error, StackTraceLogType.Full);
+                    Say("stack traces on for errors and exceptions"); return;
                 case "relaymap": Say(Relay.MapDump()); return;
                 case "relaywake": Say(Relay.Wake()); return;
                 case "relayre": Relay.Reset(); Say("travel markers made again"); return;

@@ -51,15 +51,13 @@ namespace BeastSagaEN
         internal static float HoldUntil;
         internal static bool Holding => Time.realtimeSinceStartup < HoldUntil;
 
-        /// <summary>The game disposes of textures it finds in panels it closes, ours among them: a disposed
-        /// NTexture has no Unity texture any more and FairyGUI draws its place as a pink square (GitHub issues
-        /// 17 and 18).</summary>
-        internal static bool Dead(NTexture t)
-        {
-            if (t == null) return true;
-            try { var n = t.nativeTexture; return n == null || n.m_CachedPtr == IntPtr.Zero; }
-            catch { return true; }
-        }
+        /// <summary>A picture of the mod that has to be made again before it is drawn. The game disposes of textures
+        /// it finds in panels it closes, ours among them: a disposed NTexture has no Unity texture any more and
+        /// FairyGUI draws its place as a pink square (GitHub issues 17 and 18). It also destroys the materials
+        /// FairyGUI made for a picture when it unloads a map: FairyGUI then fails on the picture in its drawing
+        /// pass, and everything drawn after it in that pass stays away (GitHub issue 48, the map page without
+        /// its frame). So a picture counts as dead when its texture, its shader or one of its materials is gone.</summary>
+        internal static bool Dead(NTexture t) => Pictures.Broken(t);
 
         static NTexture Texture(string name)
         {
