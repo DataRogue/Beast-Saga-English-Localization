@@ -870,8 +870,8 @@
     },
     {
       "path": "MainPanel<ItemBag/MainPanel> > ListSubTag > <Common/ListItemTag2> > title",
-      "fontSize": 16, "autoSize": "Both", "singleLine": true, "x": 17,
-      "note": "GitHub issue 49 (2026-12-06): the kind tags of the bag lie side by side in a row. The rule below (issue 46) gave every tag the one width of the storehouse's column, but the bag's row places each tag by the width the game gives it for its word, so Hidden Weapon lay over Medicine. Here the tags keep the game's own sizing by word (the box grows with its word and the game makes the tag that much wider), at the same 16 px as the column's tags. Stands before the rule below: the first rule that fits wins."
+      "fontSize": 16, "autoSize": "Both", "singleLine": true, "x": 17, "listColumnGap": 4,
+      "note": "GitHub issue 49 (2026-12-06): the kind tags of the bag lie side by side in a row. The rule below (issue 46) gave every tag the one width of the storehouse's column, but the bag's row places each tag by the width the game gives it for its word, so Hidden Weapon lay over Medicine. Here the tags keep the game's own sizing by word (the box grows with its word and the game makes the tag that much wider), at the same 16 px as the column's tags. The game lays the row with a gap of -14 px, so even then each frame ran 14 px under the next (owner, 2026-12-06: still not fixed): the gap is 4 px now. Stands before the rule below: the first rule that fits wins."
     },
     {
       "path": "<Common/ListItemTag2> > title",

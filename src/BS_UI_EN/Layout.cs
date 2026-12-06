@@ -87,6 +87,7 @@ namespace BeastSagaEN
             public float? parentHeight { get; set; } // the height of the panel the box lies in (a scroll area that shows too few lines)
             public float? listHeight { get; set; }  // the list around the box's item grows with its items, up to this height
             public int? listGap { get; set; }       // the room between two rows of that list
+            public int? listColumnGap { get; set; } // the room between two items side by side in that list (a row of tags)
             public float? listScale { get; set; }   // that list drawn larger or smaller (its frames and its text together)
             public float? listX { get; set; }       // ... and where it then stands
             public float? listY { get; set; }
@@ -243,6 +244,7 @@ namespace BeastSagaEN
                     if (list != null)
                     {
                         if (a.r.listGap.HasValue && list.lineGap != a.r.listGap.Value) list.lineGap = a.r.listGap.Value;
+                        if (a.r.listColumnGap.HasValue && list.columnGap != a.r.listColumnGap.Value) list.columnGap = a.r.listColumnGap.Value;
                         if (a.r.listScale.HasValue && Math.Abs(list.scaleX - a.r.listScale.Value) > 0.001f) list.SetScale(a.r.listScale.Value, a.r.listScale.Value);
                         if (a.r.listX.HasValue || a.r.listY.HasValue)
                         {
@@ -703,7 +705,7 @@ namespace BeastSagaEN
             }
             if (r.parentHeight.HasValue && box.parent != null && Math.Abs(box.parent.height - r.parentHeight.Value) > 0.5f)
                 box.parent.SetSize(box.parent.width, r.parentHeight.Value);
-            if (r.listHeight.HasValue || r.listGap.HasValue || r.listScale.HasValue || r.listX.HasValue || r.listY.HasValue)
+            if (r.listHeight.HasValue || r.listGap.HasValue || r.listColumnGap.HasValue || r.listScale.HasValue || r.listX.HasValue || r.listY.HasValue)
                 Asking[box.Pointer] = new Asked { box = box, r = r };
             if (r.wrapOver.HasValue) WrapOver(box, r.wrapOver.Value);
             if (r.follower != null || r.baseline != null || r.baselineAt.HasValue || r.listFit.HasValue || r.arrange != null)
