@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.14 (test build, 2026-12-06)
+
+Issues 48 and 49.
+
+- The map page came up with only the map, no frame, buttons or Quest Guide, after going back to a map seen before with Travel markers on (issue 48). When the game unloads a map it also destroys the materials FairyGUI made for the mod's own pictures. The mod made a picture again only when its texture was gone, so a travel pin kept dead materials, FairyGUI failed on it in its drawing pass (NullReferenceException in ApplyClippingProperties) and drew nothing of the page after it. Kind: a mod picture whose materials the game destroyed. Fixed at the source: every picture of the mod (English art, badge icons, the Crushing Victory button, travel pins) counts as broken when its texture, shader or one of its materials is gone, and is made again; the pins also before the map page is drawn. Dev commands `pics` (broken pictures on screen) and `stacks` (full stack traces in Player.log).
+- The kind tags of the bag (Supplies: All, Food, Medicine, Hidden Weapon) lay over each other (issue 49). The fix for issue 46 gave every tag one width, right for the storehouse and shop columns, but the bag sets its tags side by side in a row, spaced by the width the game gives each and 14 px under the one before. The bag's row now has its own rule: each tag as wide as its word at 16 px, 4 px apart (new layout field `listColumnGap`). Swept: the other places these tags appear are columns (storehouse, shops), covered by the issue 46 rule.
+
 ## 0.1.13 (test build, 2026-12-03)
 
 Issues 46 and 47.

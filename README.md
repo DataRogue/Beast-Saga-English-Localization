@@ -64,7 +64,7 @@ Leave the game's own language setting on **Simplified Chinese**. The mod reads t
 English in its place, so it needs the game to stay on Simplified Chinese underneath.
 
 When it works, the title screen is in English and the bottom-right corner of the screen shows a small line
-such as `Beast Saga English 0.1.13`:
+such as `Beast Saga English 0.1.14`:
 
 ![The version line in the bottom-right corner](docs/images/version_line.jpg)
 
@@ -116,7 +116,7 @@ Found Chinese text, a line that reads wrong, text that does not fit, or somethin
 **[Open an issue](../../issues/new)** and include:
 
 1. **A screenshot** that shows the problem **and the version line in the bottom-right corner** of the screen
-   (for example `Beast Saga English 0.1.13`). That tells us which build you are on.
+   (for example `Beast Saga English 0.1.14`). That tells us which build you are on.
 2. Where you were and what you did just before.
 3. If you can, these files from the game folder:
    - `BepInEx\plugins\BS_UI_EN\logs\untranslated.tsv`: every Chinese text the mod saw on screen
